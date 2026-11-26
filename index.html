@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15122b">
+<meta name="description" content="Goden vs Titanen: kies een god, titaan of monster en versla de vijanden. Alleen of samen met een vriend.">
+<title>Goden vs Titanen</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Nunito:wght@600;800;900&display=swap">
+<style>
+/* Layout: one column; title bar, 16:9 game stage, big chunky control buttons under it. Single dark "temple at night" look. */
+:root{
+  --bg:#15122b; --panel:#231f47; --panel2:#2f2a5c; --gold:#f2c14e; --ink:#f6f0e0; --muted:#b3acd9;
+  --red:#e2574c; --sea:#3c9ee0; --green:#58b368; --violet:#9b6ee8;
+  --display:'Cinzel', Georgia, 'Times New Roman', serif;
+  --body:'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;
+  padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px));}
+.wrap{max-width:1000px;margin:0 auto;padding-block:14px 28px;display:flex;flex-direction:column;gap:12px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font-family:var(--display);font-weight:900;font-size:clamp(24px,4.5vw,38px);margin:0;letter-spacing:.04em;line-height:1.1;text-wrap:balance}
+h1 .vs{color:var(--gold);font-size:.7em;padding:0 .2em}
+h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
+.small-btn{font:800 14px var(--body);background:var(--panel2);color:var(--ink);border:2px solid #4a4390;border-radius:10px;padding:8px 12px;cursor:pointer}
+.small-btn:focus-visible,.card:focus-visible,.ctl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* select screen */
+#select{display:flex;flex-direction:column;gap:16px}
+.intro{color:var(--muted);margin:0;max-width:65ch;line-height:1.5}
+.group h2{font-family:var(--display);font-size:20px;margin:0 0 2px;color:var(--gold);letter-spacing:.05em}
+.group p{margin:0 0 8px;color:var(--muted);font-size:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{background:var(--panel);border:2px solid #3b3576;border-radius:14px;padding:8px 8px 10px;cursor:pointer;color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--body);text-align:center;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-3px);border-color:var(--gold)}
+.card canvas{width:120px;height:130px}
+.card b{font-size:17px;font-weight:900}
+.card span{font-size:12.5px;color:var(--muted);line-height:1.3}
+.card i{font-style:normal;font-size:12px;color:#ffd98a;margin-top:2px}
+.group.bad .card{border-color:#5a2f4a;background:#2a1a33}
+.group.bad h2{color:#ff8f7a}
+
+/* play screen */
+#play{display:flex;flex-direction:column;gap:10px}
+.stage{position:relative;width:100%;aspect-ratio:16/9;max-width:100%;border-radius:14px;overflow:hidden;background:#000;border:3px solid #3b3576}
+#game{width:100%;height:100%;display:block;touch-action:none}
+#over{position:absolute;inset:0;background:rgba(10,8,25,.78);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:16px}
+#over h2{font-family:var(--display);font-size:clamp(22px,5vw,44px);margin:0;color:var(--gold)}
+#over p{margin:0;font-size:clamp(14px,2.4vw,20px)}
+#over .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.big-btn{font:900 18px var(--body);background:var(--gold);color:#2a1d00;border:none;border-radius:12px;padding:12px 18px;cursor:pointer}
+.big-btn.alt{background:var(--panel2);color:var(--ink)}
+
+.controls{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:58px;gap:6px}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.ctl{position:relative;overflow:hidden;font:900 15px var(--body);color:#fff;border:none;border-radius:12px;padding:10px 8px;cursor:pointer;
+  min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.ctl:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.ctl small{font-weight:700;font-size:11.5px;opacity:.85}
+.ctl::after{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--p,0) * 100%);background:rgba(0,0,0,.5);pointer-events:none}
+.ctl.off{filter:grayscale(.8);opacity:.6}
+.c-move{background:#4a4390;font-size:22px}
+.c-atk{background:#c0392b}
+.c-spc{background:#2f7fc1}
+.c-mega{background:linear-gradient(135deg,#d4a017,#e2574c)}
+.c-size{background:#239b56}
+.c-realm{background:#7d3cc2}
+.c-help{background:#b9770e}
+.keys{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
+.keys kbd{font:800 12px var(--body);background:var(--panel2);border:1px solid #4a4390;border-radius:5px;padding:1px 6px;color:var(--ink)}
+@media (max-width:620px){
+  .controls{grid-template-columns:1fr}
+  .pad{grid-template-columns:repeat(3,1fr)}
+  .acts{grid-template-columns:repeat(3,1fr)}
+  .ctl{font-size:13px;min-height:54px}
+}
+.coop-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:2px solid #4a4390;border-radius:14px;padding:10px 12px}
+.coop-bar span{color:var(--muted);flex:1 1 220px;min-width:0}
+.big-btn.coop{background:var(--sea);color:#fff}
+#lobby{position:fixed;inset:0;z-index:20;background:rgba(8,6,20,.82);display:flex;align-items:flex-start;justify-content:center;overflow:auto;
+  padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px))}
+.lpanel{background:var(--panel);border:2px solid var(--gold);border-radius:16px;padding:16px;width:100%;max-width:560px;display:flex;flex-direction:column;gap:10px;margin-top:4vh}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lhead h2{font-family:var(--display);margin:0;color:var(--gold);font-size:24px}
+.lintro{margin:0;color:var(--muted);line-height:1.45}
+.lform{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lform label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px;color:var(--muted)}
+.lform input,.lform select{font:800 16px var(--body);background:var(--bg);color:var(--ink);border:2px solid #4a4390;border-radius:10px;padding:9px 10px;min-width:0}
+.lform input:focus-visible,.lform select:focus-visible,.lbtn:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.lnote{margin:0;min-height:1.2em;color:#ffd98a;font-weight:700}
+#lobbyList{display:flex;flex-direction:column;gap:8px}
+.lcode{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.lcode label{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:13px;color:var(--muted);flex:1 1 160px;min-width:0}
+.lcode input{font:900 20px var(--body);letter-spacing:.12em;text-transform:uppercase;background:var(--bg);color:var(--gold);border:2px solid #4a4390;border-radius:10px;padding:8px 10px;min-width:0}
+.lcode input:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.lempty{margin:0;color:var(--muted);background:var(--bg);border-radius:10px;padding:12px}
+.lrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:var(--bg);border:2px solid #3b3576;border-radius:12px;padding:10px 12px}
+.lrow.asks{border-color:var(--gold)}
+.linfo{display:flex;flex-direction:column;min-width:0}
+.linfo b{font-size:17px}
+.linfo span{color:var(--muted);font-size:13px}
+.lbtns{display:flex;gap:6px}
+.lbtn{font:900 15px var(--body);border:none;border-radius:10px;padding:10px 14px;cursor:pointer;color:#fff;background:var(--sea)}
+.lbtn.yes{background:var(--green)} .lbtn.no{background:#6b5f8f} .lbtn.wait{background:#4a4390;cursor:default}
+@media (max-width:480px){.lform{grid-template-columns:1fr}}
+@media (orientation:landscape) and (max-height:560px){
+  .wrap{padding-block:6px 10px;gap:6px}
+  h1{font-size:20px}
+  .stage{width:min(100%, calc((100vh - 140px) * 16 / 9));width:min(100%, calc((100dvh - 140px) * 16 / 9));margin:0 auto}
+  .keys{display:none}
+  .controls{grid-template-columns:auto 1fr;gap:8px}
+  .pad{grid-template-columns:repeat(3,52px);grid-template-rows:48px}
+  .acts{grid-template-columns:repeat(6,1fr);gap:6px}
+  .ctl{min-height:48px;font-size:12px;padding:6px 4px}
+  .ctl small{display:none}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header>
+    <h1><span class="gods">Goden</span><span class="vs">vs</span><span class="titans">Titanen</span></h1>
+    <button class="small-btn" id="backBtn" hidden>Andere held kiezen</button>
+  </header>
+
+  <section id="select">
+    <div class="coop-bar">
+      <button class="big-btn" id="coopBtn" type="button">Samen spelen</button>
+      <span>Speel samen met iemand anders. Ieder kiest een eigen held en jullie vechten als team.</span>
+    </div>
+    <p class="intro">Kies wie je wilt zijn. Er komen steeds monsters op je af, waar je ook bent. Versla ze met je aanval, je speciale aanval en je mega-aanval. Word groot of klein, roep hulp van andere goden, en ga naar je eigen rijk.</p>
+    <div id="groups"></div>
+  </section>
+
+  <section id="play" hidden>
+    <div class="stage">
+      <canvas id="game" width="960" height="540" aria-label="Speelveld"></canvas>
+      <div id="over" hidden>
+        <h2 id="overTitle">Verslagen!</h2>
+        <p id="overText"></p>
+        <div class="row">
+          <button class="big-btn" id="againBtn">Nog een keer</button>
+          <button class="big-btn coop" id="overCoop">Samen spelen</button>
+          <button class="big-btn alt" id="otherBtn">Andere held kiezen</button>
+        </div>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="pad">
+        <button class="ctl c-move" data-hold="left" aria-label="Naar links">◀</button>
+        <button class="ctl c-move" data-hold="jump" aria-label="Springen">▲</button>
+        <button class="ctl c-move" data-hold="right" aria-label="Naar rechts">▶</button>
+      </div>
+      <div class="acts">
+        <button class="ctl c-atk" data-act="atk">Aanval<small>toets J</small></button>
+        <button class="ctl c-spc" data-act="spc"><span id="spcName">Speciaal</span><small>toets K</small></button>
+        <button class="ctl c-mega" data-act="mega"><span id="megaName">MEGA</span><small id="megaLeft">toets L</small></button>
+        <button class="ctl c-size" data-act="size"><span id="sizeName">Groot / klein</span><small>toets G</small></button>
+        <button class="ctl c-realm" data-act="realm"><span id="realmName">Naar mijn rijk</span><small>toets R</small></button>
+        <button class="ctl c-help" data-act="help">Hulp roepen<small>toets H</small></button>
+      </div>
+    </div>
+    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>. Pauze met <kbd>P</kbd>. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
+  </section>
+</div>
+
+<section id="lobby" hidden aria-label="Samen spelen">
+  <div class="lpanel">
+    <div class="lhead"><h2>Samen spelen</h2><button class="small-btn" id="lobbyClose" type="button">Sluiten</button></div>
+    <p class="lintro">Hieronder zie je iedereen die nu ook op "Samen spelen" heeft gedrukt. Kies met wie je wilt samenwerken. Ieder speelt met een eigen held.</p>
+    <div class="lform">
+      <label for="nick">Jouw naam<input id="nick" maxlength="14" autocomplete="nickname" placeholder="Bijvoorbeeld Jose"></label>
+      <label for="heroSel">Jouw held<select id="heroSel"></select></label>
+    </div>
+    <div class="lcode" id="lcode" hidden>
+      <label for="codeIn">Speelcode<input id="codeIn" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+      <button class="lbtn" id="copyLink" type="button">Link kopiëren</button>
+    </div>
+    <p class="lintro" id="codeHelp" hidden>Alleen wie dezelfde speelcode heeft, ziet jou hier. Stuur je vriend de link, dan staat de code er al in.</p>
+    <p id="lobbyNote" class="lnote" aria-live="polite"></p>
+    <div id="lobbyList"></div>
+  </div>
+</section>
+
+<script>
+/* Multiplayer: Trystero (MIT license, github.com/dmotz/trystero), peer-to-peer via public Nostr relays */
+(()=>{var uo=Object.defineProperty;var mo=(e,n,t)=>n in e?uo(e,n,{enumerable:!0,configurable:!0,writable:!0,value:t}):e[n]=t;var ae=(e,n,t)=>mo(e,typeof n!="symbol"?n+"":n,t);var _n=Object.freeze,He=0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn,Ye=0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n,Ot=0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n,Lt=0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n,yo=_n({p:He,n:Ye,h:1n,a:0n,b:7n,Gx:Ot,Gy:Lt}),ke=32,Tt=e=>e instanceof Uint8Array||ArrayBuffer.isView(e)&&e.constructor.name==="Uint8Array"&&e.BYTES_PER_ELEMENT===1,ge=(e,n,t="")=>{if(Tt(e)&&(n===void 0||e.length===n))return e;let o=Tt(e),i=n!==void 0?` of length ${n}`:"",s=o?`length=${e.length}`:`type=${typeof e}`,r=(t?`"${t}" `:"")+"expected Uint8Array"+i+", got "+s;throw o?new RangeError(r):new TypeError(r)},go=e=>Uint8Array.from(e),po=(e,n,t)=>go(ge(e,t,n)),xt=(e,n)=>e.toString(16).padStart(n,"0"),Ut=e=>{let n="";for(let t of ge(e))n+=xt(t,2);return n},Ht=e=>{let n="hex invalid";if(typeof e!="string")throw new TypeError(n);if(e.length%2||!/^[\da-f]*$/i.test(e))throw new RangeError(n);let t=new Uint8Array(e.length/2);for(let o=0,i=0;o<t.length;o++,i+=2){let s=e.charCodeAt(i),r=e.charCodeAt(i+1);t[o]=((s&15)+(s>>6)*9)*16+(r&15)+(r>>6)*9}return t},At=()=>{let e=globalThis?.crypto?.subtle;if(e)return e;throw new Error("crypto.subtle must be defined, consider polyfill")},Ve=(...e)=>{let n=0;for(let i of e)n+=ge(i).length;let t=new Uint8Array(n),o=0;for(let i of e)t.set(i,o),o+=i.length;return t},jn=(e=ke)=>{let n=globalThis?.crypto;if(typeof n?.getRandomValues!="function")throw new Error("crypto.getRandomValues must be defined, consider polyfill");return n.getRandomValues(new Uint8Array(e))},ho=BigInt,Qe=(e,n,t,o="bad number: out of range")=>{if(typeof e!="bigint")throw new TypeError(o);if(n<=e&&e<t)return e;throw new RangeError(o)},O=(e,n=He)=>(e%=n)>=0n?e:n+e,pn=e=>O(e,Ye),wo=(e,n)=>{if(e===0n)throw new Error("invert: expected non-zero number");if(n<=1n)throw new Error("invert: expected modulus > 1, got "+n);let t=O(e,n),o=n,i=0n,s=1n;for(;t!==0n;){let u=o/t,a=o-t*u,d=i-s*u;o=t,t=a,i=s,s=d}if(o!==1n)throw new Error("invert: does not exist");return O(i,n)},It=e=>{let n=Po[e];if(typeof n!="function")throw new Error("hashes."+e+" not set");return n},Rt=(e,n,t)=>ge(It(e)(n,t),ke,"digest"),Et=async(e,n,t)=>ge(await It(e)(n,t),ke,"digest");var Hn=e=>{if(e instanceof Ie)return e;throw new TypeError("Point expected")},In="bad point: not on curve",Nt=e=>O(O(e*e)*e+7n),Mt=e=>Qe(e,0n,He),Ze=e=>Qe(e,1n,He),zt=e=>Qe(e,1n,Ye),hn=e=>!(e&1n),vo=e=>Uint8Array.of(hn(e)?2:3),_t=e=>{let n=Nt(Ze(e)),t=1n;for(let o=n,i=(He+1n)/4n;i>0n;i>>=1n)i&1n&&(t=t*o%He),o=o*o%He;if(O(t*t)!==n)throw new Error("sqrt invalid");return new Ie(e,hn(t)?t:O(-t),1n)},De=class De{constructor(n,t,o){ae(this,"X");ae(this,"Y");ae(this,"Z");this.X=Mt(n),this.Y=Ze(t),this.Z=Mt(o),_n(this)}static CURVE(){return yo}static fromAffine(n){let{x:t,y:o}=n;return t===0n&&o===0n?Xe:new De(t,o,1n)}static fromBytes(n){ge(n);let t=n.length,o=n[0],i=gn(n,1,33);try{if(t===33&&(o===2||o===3)){let s=_t(i);return o===3?s.negate():s}if(t===65&&o===4)return new De(i,gn(n,33,65),1n).assertValidity()}catch{throw new Error(In)}throw new Error(In)}static fromHex(n){return De.fromBytes(Ht(n))}get x(){return this.toAffine().x}get y(){return this.toAffine().y}equals(n){let{X:t,Y:o,Z:i}=this,{X:s,Y:r,Z:u}=Hn(n);return O(t*u)===O(s*i)&&O(o*u)===O(r*i)}is0(){return this.Z===0n}negate(){return new De(this.X,O(-this.Y),this.Z)}double(){return this.add(this)}add(n){let{X:t,Y:o,Z:i}=this,{X:s,Y:r,Z:u}=Hn(n),a=0n,d=7n,w=0n,g=0n,p=0n,R=O(d*3n),P=O(t*s),S=O(o*r),m=O(i*u),l=O(t+o),f=O(s+r);l=O(l*f),f=O(P+S),l=O(l-f),f=O(t+i);let y=O(s+u);return f=O(f*y),y=O(P+m),f=O(f-y),y=O(o+i),w=O(r+u),y=O(y*w),w=O(S+m),y=O(y-w),p=O(a*f),w=O(R*m),p=O(w+p),w=O(S-p),p=O(S+p),g=O(w*p),S=O(P+P),S=O(S+P),m=O(a*m),f=O(R*f),S=O(S+m),m=O(P-m),m=O(a*m),f=O(f+m),P=O(S*f),g=O(g+P),P=O(y*f),w=O(l*w),w=O(w-P),P=O(l*S),p=O(y*p),p=O(p+P),new De(w,g,p)}subtract(n){return this.add(Hn(n).negate())}multiply(n,t=!0){if(!t&&n===0n)return Xe;if(zt(n),n===1n)return this;if(this.equals(Fe))return Bo(n).p;let o=Xe,i=Fe,s=this;for(let r=0;t?r<256:n>0n;r++)n&1n?o=o.add(s):t&&(i=i.add(s)),s=s.double(),n>>=1n;return o}multiplyUnsafe(n){return this.multiply(n,!1)}toAffine(){let{X:n,Y:t,Z:o}=this;if(o===0n)return{x:0n,y:0n};if(o===1n)return{x:n,y:t};let i=wo(o,He);if(O(o*i)!==1n)throw new Error("inverse invalid");return{x:O(n*i),y:O(t*i)}}assertValidity(){let{x:n,y:t}=this.toAffine();if(Ze(n),Ze(t),O(t*t)!==Nt(n))throw new Error(In);return this}toBytes(n=!0){let{x:t,y:o}=this.assertValidity().toAffine(),i=Be(t);return n?Ve(vo(o),i):Ve(Uint8Array.of(4),i,Be(o))}toHex(n){return Ut(this.toBytes(n))}};ae(De,"BASE"),ae(De,"ZERO");var Ie=De,Fe=new Ie(Ot,Lt,1n),Xe=new Ie(0n,1n,0n);Ie.BASE=Fe;Ie.ZERO=Xe;var bo=(e,n,t)=>Fe.multiply(n,!1).add(e.multiply(t,!1)).assertValidity(),We=e=>ho("0x"+(Ut(e)||"0")),gn=(e,n,t)=>We(e.subarray(n,t)),Be=e=>Ht(xt(Qe(e,0n,2n**256n),ke*2)),ko=e=>{let n=We(ge(e,ke,"secret key"));return Qe(n,1n,Ye,"invalid secret key: outside of range")};var Dt="SHA-256",Po={hmacSha256Async:async(e,n)=>{let t=At(),o=await t.importKey("raw",e,{name:"HMAC",hash:Dt},!1,["sign"]);return new Uint8Array(await t.sign("HMAC",o,n))},hmacSha256:void 0,sha256Async:async e=>new Uint8Array(await At().digest(Dt,e)),sha256:void 0};var So=e=>{if(e=e===void 0?jn(48):e,ge(e),e.length<48||e.length>1024)throw new RangeError("expected 48-1024b");let n=O(We(e),Ye-1n);return Be(n+1n)},To=e=>n=>{let t=So(n);return{secretKey:t,publicKey:e(t)}};var jt=e=>Uint8Array.from("BIP0340/"+e,n=>n.charCodeAt(0)),Nn=(e,...n)=>{let t=Rt("sha256",jt(e));return Rt("sha256",Ve(t,t,...n))},zn=(e,...n)=>Et("sha256Async",jt(e)).then(t=>Et("sha256Async",Ve(t,t,...n))),qn=e=>{let n=ko(e),t=Fe.multiply(n),{x:o,y:i}=t.assertValidity().toAffine(),s=hn(i)?n:pn(-n),r=Be(o);return{d:s,px:r}},$n=e=>pn(We(e)),qt=(...e)=>$n(Nn("challenge",...e)),$t=async(...e)=>$n(await zn("challenge",...e)),Ft=e=>qn(e).px,Ao=To(Ft),Wt=(e,n,t)=>{let o=po(e,"message"),{px:i,d:s}=qn(n);return{m:o,px:i,d:s,a:ge(t,ke)}},Kt=e=>{let n=$n(e);if(n===0n)throw new Error("sign failed: k is zero");let{px:t,d:o}=qn(Be(n));return{rx:t,k:o}},Jt=(e,n,t,o)=>Ve(n,Be(pn(e+t*o))),Vt="invalid signature produced",Ro=(e,n,t=jn(ke))=>{let{m:o,px:i,d:s,a:r}=Wt(e,n,t),u=Be(s^We(Nn("aux",r))),{rx:a,k:d}=Kt(Nn("nonce",u,i,o)),w=Jt(d,a,qt(a,i,o),s);if(!Zt(w,o,i))throw new Error(Vt);return w},Eo=async(e,n,t=jn(ke))=>{let{m:o,px:i,d:s,a:r}=Wt(e,n,t),u=Be(s^We(await zn("aux",r))),{rx:a,k:d}=Kt(await zn("nonce",u,i,o)),w=Jt(d,a,await $t(a,i,o),s);if(!await Xt(w,o,i))throw new Error(Vt);return w},Mo=(e,n)=>e instanceof Promise?e.then(n):n(e),Gt=(e,n,t,o)=>{let i=ge(e,64,"signature"),s=ge(n,void 0,"message"),r=ge(t,ke,"publicKey"),u,a,d,w;try{let g=We(r);u=_t(g),a=Ze(gn(i,0,ke)),d=zt(gn(i,ke,64)),w=Ve(Be(a),r,s)}catch{return!1}return Mo(o(w),g=>{try{let{x:p,y:R}=bo(u,d,pn(-g)).toAffine();return!(!hn(R)||p!==a)}catch{return!1}})},Zt=(e,n,t)=>Gt(e,n,t,qt),Xt=async(e,n,t)=>Gt(e,n,t,$t),Fn=_n({keygen:Ao,getPublicKey:Ft,sign:Ro,verify:Zt,signAsync:Eo,verifyAsync:Xt}),Do=()=>{let e=[],n=Fe,t=n;for(let o=0;o<33;o++){t=n,e.push(t);for(let i=1;i<128;i++)t=t.add(n),e.push(t);n=t.double()}return e},Bt,Ct=(e,n)=>{let t=n.negate();return e?t:n},Bo=e=>{let n=Bt||(Bt=Do()),t=Xe,o=Fe;for(let i=0;i<33;i++){let s=Number(e&255n);e>>=8n,s>128&&(s-=256,e+=1n);let r=i*128,u=r+Math.abs(s)-1,a=i%2!==0,d=s<0;s===0?o=o.add(Ct(a,n[r])):t=t.add(Ct(d,n[u]))}if(e!==0n)throw new Error("invalid wnaf");return{p:t,f:o}};var{floor:Wn,min:Co,sin:Oo}=Math,Z="Trystero",tn=(e,n)=>Array(e).fill(void 0).map(n),Lo="0123456789AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz",ue=e=>tn(e,()=>Lo[Wn(Math.random()*62)]??"").join(""),te=ue(20),le=Promise.all.bind(Promise),Jn=typeof window<"u",{entries:Se,fromEntries:Vn,keys:ce,values:pe}=Object,X=()=>{},wn="candidate",H=e=>(e!==null&&clearTimeout(e),null),U=e=>new Error(`${Z}: ${e}`),Ce=(e,n)=>e instanceof Error&&e.message?e.message:typeof e=="string"&&e?e:re(e??n),he=(e,n)=>e instanceof Error?e:U(Ce(e,n)),xo=new TextEncoder,Uo=new TextDecoder,de=e=>xo.encode(e),we=e=>Uo.decode(e),Oe=e=>e.reduce((n,t)=>n+t.toString(16).padStart(2,"0"),""),Ne=(...e)=>e.join("@"),Ho=(e,n)=>{let t=[...e],o=()=>{let s=Oo(n++)*1e4;return s-Wn(s)},i=t.length;for(;i;){let s=Wn(o()*i--),r=t[i];t[i]=t[s],t[s]=r}return t},Gn=(e,n,t,o=!1)=>e.relayConfig?.urls||(o?Ho(n,vn(e.appId)):n).slice(0,e.relayConfig?.redundancy??t),re=JSON.stringify,Te=e=>{try{return JSON.parse(e)}catch{throw U(`failed to parse JSON: ${e}`)}},vn=(e,n=Number.MAX_SAFE_INTEGER)=>e.split("").reduce((t,o)=>t+o.charCodeAt(0),0)%n,Yt=3333,Io=6e4,en={},nn=null,Kn=null,Zn=()=>{nn||(nn=new Promise(e=>{Kn=e}).finally(()=>{Kn=null,nn=null}))},Xn=()=>{Kn?.()},Yn=(e,n,t)=>{let o={},i=!1,s=!1,r,u=X;o.isClosed=!1,o.ready=new Promise(d=>u=d);let a=()=>{if(o.isClosed)return;r=void 0,s=!1;let d=new WebSocket(e);d.onclose=()=>{if(o.isClosed||s)return;if(s=!0,nn){nn.then(a);return}let w=en[e]??(en[e]=Yt);r=setTimeout(a,Math.random()*w),en[e]=Co(w*2,Io)},d.onmessage=w=>n(String(w.data)),o.socket=d,o.url=d.url,d.onopen=()=>{let w=i;i=!0,u(o),en[e]=Yt,w&&t?.()},o.send=w=>{d.readyState===1&&d.send(w)}};return o.close=()=>{o.isClosed=!0,r!==void 0&&(clearTimeout(r),r=void 0),o.socket.close()},a(),o};var Qn=e=>{let n={},t=new WeakMap,o=r=>{let u=t.get(r);if(!u)throw U("relay bookkeeping missing registration for relay client");return u},i=()=>{let r={},u=a=>r[a]??(r[a]={});return{forKey:u,forRelay:a=>u(o(a))}},s=(r,u)=>(n[r]=u,t.set(u,r),u);return{register:(r,u)=>{let a=n[r];return a||s(r,u())},keyOf:o,scoped:i,getSockets:()=>Vn(Se(n).flatMap(([r,u])=>{let a=e(u);return a?[[r,a]]:[]}))}},Qt=()=>{if(Jn){let e=new AbortController;return addEventListener("online",Xn,{signal:e.signal}),addEventListener("offline",Zn,{signal:e.signal}),()=>e.abort()}return X};var nt="AES-GCM",et={},No=e=>btoa(String.fromCharCode.apply(null,Array.from(new Uint8Array(e)))),zo=e=>{let n=atob(e);return new Uint8Array(n.length).map((t,o)=>n.charCodeAt(o)).buffer},Ke=async(e,n)=>new Uint8Array(await crypto.subtle.digest(e,de(n))),Le=async e=>et[e]??(et[e]=Array.from(await Ke("SHA-1",e)).map(n=>n.toString(36)).join("")),er=async(e,n,t)=>crypto.subtle.importKey("raw",await crypto.subtle.digest({name:"SHA-256"},de(`${e}:${n}:${t}`)),{name:nt},!1,["encrypt","decrypt"]),nr=async(e,n)=>Oe(await Ke("SHA-256",`${Z}:${e}:${n}`)),tr="$",rr=",",or=async(e,n)=>{let t=crypto.getRandomValues(new Uint8Array(16));return t.join(rr)+tr+No(await crypto.subtle.encrypt({name:nt,iv:t},await e,de(n)))},sr=async(e,n)=>{let[t,o]=n.split(tr);return we(await crypto.subtle.decrypt({name:nt,iv:new Uint8Array(t?.split(rr).map(Number)??[])},await e,zo(o??"")))};var _o=18e4,ir=class{constructor(e){ae(this,"makeOffer");ae(this,"leased",new Map);ae(this,"destroyed",!1);this.makeOffer=e}claimLeased(e){let n=this.leased.get(e);n&&(H(n),this.leased.delete(e))}reclaimLeased(e){this.leased.has(e)&&(this.claimLeased(e),e.destroy())}checkout(e,n,t){let o=async(i=!1)=>{if(this.destroyed)throw U("room left while preparing offer");let s=this.makeOffer();try{let r=await t(s);if(this.destroyed)throw U("room left while preparing offer");return n?(this.leased.set(s,setTimeout(()=>{this.leased.delete(s),s.destroy()},_o)),{peer:s,offer:r,claim:()=>this.claimLeased(s),reclaim:()=>this.reclaimLeased(s)}):{peer:s,offer:r}}catch(r){if(s.destroy(),!i&&!this.destroyed)return o(!0);throw r}};return le(tn(e,()=>o()))}getOffers(e,n){return this.checkout(e,!0,n)}destroy(){this.destroyed=!0,this.leased.forEach((e,n)=>{H(e),n.destroy()}),this.leased.clear()}};var tt=U("incorrect password for overlapping room"),ar=(e,n,t)=>{let o=r=>Ke("SHA-256",`${r}:${e}:${n}:${t}`).then(Oe),i=async(r,u,a)=>{if(!e)return;if(a){let w=ue(36);await r({__trystero_pw:"challenge",c:w});let{data:g}=await u();if(!g||typeof g!="object"||g.__trystero_pw!=="response"||typeof g.h!="string")throw tt;let p=await o(w);if(g.h!==p)throw tt;return}let{data:d}=await u();if(!d||typeof d!="object"||d.__trystero_pw!=="challenge"||typeof d.c!="string")throw tt;await r({__trystero_pw:"response",h:await o(d.c)})};return{run:i,compose:r=>e||r?async(u,a,d,w)=>{await i(a,d,w),await r?.(u,a,d,w)}:void 0}},jo=e=>{let n=Ce(e,"unknown error");return n.startsWith("handshake ")?n:`handshake failed: ${n}`},cr=({onPeerHandshake:e,onHandshakeError:n,handshakeTimeoutMs:t,sendHandshakeData:o,sendHandshakeReady:i,onActivate:s,onFailure:r})=>{let u={},a=(g,p)=>{let R=u[g];!R||p&&R.peer!==p||R.isActive||!R.didLocalHandshakePass||!R.didReceiveRemoteReady||(R.isActive=!0,R.handshakeTimer=H(R.handshakeTimer),s(g,R.peer))},d=(g,p,R)=>{let P=u[g];if(!P||P.peer!==p)return;let S=jo(R);n?.(g,S),r(g,p,U(S))},w=(g,p)=>{let R=u[g];!R||R.peer!==p||R.isActive||(R.didLocalHandshakePass=!0,i("",g).catch(P=>d(g,p,U(`failed sending handshake readiness: ${Ce(P,"unknown send failure")}`))),a(g,p))};return{addPeer:(g,p)=>{u[g]={peer:p,isActive:!1,didLocalHandshakePass:!1,didReceiveRemoteReady:!1,handshakeTimer:null,pendingHandshakePayloads:[],handshakeWaiters:[]}},clearPeer:(g,p)=>{let R=u[g];R&&(R.handshakeTimer=H(R.handshakeTimer),R.pendingHandshakePayloads.length=0,R.handshakeWaiters.splice(0).forEach(P=>P.reject(p)),delete u[g])},canReceiveFromPeer:(g,p)=>{let R=u[g];return!!(R&&(R.isActive||p))},start:(g,p)=>{let R=u[g];if(!R||R.peer!==p)return;R.handshakeTimer=setTimeout(()=>d(g,p,U(`handshake timed out after ${t}ms`)),t);let P=async(l,f)=>{await o(l,g,f)},S=()=>new Promise((l,f)=>{let y=u[g];if(!y||y.peer!==p){f(U("peer disconnected during handshake"));return}let M=y.pendingHandshakePayloads.shift();if(M){l(M);return}y.handshakeWaiters.push({resolve:l,reject:E=>f(E)})}),m=te<g;Promise.resolve(e?.(g,P,S,m)).then(()=>w(g,p)).catch(l=>d(g,p,he(l,"handshake failed")))},receiveHandshakeData:(g,p,R)=>{let P=u[p];if(!P||P.isActive)return;let S=R===void 0?{data:g}:{data:g,metadata:R},m=P.handshakeWaiters.shift();if(m){m.resolve(S);return}if(P.pendingHandshakePayloads.length>=16){d(p,P.peer,U("too many pending handshake messages"));return}P.pendingHandshakePayloads.push(S)},receiveHandshakeReady:g=>{let p=u[g];!p||p.isActive||(p.didReceiveRemoteReady=!0,a(g))}}};var qo=15e3,$o=150,Fo=5e3,lr="icecandidate",fr="icegatheringstatechange",Wo="iceconnectionstatechange",rn="offer",Ko="answer",Jo=/out of range/i,Vo=128,Go=8192,ur=e=>e.replace(/ (\S+\.local) (\d+) typ host/g," 127.0.0.1 $2 typ host"),rt=(e,{trickleIce:n,rtcConfig:t,rtcPolyfill:o,turnConfig:i,_test_only_mdnsHostFallbackToLoopback:s})=>{let r=new(o??RTCPeerConnection)({iceServers:dr.concat(i??[]),...t}),u={},a=new Set,d=[],w=[],g=null,p=n!==!1,R=[],P=[],S,m=!1,l=!1,f=null,y=null,M=!1,E=k=>{S&&(S(k),S=void 0)},x=()=>y=H(y),$=()=>{M||(M=!0,a.forEach(k=>k()),g=H(g),w.length=0,x(),u.close?.())},z=k=>{k.type===rn&&(E(k),!u.signal&&!r.remoteDescription)||(u.signal?u.signal(k):d.push(k))},K=k=>{let B=u.signal;u.signal=N=>{B?.(N),k(N)},d.length>0&&d.splice(0).forEach(N=>u.signal?.(N))},G=k=>s?ur(k):k,Y=k=>{if(!s||typeof k.candidate!="string")return k;let B=ur(k.candidate);return B===k.candidate?k:{...k,candidate:B}},oe=k=>({type:k.localDescription?.type??rn,sdp:G(k.localDescription?.sdp??"")}),c=()=>{let k=r.remoteDescription?.sdp;return k?k.match(/a=ice-ufrag:([^\s]+)/)?.[1]??null:null},b=()=>(r.remoteDescription?.sdp?.match(/^m=/gm)??[]).length,A=k=>{if(!r.remoteDescription)return!1;let B=b();if(typeof k.sdpMLineIndex=="number"&&B>0&&k.sdpMLineIndex>=B)return!1;let N=c();return!(N&&k.usernameFragment&&k.usernameFragment!==N)},T=async k=>{try{return await r.addIceCandidate(k),!0}catch(B){if(B instanceof Error&&Jo.test(B.message)&&typeof k.sdpMLineIndex=="number")return!1;throw B}},L=k=>{R.length>=Vo&&R.shift(),R.push(k)},D=async()=>{if(!r.remoteDescription||R.length===0)return;let k=c(),B=R.splice(0),N=[];for(let F of B)if(!(k&&F.usernameFragment&&F.usernameFragment!==k)){if(!A(F)){N.push(F);continue}await T(F)||N.push(F)}N.forEach(L)},v=async k=>{if(A(k)){await T(k)||L(k);return}L(k)},h=k=>{k.binaryType="arraybuffer",k.bufferedAmountLowThreshold=65535;let B=()=>{console.warn(`${Z}: invalid or excessive data before handler registration; disconnecting peer`),k.close(),r.close(),$()};k.onmessage=N=>{let F=N.data;if(!M){if(!(F instanceof ArrayBuffer)&&!ArrayBuffer.isView(F)||F.byteLength>16515){B();return}if(u.data)u.data(F);else{if(w.length>=64){B();return}g||(g=setTimeout(B,1e4)),w.push(F)}}},k.onopen=()=>u.connect?.(),k.onclose=$,k.onerror=({error:N})=>{M||N?.errorDetail==="sctp-failure"&&(N.sctpCauseCode===12||/^User-Initiated Abort\b/.test(N.message))||u.error?.(he(N,"data channel error"))}},C=t?.iceServers??dr.concat(i??[]),_=k=>C.some(({urls:B})=>(Array.isArray(B)?B:[B]).some(N=>k.test(N))),W=_(/^turns?:/i),I=!W&&_(/^stuns?:/i),se=W?/\btyp relay\b/:I?/\btyp (?:srflx|relay|prflx)\b/:/\btyp (?:host|srflx|relay|prflx)\b/,ee=async k=>(await new Promise(B=>{let N=null,F=null,ne=()=>{H(N),H(F),k.removeEventListener(fr,Ue),k.removeEventListener(lr,Me),a.delete(ne),B()},Ee=(J="")=>{let Q=`${k.localDescription?.sdp??""}
+${J}`;se.test(Q)&&(H(F),F=setTimeout(ne,$o))},Ue=()=>{k.iceGatheringState==="complete"||M?ne():Ee()},Me=J=>{let{candidate:Q}=J;Q?Ee(Q.candidate):ne()};a.add(ne),N=setTimeout(ne,qo),k.addEventListener(fr,Ue),k.addEventListener(lr,Me),Ue()}),oe(k)),fe=async()=>{let k=p?oe(r):await ee(r);return M||z(k),k};e?(f=r.createDataChannel("data"),h(f)):r.ondatachannel=({channel:k})=>{f=k,h(k)};let Ae=async(k=!1)=>{if(r.connectionState==="closed"||!k&&(m||r.signalingState!=="stable")){r.connectionState==="closed"&&E();return}try{return m=!0,k&&(r.remoteDescription&&r.signalingState!=="stable"&&r.signalingState!=="closed"&&r.localDescription?.type===rn&&await r.setLocalDescription({type:"rollback"}),typeof r.restartIce=="function"&&r.restartIce()),await r.setLocalDescription(k?await r.createOffer({iceRestart:!0}):void 0),await fe()}catch(B){k||E(),u.error?.(he(B,"failed to create local offer"))}finally{m=!1}};r.onnegotiationneeded=async()=>Ae(!1),r.onicecandidate=({candidate:k})=>{if(!p||!k)return;let B=Y(typeof k.toJSON=="function"?k.toJSON():{candidate:k.candidate,sdpMid:k.sdpMid,sdpMLineIndex:k.sdpMLineIndex,usernameFragment:k.usernameFragment});z({type:wn,sdp:JSON.stringify(B)})};let Re=()=>{if(r.connectionState==="failed"||r.connectionState==="closed"||r.iceConnectionState==="failed"||r.iceConnectionState==="closed"){$();return}if(r.connectionState==="connected"||r.connectionState==="connecting"||r.iceConnectionState==="connected"||r.iceConnectionState==="completed"||r.iceConnectionState==="checking"){x();return}if(r.connectionState==="disconnected"||r.iceConnectionState==="disconnected"){y||(y=setTimeout(()=>{y=null,(r.connectionState==="disconnected"||r.iceConnectionState==="disconnected")&&$()},Fo));return}};r.onconnectionstatechange=Re,r.addEventListener(Wo,Re),r.ontrack=k=>{let B=k.streams[0];if(B){if(!u.track&&!u.stream){P.push({track:k.track,stream:B});return}u.track?.(k.track,B),u.stream?.(B)}};let ye=e?new Promise(k=>{S=k}):Promise.resolve();return e&&queueMicrotask(()=>{!m&&r.signalingState==="stable"&&!r.localDescription&&r.connectionState!=="closed"&&r.onnegotiationneeded?.(new Event("negotiationneeded"))}),{connection:r,get channel(){return f},get isDead(){return r.connectionState==="closed"},getOffer:async(k=!1)=>{if(e)return k?Ae(!0):S?ye:r.localDescription?.type===rn?p?oe(r):ee(r):ye},async signal(k){if(k.type==="candidate"){if(k.sdp.length>Go)return;try{let B=JSON.parse(k.sdp);B&&typeof B=="object"&&await v(Y(B))}catch(B){u.error?.(he(B,"failed to parse remote candidate"))}return}if(!(f?.readyState==="open"&&!k.sdp?.includes("a=rtpmap")))try{let B={...k,sdp:G(k.sdp)};if(k.type===rn){let N=m||r.signalingState!=="stable"&&!l;return N&&e?void 0:(N&&r.signalingState!=="stable"?await le([r.setLocalDescription({type:"rollback"}),r.setRemoteDescription(B)]):await r.setRemoteDescription(B),await D(),await r.setLocalDescription(),await fe())}if(k.type===Ko){l=!0;try{await r.setRemoteDescription(B),await D()}finally{l=!1}}}catch(B){u.error?.(he(B,"failed to apply remote signal"))}},sendData:k=>f?.send(k),destroy:()=>{x(),E(),f?.close(),r.close(),m=!1,l=!1,$()},setHandlers:k=>{let{signal:B,...N}=k;Object.assign(u,N),u.data&&w.length>0&&(g=H(g),w.splice(0).forEach(F=>u.data?.(F))),B&&K(B),(u.track||u.stream)&&P.length>0&&P.splice(0).forEach(({track:F,stream:ne})=>{u.track?.(F,ne),u.stream?.(ne)})},addStream:k=>k.getTracks().forEach(B=>r.addTrack(B,k)),removeStream:k=>r.getSenders().filter(B=>B.track&&k.getTracks().includes(B.track)).forEach(B=>r.removeTrack(B)),addTrack:(k,B)=>r.addTrack(k,B),removeTrack:k=>{let B=r.getSenders().find(N=>N.track===k);B&&r.removeTrack(B)},replaceTrack:(k,B)=>{let N=r.getSenders().find(F=>F.track===k);if(N)return N.replaceTrack(B)}}},dr=[...tn(3,(e,n)=>`stun:stun${n||""}.l.google.com:19302`),"stun:stun.cloudflare.com:3478"].map(e=>({urls:e}));var Zo=1024,Xo=64,Yo=128,Qo=8,es=new Uint8Array,ns=(e,n)=>{let t;try{t=e()}catch{return n(!1)}return typeof t=="boolean"?n(t):Promise.resolve(t).then(o=>n(o===!0),()=>n(!1))},mr=(e,n,t)=>n===2?t?e.slice():e:n===1?Te(we(e)):we(e),gr=(e,n,t,o)=>{try{e.progress(n,t,o)}catch(i){console.error(`${Z} progress handler error:`,i)}},yr=(e,n,t,o)=>{gr(e,1,t,o);try{e.receiver?.(n,t,o)}catch(i){console.error(`${Z} action handler error:`,i)}},pr=({fail:e,accept:n,refuse:t,maxReceiveBytes:o,chunkSize:i})=>{let s=new Map,r=new Map,u=new Set,a=new Map,d=0,w=0,g=0,p=!1,R=!1,P=c=>c.phase!=="released",S=c=>Math.min(o,c?.maxPayloadBytes??o),m=(c,b,A,T)=>{A?.reject(b),s.get(c.type)?.reject?.(c.peerId,c.metadata,b),T!==void 0&&t(c.peerId,T,b)},l=c=>{for(let b of Array.from(u))b.peerId===c&&(u.delete(b),u.add(b))},f=c=>{if(!P(c))return;c.phase="released",c.removeAbortListener?.(),c.timer=H(c.timer);let b=r.get(c.peerId);if(c.kind==="inline"){let A=b.inline.get(c.key);A.splice(A.indexOf(c),1),A.length||b.inline.delete(c.key),c.data=es}else b.bulk.delete(c.id),u.delete(c),c.data=null,c.transfer==="receiving"&&(g-=c.size,b.active===c&&(b.active=null,l(c.peerId)),R=!0);b.count--,d--,b.count||r.delete(c.peerId),c.controller?.abort()},y=(c,b)=>{P(c)&&(f(c),m(c,b,c.scope,c.kind==="bulk"?c.id:void 0))},M=(c,b)=>{if(c.phase!=="pending")return c.phase==="ready";if(c.size>S(b))return y(c,"payload exceeds receiver size limit"),!1;let A=c.scope?c.scope.receive:b.receive;if(!A)return b.receiver?(c.phase="ready",!0):!1;if(w>=Yo||(a.get(c.peerId)??0)>=Qo)return y(c,"too many pending receive decisions"),!1;c.phase="deciding";let T=new AbortController;c.controller=T,w++,a.set(c.peerId,(a.get(c.peerId)??0)+1);let L=ns(()=>A({byteLength:c.size,peerId:c.peerId,signal:T.signal,...c.metadata===void 0?{}:{metadata:c.metadata}}),D=>{w--;let v=a.get(c.peerId)-1;return v?a.set(c.peerId,v):a.delete(c.peerId),P(c)?(D?c.phase="ready":y(c,"payload rejected by receiver"),D):!1});return typeof L=="boolean"?L:(L.then(()=>K()),!1)},E=(c,b,A)=>{let T;try{T=mr(A,c.format,c.kind==="inline")}catch{f(c),e(c.peerId,"invalid action payload");return}f(c),yr(b,T,c.peerId,c.metadata)},x=c=>{let b=s.get(c.type);P(c)&&b&&M(c,b)&&b.receiver&&E(c,b,c.data)},$=c=>{let b=s.get(c.type);if(!P(c)||!b||!M(c,b)||!b.receiver)return;if(c.transfer==="receiving"){c.offset===c.size&&E(c,b,c.data);return}let A=r.get(c.peerId);!A.active&&g+c.size<=o&&(A.active=c,c.transfer="receiving",g+=c.size,c.lastSeen=Date.now(),u.delete(c),n(c.peerId,c.id))},z=(c,b)=>{let A=r.get(c)?.inline.get(b);for(;A?.[0];){let T=A[0];if(x(T),P(T))break}},K=()=>{if(p){R=!0;return}p=!0;try{do{R=!1;for(let c of u)$(c);for(let[c,b]of r){for(let A of b.bulk.values())A.offset===A.size&&$(A);for(let A of b.inline.keys())z(c,A)}}while(R)}finally{p=!1}},G=c=>{let b=r.get(c.peerId);if(d>=Zo||(b?.count??0)>=Xo)return m(c,"too many pending transfers",c.scope,c.kind==="bulk"?c.id:void 0),!1;if(b||(b={bulk:new Map,inline:new Map,active:null,count:0},r.set(c.peerId,b)),b.count++,d++,c.kind==="inline"){let T=b.inline.get(c.key)??[];T.push(c),b.inline.set(c.key,T)}else b.bulk.set(c.id,c),u.add(c);let A=()=>{let T=12e4-(Date.now()-c.lastSeen);T>0?c.timer=setTimeout(A,T):(y(c,"action transfer timed out"),K())};if(c.timer=setTimeout(A,12e4),c.scope){let{signal:T}=c.scope,L=()=>{y(c,"receive cancelled"),K()};if(T.addEventListener("abort",L,{once:!0}),c.removeAbortListener=()=>T.removeEventListener("abort",L),T.aborted)return L(),!1}return!0},Y=(c,b)=>{let A=s.get(c.type),T=A?.receiveScope?.(c.peerId,c.metadata);return T===null||T?.signal.aborted?(b!==void 0&&t(c.peerId,b,"unexpected response"),null):c.size>S(A)?(m(c,"payload exceeds receiver size limit",T,b),null):{action:A,scope:T}},oe=(c,b)=>({...c,...b?{scope:b}:{},phase:"pending",controller:null,lastSeen:Date.now(),timer:null});return{register:(c,b={})=>{let A={...b,receiver:null,receive:null,reject:null,progress:X};return s.set(c,A),{onMessage:T=>{A.receiver=T,K()},onReceive:T=>{A.receive=T,K()},onReject:T=>{A.reject=T},onProgress:T=>{A.progress=T}}},receiveInline:(c,b)=>{let A=Y(c);if(!A)return;let{action:T,scope:L}=A,D=L?`${c.type}\0${L.key}`:c.type;if(T?.receiver&&!(L?L.receive:T.receive)&&!r.get(c.peerId)?.inline.has(D)){let h;try{h=mr(b,c.format,!0)}catch{e(c.peerId,"invalid action payload");return}yr(T,h,c.peerId,c.metadata);return}let v={...oe(c,L),kind:"inline",key:D,data:b};G(v)&&z(c.peerId,D)},receiveOffer:(c,b)=>{if(r.get(c.peerId)?.bulk.has(b)){e(c.peerId,"duplicate action offer");return}let A=Y(c,b);if(!A)return;let T={...oe(c,A.scope),kind:"bulk",id:b,transfer:"waiting",offset:0,data:null};G(T)&&K()},receiveChunk:(c,b,A,T)=>{let L=r.get(c),D=L?.bulk.get(b);if(!D)return;if(D.transfer!=="receiving"||A!==D.offset||!T.length||T.length!==Math.min(i,D.size-D.offset)){e(c,"invalid action chunk offset or length");return}try{D.data??(D.data=new Uint8Array(D.size))}catch{y(D,"unable to allocate receive buffer"),K();return}D.data.set(T,D.offset),D.offset+=T.length;let v=Date.now();D.lastSeen=v;for(let h of u)h.phase==="ready"&&s.get(h.type)?.receiver&&(h.lastSeen=v);D.offset===D.size?($(D),P(D)&&L?.active===D&&(L.active=null,l(c)),K()):gr(s.get(D.type),D.offset/D.size,c,D.metadata)},cancel:(c,b)=>{let A=r.get(c)?.bulk.get(b);A&&(f(A),A.scope?.reject("response cancelled by sender")),K()},clearPeer:c=>{let b=r.get(c);if(b){for(let A of b.bulk.values())f(A);for(let A of b.inline.values()){let T=[...A];for(let L of T)f(L)}}K()}}};var ct=2,kn=0,Pn=1,hr=2,ot=3,st=4,Sn=5,it=36,wr=48,ze=6,sn=14,at=16384-sn,ts=256*1024**2,vr=1024**2,br="bufferedamountlow",kr="close",Pr="error",rs=1e4,xe=(e,n)=>{let t=U(n);return t.kind=e,t.name=e==="aborted"?"AbortError":t.name,t},Tn=e=>{if(e?.aborted)throw xe("aborted","operation aborted")},Sr=(e,n,t=ze)=>{let o=new Uint8Array(t);return o[0]=ct,o[1]=e,new DataView(o.buffer).setUint32(2,n),o},Ge=xe,os=(e,n,t=rs)=>e.readyState!=="open"||e.bufferedAmount<=e.bufferedAmountLowThreshold?Promise.resolve(e.readyState==="open"):new Promise(o=>{let i=!1,s=null,r=d=>{i||(i=!0,e.removeEventListener(br,u),e.removeEventListener(kr,a),e.removeEventListener(Pr,a),n?.removeEventListener("abort",a),H(s),o(d))},u=()=>r(!0),a=()=>r(!1);if(e.addEventListener(br,u),e.addEventListener(kr,a),e.addEventListener(Pr,a),n?.addEventListener("abort",a,{once:!0}),s=setTimeout(()=>r(!1),t),e.readyState!=="open"||n?.aborted){r(!1);return}e.bufferedAmount<=e.bufferedAmountLowThreshold&&r(!0)}),Ar=({getPeer:e,getPeerIds:n,canReceiveFromPeer:t,onPeerError:o,throwIfAborted:i=Tn,maxReceiveBytes:s=ts})=>{if(!Number.isSafeInteger(s)||s<=0)throw U("maxReceiveBytes must be a positive safe integer");let r=new Map,u=new Map,a=new WeakSet,d=0,w=pr({fail:(m,l)=>p(m,l),accept:(m,l)=>R(m,l,ot),refuse:(m,l,f)=>R(m,l,st,f),maxReceiveBytes:s,chunkSize:at}),g=m=>{for(let l of u.get(m)?.values()??[])l.fail(Ge("disconnected","peer disconnected"));u.delete(m),w.clearPeer(m)},p=(m,l)=>{let f=e(m,!0);f&&!a.has(f)&&(a.add(f),console.warn(`${Z}: ${l}; disconnecting peer ${m}`),o(m,U(l)))},R=(m,l,f,y="")=>{let M=e(m,!0);if(!M)return;let E=de(y).subarray(0,200),x=Sr(f,l,ze+E.length);x.set(E,ze);try{if((M.channel?.bufferedAmount??0)>vr)throw U("control send buffer is full");M.sendData(x)}catch{p(m,"unable to send action control")}};return{makeInternalAction:(m,l={})=>{let f={sendToPending:!!l.sendToPending,receiveWhilePending:!!l.receiveWhilePending,...l.maxPayloadBytes===void 0?{}:{maxPayloadBytes:l.maxPayloadBytes},...l.receiveScope?{receiveScope:l.receiveScope}:{}},y=r.get(m);if(y){if(y.options.sendToPending!==f.sendToPending||y.options.receiveWhilePending!==f.receiveWhilePending||y.options.receiveScope!==f.receiveScope||y.options.maxPayloadBytes!==f.maxPayloadBytes)throw U(`action type "${m}" cannot be redefined`);return y.action}let M=de(m);if(!m||m.includes("\0")||M.length>32)throw U("action type must contain 1\u201332 UTF-8 bytes and no null characters");let E={options:f,action:{...w.register(m,f),send:async(x,$,z,K,G)=>{if(i(G),x===void 0)throw U("action data cannot be undefined");let Y=x instanceof Blob,oe=Y||x instanceof ArrayBuffer||ArrayBuffer.isView(x),c=oe?2:typeof x=="string"?0:1,b=Y?x:x instanceof ArrayBuffer?new Uint8Array(x):ArrayBuffer.isView(x)?new Uint8Array(x.buffer,x.byteOffset,x.byteLength):de(c===0?x:re(x)),A=b instanceof Blob?b.size:b.byteLength,T=z===void 0?new Uint8Array:de(re(z));if(T.length>16336)throw U("action metadata is too large");let L=it+T.length+A<=16384;!L&&oe&&!(b instanceof Blob)&&(b=b.slice());let D=L?0:d++>>>0,v=L?it:wr,h=new Uint8Array(v+T.length+(L?A:0));h[0]=ct,h[1]=(L?kn:Pn)|c<<4,h.set(M,2);let C=new DataView(h.buffer);C.setUint16(34,T.length),L||(C.setUint32(36,D),C.setFloat64(40,A)),h.set(T,v),L&&h.set(b instanceof Blob?new Uint8Array(await b.arrayBuffer()):b,v+T.length);let _=$?Array.isArray($)?$:[$]:n(f.sendToPending);await le([...new Set(_)].map(async W=>{let I=e(W,f.sendToPending);if(!I){console.warn(`${Z}: no peer with id ${W} found`);return}let se=null,ee=()=>{if(se)throw se;if(i(G),e(W,f.sendToPending)!==I||I.channel?.readyState==="closed")throw Ge("disconnected","peer disconnected")},fe=async J=>{ee();let Q=I.channel;if(Q&&(Q.readyState!=="open"||Q.bufferedAmount>Q.bufferedAmountLowThreshold)){if(!await os(Q,G))throw i(G),Ge("disconnected","data channel stopped draining");ee()}try{I.sendData(J)}catch{throw Ge("disconnected","peer disconnected")}};if(L){await fe(h),K?.(1,W,z);return}let Ae=!1,Re=!1,ye=Date.now(),k,B,N=new Promise((J,Q)=>{k=J,B=Q});N.catch(X);let F=u.get(W)??new Map;if(F.has(D))throw U("action transmission id is still in use");u.set(W,F);let ne=null,Ee={accept:()=>!ne||se?!1:(ne=H(ne),k(),!0),fail:(J,Q=!1)=>{Q&&(Re=!0),se=J,B(J)},touch:()=>{ne&&(ye=Date.now())}};F.set(D,Ee);let Ue=()=>{let J=12e4-(Date.now()-ye);J>0?ne=setTimeout(Ue,J):Ee.fail(Ge("timeout","action offer timed out"))};ne=setTimeout(Ue,12e4);let Me=()=>{try{i(G)}catch(J){Ee.fail(J)}};G?.addEventListener("abort",Me,{once:!0});try{await fe(h),Ae=!0,await N;for(let J=0;J<A;J+=at){ee();let Q=Math.min(at,A-J),Pe=Sr(hr,D,sn+Q);new DataView(Pe.buffer).setFloat64(ze,J),Pe.set(b instanceof Blob?new Uint8Array(await b.slice(J,J+Q).arrayBuffer()):b.subarray(J,J+Q),sn),await fe(Pe);for(let j of F.values())j.touch();K?.((J+Q)/A,W,z)}ee()}catch(J){throw Ae&&!Re&&e(W,!0)===I&&(!I.channel||I.channel.readyState==="open"&&(I.channel.bufferedAmount??0)<=vr)&&R(W,D,Sn),J}finally{ne=H(ne),G?.removeEventListener("abort",Me),F.delete(D),!F.size&&u.get(W)===F&&u.delete(W)}}))}}};return r.set(m,E),E.action},handleData:(m,l)=>{if(l.byteLength<2||l.byteLength>16384){p(m,"invalid action frame");return}let f=new Uint8Array(l);if(f[0]!==ct){p(m,"incompatible action protocol version");return}let y=f[1]&15,M=f[1]>>>4,E=new DataView(f.buffer,f.byteOffset,f.byteLength);if(y>Sn||M>2||y>Pn&&M!==0){p(m,"invalid action frame");return}if(y>=hr){if(f.length<ze||(y===ot||y===Sn)&&f.length!==ze||y===st&&f.length>206){p(m,"invalid action control");return}let A=E.getUint32(2);if(y===ot){let T=u.get(m);if(T?.get(A)?.accept())for(let L of T.values())L.touch();return}if(y===st){u.get(m)?.get(A)?.fail(Ge("rejected",we(f.subarray(ze))),!0);return}y===Sn?w.cancel(m,A):w.receiveChunk(m,A,f.length>=sn?E.getFloat64(ze):NaN,f.subarray(sn));return}let x=y===kn?it:wr;if(f.length<x){p(m,"invalid action header");return}let $=we(f.subarray(2,34)).replaceAll("\0",""),z=r.get($);if(!t(m,!!z?.options.receiveWhilePending))return;let K=E.getUint16(34),G=x+K,Y=y===kn?f.length-G:E.getFloat64(40),oe=y===Pn?E.getUint32(36):0;if(!$||G>f.length||!Number.isSafeInteger(Y)||Y<0||y===Pn&&(Y===0||G!==f.length)){p(m,"invalid action proposal");return}let c;try{K&&(c=Te(we(f.subarray(x,G))))}catch{p(m,"invalid action metadata");return}let b={peerId:m,type:$,format:M,size:Y,...c===void 0?{}:{metadata:c}};y===kn?w.receiveInline(b,f.subarray(G)):w.receiveOffer(b,oe)},clearPeer:g}};var Rr=e=>e&&typeof e=="object"&&!Array.isArray(e)&&typeof e.r=="string"?e:null,An=e=>{let n=Rr(e);return n?{r:n.r,...Object.hasOwn(n,"m")?{m:n.m}:{}}:null},lt=e=>{let n=Rr(e);return n?{r:n.r,...typeof n.e=="string"?{e:n.e}:{}}:null},an=(e,n)=>n===void 0?e:{...e,metadata:n},Er=({getPeer:e,getPeerIds:n,canReceiveFromPeer:t,onPeerError:o,maxReceiveBytes:i})=>{let s=Object.create(null),r={},u=new Map,a=Ar({getPeer:e,getPeerIds:n,canReceiveFromPeer:t,onPeerError:o,...i===void 0?{}:{maxReceiveBytes:i}}),d=a.makeInternalAction,w=a.handleData,g=m=>{let l=r[m];l&&(H(l.timer),l.signal&&l.abortHandler&&l.signal.removeEventListener("abort",l.abortHandler),delete r[m],l.controller.abort())},p=(m,l)=>{Se(r).forEach(([f,y])=>{y.peerId===m&&(g(f),y.reject(l))})},R=(m,l)=>{a.clearPeer(m);let f=u.get(m);f&&(u.delete(m),f.forEach(y=>y.abort())),p(m,xe("disconnected",Ce(l,"peer disconnected")))},P=d("@_response",{receiveScope:(m,l)=>{let f=lt(l),y=f&&r[f.r];if(!f||!y||y.peerId!==m)return null;let M=f.e===void 0?y.getReceive():null;return{key:f.r,signal:y.controller.signal,receive:M?E=>M({byteLength:E.byteLength,peerId:E.peerId,kind:"response",signal:E.signal}):null,reject:E=>{r[f.r]===y&&(g(f.r),y.reject(xe("rejected",E)))}}}});return P.onProgress((m,l,f)=>{let y=lt(f),M=y&&r[y.r];M&&M.peerId===l&&y?.e===void 0&&M.getReceiveProgress()?.(m,{peerId:l})}),P.onMessage((m,l,f)=>{let y=lt(f);if(!y)return;let M=r[y.r];if(!(!M||M.peerId!==l)){if(g(y.r),y.e!==void 0){M.reject(xe("rejected",y.e));return}M.resolve(m)}}),{makeAction:(m,l)=>{if(l&&"onRequest"in l&&l.kind!=="request")throw U('request actions must use kind: "request"');let f=l?.kind??"message",y=d(m),M=s[m];if(M){if(M.kind!==f)throw U(`action type "${m}" cannot be redefined`);return M.action}let E={kind:f,action:null,onReceive:l?.onReceive??null,onReceiveProgress:l?.onReceiveProgress??null},x=(c,b)=>c?(A,T)=>c(A,an({peerId:T},b)):void 0,$=(c,b,A)=>{let T=E.kind==="request"?An(A):null;E.onReceiveProgress?.(c,an({peerId:b},T?T.m:A))},z=c=>{E.onReceive=c,y.onReceive(c?b=>{let A=f==="request"?An(b.metadata):null;return c(an({byteLength:b.byteLength,peerId:b.peerId,signal:b.signal,kind:f},A?A.m:b.metadata))}:null)};if(z(E.onReceive),y.onProgress($),f==="message"){let c=l?.onMessage??null,b=(T,L,D)=>{let v=c;Promise.resolve().then(()=>v(T,an({peerId:L},D))).catch(h=>console.error(`${Z} action handler error:`,h))},A={send:async(T,L={})=>{await y.send(T,L.target,L.metadata,x(L.onProgress,L.metadata),L.signal)},get onMessage(){return c},set onMessage(T){c=T,y.onMessage(T?b:null)},get onReceive(){return E.onReceive},set onReceive(T){z(T)},get onReceiveProgress(){return E.onReceiveProgress},set onReceiveProgress(T){E.onReceiveProgress=T}};return E.action=A,s[m]=E,y.onMessage(c?b:null),A}y.onReject((c,b,A)=>{let T=An(b);T&&P.send(null,c,{r:T.r,e:A}).catch(X)});let K=l?.onRequest??null,G=(c,b,A)=>{let T=An(A);if(!T)return;let L=K,D=new AbortController,v=u.get(b);v||(v=new Set,u.set(b,v)),v.add(D),Promise.resolve().then(async()=>{let h=await L(c,{...an({peerId:b},T.m),signal:D.signal});if(h===void 0)throw U("request handler returned undefined");return h}).then(h=>P.send(h,b,{r:T.r}),h=>P.send(null,b,{r:T.r,e:Ce(h,"request failed").slice(0,512)})).catch(X).finally(()=>{let h=u.get(b);h?.delete(D),h&&!h.size&&u.delete(b),D.abort()})},Y=async(c,b)=>{let{target:A,metadata:T,onProgress:L,signal:D,timeoutMs:v}=b;if(Tn(D),!e(A,!1))throw xe("disconnected",`no active peer with id ${A}`);let h=ue(20),C=new AbortController,_=new Promise((W,I)=>{let se={controller:C,getReceive:()=>E.onReceive,getReceiveProgress:()=>E.onReceiveProgress,peerId:A,resolve:W,reject:I,timer:null,...D===void 0?{}:{signal:D}},ee=()=>{g(h),I(xe("aborted","operation aborted"))};D&&(se.abortHandler=ee,D.addEventListener("abort",ee,{once:!0})),r[h]=se,v!==void 0&&(se.timer=setTimeout(()=>{g(h),se.reject(xe("timeout","request timed out"))},v))});try{let W=y.send(c,A,T===void 0?{r:h}:{r:h,m:T},x(L,T),C.signal);return await Promise.race([_,W.then(()=>_)])}finally{g(h)}},oe={request:Y,requestMany:async(c,b)=>{let{targets:A,onResult:T,...L}=b;return Tn(L.signal),await le(A.map(async D=>{try{let v={peerId:D,status:"fulfilled",value:await Y(c,{...L,target:D})};return T?.(v),v}catch(v){let h=he(v,"request failed");if(h.kind==="aborted"||!h.kind)throw h;let C=h.kind==="timeout"?{peerId:D,status:"timeout"}:h.kind==="disconnected"?{peerId:D,status:"disconnected"}:{peerId:D,status:"rejected",error:h};return T?.(C),C}}))},get onRequest(){return K},set onRequest(c){K=c,y.onMessage(c?G:null)},get onReceive(){return E.onReceive},set onReceive(c){z(c)},get onReceiveProgress(){return E.onReceiveProgress},set onReceiveProgress(c){E.onReceiveProgress=c}};return E.action=oe,s[m]=E,y.onMessage(K?G:null),oe},makeInternalAction:d,handleData:w,clearPeer:R}};var Mr=e=>e&&typeof e=="object"&&!Array.isArray(e)&&typeof e.k=="string"?{key:e.k,...typeof e.s=="string"?{streamId:e.s}:{},...typeof e.t=="string"?{trackId:e.t}:{},...Object.hasOwn(e,"m")?{metadata:e.m}:{}}:null,Dr=e=>n=>{let t=e.get(n);return t||(t=ue(20),e.set(n,t)),t},Rn=()=>{let e=new WeakMap,n=new WeakMap,t=new Map,o=new Map,i=new Map,s=new Map,r=new WeakMap,u=new WeakMap;return{getStreamKey:Dr(e),getTrackKey:Dr(n),rememberRemoteStream:(a,d,w)=>{let g=r.get(d);g!==void 0&&t.get(g)===d&&t.delete(g),r.set(d,a),t.set(a,d),w&&o.set(w,d),d.getTracks?.().forEach(p=>{typeof p.id=="string"&&s.set(p.id,{track:p,stream:d})})},getRemoteStream:(a,d)=>t.get(a)??(d?o.get(d):void 0),rememberRemoteTrack:(a,d,w,g,p)=>{let R={track:d,stream:w},P=u.get(d);P!==void 0&&i.get(P)?.track===d&&i.delete(P),u.set(d,a),i.set(a,R),g&&s.set(g,R),p&&o.set(p,w)},getRemoteTrack:(a,d)=>i.get(a)??(d?s.get(d):void 0),hasRemoteMedia:()=>t.size>0||i.size>0,clearRemote:()=>{t.clear(),o.clear(),i.clear(),s.clear()}}},Br=({iterate:e,isActive:n,getSharedMediaPeer:t,onPeerError:o})=>{let i={},s={},r={},u=Rn(),a=S=>t(S)?.__trysteroMedia??r[S]??(r[S]=Rn()),d=(S,m,l,f)=>{let y=S[m]??(S[m]=[]);if(y.length>=64){console.warn(`${Z}: too many pending ${f} metadata messages`),o(m,U("too many pending media metadata messages"));return}y.push(l)},w=(S,m,l)=>{if(!S?.length)return;let f=m?S.findIndex(y=>{let M=l(y);return!M||M===m}):0;return f>=0?S.splice(f,1)[0]:void 0},g=(S,m,l,f)=>{n(S)&&(a(S).rememberRemoteStream(m,l,typeof l.id=="string"?l.id:void 0),P.onPeerStream?.(l,S,f))},p=(S,m,l,f,y)=>{n(S)&&(a(S).rememberRemoteTrack(m,l,f,typeof l.id=="string"?l.id:void 0,typeof f.id=="string"?f.id:void 0),P.onPeerTrack?.(l,f,S,y))},R=(S,m,l,f,y,M={})=>{let E={k:m,...M,...l===void 0?{}:{m:l}};return e(S,async(x,$)=>{await f(E,x),await y($)})},P={addStream:(S,m,l)=>R(m.target,u.getStreamKey(S),m.metadata,l,f=>f.addStream(S),{s:S.id}),removeStream:(S,m)=>{e(m,(l,f)=>f.removeStream(S))},addTrack:(S,m,l,f)=>R(l.target,u.getTrackKey(S),l.metadata,f,y=>y.addTrack(S,m),{s:m.id,t:S.id}),removeTrack:(S,m)=>{e(m,(l,f)=>f.removeTrack(S))},replaceTrack:(S,m,l,f)=>R(l.target,u.getTrackKey(m),l.metadata,f,y=>y.replaceTrack(S,m),{t:S.id}),receiveStreamMeta:(S,m)=>{if(!n(m))return;let l=Mr(S);if(!l)return;let f=a(m).getRemoteStream(l.key,l.streamId);if(f?.getTracks().length){g(m,l.key,f,l.metadata);return}d(i,m,l,"stream")},receiveTrackMeta:(S,m)=>{if(!n(m))return;let l=Mr(S);if(!l)return;let f=a(m).getRemoteTrack(l.key,l.trackId);if(f&&f.track.readyState!=="ended"&&(!f.stream.getTracks||f.stream.getTracks().includes(f.track))){p(m,l.key,f.track,f.stream,l.metadata);return}d(s,m,l,"track")},receiveRemoteStream:(S,m)=>{if(!n(S))return;let l=w(i[S],typeof m.id=="string"?m.id:void 0,f=>f.streamId);l&&g(S,l.key,m,l.metadata)},receiveRemoteTrack:(S,m,l)=>{if(!n(S))return;let f=s[S],y=typeof m.id=="string"?m.id:void 0,M=typeof l.id=="string"?l.id:void 0,E=f&&y?f.findIndex($=>$.trackId===y):-1,x=E>=0?f?.splice(E,1)[0]:w(f,M,$=>$.streamId);x&&p(S,x.key,m,l,x.metadata)},clearPeer:S=>{delete i[S],delete s[S],delete r[S]},onPeerStream:null,onPeerTrack:null};return P};var Cr="beforeunload",ss=1e4,_e=e=>"@_"+e,cn=new Set,Or=()=>cn.forEach(e=>e()),is=e=>(cn.add(e),cn.size===1&&addEventListener(Cr,Or),()=>{cn.delete(e),cn.size||removeEventListener(Cr,Or)}),Lr=(e,n,t,{onPeerHandshake:o,onHandshakeError:i,handshakeTimeoutMs:s=ss,maxReceiveBytes:r,isPassive:u=!1,onBeforeLeave:a}={})=>{let d={},w={},g={},p={onPeerJoin:null,onPeerLeave:null},R=X,P=null,S=(v,h)=>(v?Array.isArray(v)?v:[v]:ce(w)).flatMap(C=>{let _=w[C];return _?[Promise.resolve(h(C,_))]:(console.warn(`${Z}: no peer with id ${C} found`),[])}),m=(v,h,C)=>{let _=d[v];!_||h&&_!==h||(A.send("",v).catch(X),z(v,_,C))},l=(v,h)=>m(v,void 0,h),f=Br({onPeerError:l,iterate:(v,h)=>S(v,(C,_)=>h(C,_)),isActive:v=>!!w[v],getSharedMediaPeer:v=>d[v]??null}),y=Er({onPeerError:l,...r===void 0?{}:{maxReceiveBytes:r},getPeer:(v,h)=>(h?d:w)[v],getPeerIds:v=>ce(v?d:w),canReceiveFromPeer:(v,h)=>D.canReceiveFromPeer(v,h)}),M=y.makeInternalAction,E=y.handleData,x=y.makeAction,$=(v,h=U("peer disconnected"))=>{let C=he(h,"peer disconnected");D.clearPeer(v,C),delete d[v],delete w[v],y.clearPeer(v,C),g[v]?.splice(0).forEach(_=>_.reject(C)),delete g[v],f.clearPeer(v)},z=(v,h,C)=>{let _=d[v];if(!_||h&&_!==h)return;let W=!!w[v];$(v,C),_.destroy(),W&&p.onPeerLeave?.(v),n(v)},K=()=>P??(P=(async()=>{a?.();let v=new AbortController;A.send("",void 0,void 0,void 0,v.signal).catch(X),await new Promise(h=>setTimeout(h,99)),v.abort();try{Se(d).forEach(([h,C])=>{C.destroy(),$(h,U("room left"))})}finally{try{R()}finally{t()}}})()),G=M(_e("ping")),Y=M(_e("pong")),oe=M(_e("signal")),c=M(_e("stream"),{maxPayloadBytes:65536}),b=M(_e("track"),{maxPayloadBytes:65536}),A=M(_e("leave"),{sendToPending:!0,receiveWhilePending:!0}),T=M(_e("hsdata"),{sendToPending:!0,receiveWhilePending:!0,maxPayloadBytes:65536}),L=M(_e("hsready"),{sendToPending:!0,receiveWhilePending:!0}),D=cr({...o===void 0?{}:{onPeerHandshake:o},...i===void 0?{}:{onHandshakeError:i},handshakeTimeoutMs:s,sendHandshakeData:T.send,sendHandshakeReady:L.send,onActivate:(v,h)=>{w[v]=h,h.setHandlers({signal:C=>{w[v]===h&&oe.send(C,v).catch(X)}}),p.onPeerJoin?.(v)},onFailure:(v,h,C)=>m(v,h,C)});return G.onMessage((v,h)=>{Y.send("",h).catch(X)}),Y.onMessage((v,h)=>{let C=g[h];C?.shift()?.resolve(),C&&!C.length&&delete g[h]}),oe.onMessage((v,h)=>{w[h]?.signal(v)}),c.onMessage((v,h)=>f.receiveStreamMeta(v,h)),b.onMessage((v,h)=>f.receiveTrackMeta(v,h)),A.onMessage((v,h)=>z(h,void 0,U("peer left room"))),T.onMessage((v,h,C)=>D.receiveHandshakeData(v,h,C)),L.onMessage((v,h)=>D.receiveHandshakeReady(h)),e((v,h)=>{let C=d[h];if(C){if(C===v)return;C.destroy(),$(h,U("peer replaced"))}d[h]=v,D.addPeer(h,v),v.setHandlers({data:_=>{d[h]===v&&E(h,_)},stream:_=>f.receiveRemoteStream(h,_),track:(_,W)=>f.receiveRemoteTrack(h,_,W),close:()=>z(h,v,U("peer disconnected")),error:_=>{console.error(`${Z} peer error:`,_),z(h,v,_)}}),D.start(h,v)}),Jn&&(R=is(()=>K().catch(X))),{makeAction:x,leave:K,ping:async v=>{if(!w[v])throw U(`no active peer with id ${v}`);let h=Date.now();return await new Promise((C,_)=>{let W=g[v]??(g[v]=[]),I=()=>{let ee=g[v];if(!ee)return;let fe=ee.indexOf(se);fe>-1&&ee.splice(fe,1),ee.length||delete g[v]},se={resolve:()=>{I(),C()},reject:ee=>{I(),_(ee)}};W.push(se),G.send("",v).catch(ee=>se.reject(he(ee,"peer disconnected")))}),Date.now()-h},isPassive:()=>u,getPeers:()=>Vn(Se(w).map(([v,h])=>[v,h.connection])),addStream:(v,h={})=>f.addStream(v,h,c.send),removeStream:(v,h={})=>{f.removeStream(v,h.target)},addTrack:(v,h,C={})=>f.addTrack(v,h,C,b.send),removeTrack:(v,h={})=>{f.removeTrack(v,h.target)},replaceTrack:(v,h,C={})=>f.replaceTrack(v,h,C,b.send),get onPeerJoin(){return p.onPeerJoin},set onPeerJoin(v){p.onPeerJoin=v,v&&ce(w).forEach(h=>v(h))},get onPeerLeave(){return p.onPeerLeave},set onPeerLeave(v){p.onPeerLeave=v},get onPeerStream(){return f.onPeerStream},set onPeerStream(v){f.onPeerStream=v},get onPeerTrack(){return f.onPeerTrack},set onPeerTrack(v){f.onPeerTrack=v}}};var Hr=1,Ir=2,xr=(e,n)=>{let t=de(e),o=new Uint8Array(3+t.byteLength+n.byteLength);return o[0]=Hr,o[1]=t.byteLength>>>8&255,o[2]=t.byteLength&255,o.set(t,3),o.set(n,3+t.byteLength),o},as=(e,n)=>{let t=de(e),o=new Uint8Array(4+t.byteLength);return o[0]=Ir,o[1]=Number(n),o[2]=t.byteLength>>>8&255,o[3]=t.byteLength&255,o.set(t,4),o},Ur=(e,n)=>{if(e.byteLength<n+2)return null;let t=(e[n]??0)<<8|(e[n+1]??0),o=n+2+t;return t<=0||t>128||e.byteLength<o?null:{roomToken:we(e.subarray(n+2,o)),headerSize:o}},cs=e=>{let n=new Uint8Array(e);if(n.byteLength<3||n.byteLength>16515)return null;if(n[0]===Hr){let t=Ur(n,1);return t?{type:"room",roomToken:t.roomToken,payload:n.subarray(t.headerSize).slice().buffer}:null}if(n[0]===Ir){let t=Ur(n,2);return t?{type:"presence",roomToken:t.roomToken,isPresent:n[1]===1}:null}return null},En=e=>{let{connection:n,channel:t}=e;return e.isDead||n.connectionState==="closed"||n.connectionState==="failed"||n.iceConnectionState==="closed"||n.iceConnectionState==="failed"||t?.readyState==="closing"||t?.readyState==="closed"},Nr=e=>{if(En(e))return"stale";let{channel:n}=e;return!n||n.readyState!=="open"?"transient":"live"},zr=class{constructor(){ae(this,"rooms",new Map);ae(this,"unclaimedDataTimers",new WeakMap);ae(this,"pendingDataTimers",new WeakMap);ae(this,"byApp",{})}registerRoom(e,n,t,o){let i=this.rooms.get(e)??new Map;if(i.has(n))throw U("room membership already registered");let s={token:null,tokenPromise:t,...o};i.set(n,s),this.rooms.set(e,i);let r=()=>this.rooms.get(e)?.get(n)===s,u=a=>{if(s.token)for(let d of pe(this.byApp[e]??{}))try{this.sendRoomPresence(d,s.token,a)}catch{}};return t.then(a=>{if(r()){s.token=a;for(let d of pe(this.byApp[e]??{}))d.remoteRoomTokens.has(a)&&this.attachRoom(e,n,s,d),this.discardUnboundData(d);r()&&s.active&&u(!0)}}),{connect:(a,d,w)=>{if(!r()){d.destroy();return}let g=this.reusable(e,a);g&&g.peer!==d&&d.destroy();let p=g??this.register(e,a,d,w);if(this.attachRoom(e,n,s,p),!g)for(let R of i.values())R.active&&R.token&&this.sendRoomPresence(p,R.token,!0)},reuse:a=>{if(!r())return!1;let d=this.reusable(e,a);return d?(this.attachRoom(e,n,s,d),!0):!1},setActive:a=>{!r()||s.active===a||(s.active=a,u(a))},leave:()=>{if(r()){i.delete(n),i.size||this.rooms.delete(e),u(!1);for(let a of pe(this.byApp[e]??{})){let d=a.bindings[n];d?.handlers.close?.(),d?.detach(),this.discardUnboundData(a)}}}}}owns(e,n,t){return this.byApp[e]?.[n]?.peer===t}reusable(e,n){let t=this.byApp[e]?.[n];if(t&&En(t.peer)){this.clear(e,n,{destroyPeer:!0});return}return t}attachRoom(e,n,t,o){if(this.rooms.get(e)?.get(n)!==t||o.isClosing||this.get(e,o.peerId)!==o)return;let{proxy:i,isNew:s}=this.bind(n,t.tokenPromise,o,{onDetach:()=>t.onDetach(o.peerId,o.peer)});s&&t.onPeer(i,o.peerId,o.peer)}get(e,n){return this.byApp[e]?.[n]}sendRoomPresence(e,n,t){e.isClosing||En(e.peer)||e.peer.sendData(as(n,t))}clear(e,n,{destroyPeer:t}){let o=this.byApp[e],i=o?.[n];if(!i||i.isClosing)return;i.idleTimer=H(i.idleTimer),this.clearDataTimers(i),i.isClosing=!0,t&&!i.peer.isDead&&i.peer.destroy();let s=pe(i.bindings);i.bindings={},i.bindingsByToken={},i.controlRoomId=null,delete o[n],s.forEach(r=>{r.handlers.close?.(),r.pendingData.length=0,r.pendingSendData.length=0,r.pendingTracks.length=0}),i.media.clearRemote(),i.pendingDataByToken.clear(),i.remoteRoomTokens.clear(),ce(o).length===0&&delete this.byApp[e]}register(e,n,t,o){var u;let i=this.byApp[e]?.[n];if(i){if(i.idleTimer=H(i.idleTimer),i.peer===t)return i;this.clear(e,n,{destroyPeer:!0})}let s={appId:e,peerId:n,peer:t,bindings:{},bindingsByToken:{},pendingDataByToken:new Map,remoteRoomTokens:new Set,idleTimer:null,controlRoomId:null,streamOwners:new Map,trackOwners:new Map,media:Rn(),idleMs:o,isClosing:!1};((u=this.byApp)[e]??(u[e]={}))[n]=s;let r=()=>{this.owns(e,n,t)&&this.clear(e,n,{destroyPeer:!0})};return t.setHandlers({data:a=>this.dispatchData(s,a),signal:a=>this.dispatchSignal(s,a),close:r,error:a=>{console.error(`${Z} peer error:`,a),r()},track:(a,d)=>this.dispatchTrack(s,a,d)}),s}bind(e,n,t,{onDetach:o}){let i=t.bindings[e];if(i)return t.idleTimer=H(t.idleTimer),{proxy:i.proxy,isNew:!1};let s={roomId:e,roomToken:null,roomTokenPromise:n,handlers:{},pendingData:[],pendingSendData:[],pendingTracks:[],detach:X,proxy:{}},r=()=>{if(t.bindings[e]!==s)return;let a=ce(t.bindings).length===1&&(t.streamOwners.size>0||t.trackOwners.size>0||t.media.hasRemoteMedia());a||this.pruneRoomOwnership(t,e),delete t.bindings[e],s.roomToken&&t.bindingsByToken[s.roomToken]===s&&delete t.bindingsByToken[s.roomToken],t.controlRoomId===e&&(t.controlRoomId=ce(t.bindings)[0]??null),this.discardUnboundData(t),o(),a?this.clear(t.appId,t.peerId,{destroyPeer:!0}):this.scheduleIdleTimer(t)},u={get connection(){return t.peer.connection},get channel(){return t.peer.channel},get isDead(){return t.peer.isDead},getOffer:a=>t.peer.getOffer(a),signal:a=>t.peer.signal(a),sendData:a=>{if(!s.roomToken){s.pendingSendData.push(a);return}t.peer.sendData(xr(s.roomToken,a))},destroy:()=>r(),setHandlers:a=>{Object.assign(s.handlers,a),this.flushBindingQueues(t,s)},addStream:a=>{let d=t.streamOwners.get(a)??new Set,w=d.size===0;d.add(e),t.streamOwners.set(a,d),w&&t.peer.addStream(a)},removeStream:a=>this.releaseStreamOwner(t,a,e),addTrack:(a,d)=>{let w=t.trackOwners.get(a)??{stream:d,rooms:new Set},g=w.rooms.size===0;return w.stream=d,w.rooms.add(e),t.trackOwners.set(a,w),g?t.peer.addTrack(a,d):t.peer.connection.getSenders().find(p=>p.track===a)??t.peer.addTrack(a,d)},removeTrack:a=>this.releaseTrackOwner(t,a,e),replaceTrack:async(a,d)=>{let w=t.trackOwners.get(a);if(await t.peer.replaceTrack(a,d),w&&t.trackOwners.get(a)===w){t.trackOwners.delete(a);let g=t.trackOwners.get(d)??{stream:w.stream,rooms:new Set};w.rooms.forEach(p=>g.rooms.add(p)),t.trackOwners.set(d,g)}},__trysteroMedia:t.media};return s.proxy=u,s.detach=r,t.bindings[e]=s,t.controlRoomId??(t.controlRoomId=e),t.idleTimer=H(t.idleTimer),n.then(a=>{if(t.isClosing||t.bindings[e]!==s)return;s.roomToken=a,t.bindingsByToken[a]=s;let d=t.pendingDataByToken.get(a);d?.length&&(s.pendingData.push(...d),t.pendingDataByToken.delete(a));let w=s.pendingSendData.splice(0);En(t.peer)||w.forEach(g=>{try{t.peer.sendData(xr(a,g))}catch{}}),this.flushBindingQueues(t,s),this.discardUnboundData(t)}),{proxy:u,isNew:!0}}releaseStreamOwner(e,n,t){let o=e.streamOwners.get(n);o&&(o.delete(t),o.size===0&&(e.streamOwners.delete(n),e.peer.removeStream(n)))}releaseTrackOwner(e,n,t){let o=e.trackOwners.get(n);o&&(o.rooms.delete(t),o.rooms.size===0&&(e.trackOwners.delete(n),e.peer.removeTrack(n)))}pruneRoomOwnership(e,n){e.streamOwners.forEach((t,o)=>this.releaseStreamOwner(e,o,n)),e.trackOwners.forEach((t,o)=>this.releaseTrackOwner(e,o,n))}scheduleIdleTimer(e){e.isClosing||ce(e.bindings).length>0||(e.idleTimer=H(e.idleTimer),e.idleTimer=setTimeout(()=>{let n=this.byApp[e.appId]?.[e.peerId];!n||ce(n.bindings).length>0||this.clear(e.appId,e.peerId,{destroyPeer:!0})},e.idleMs))}getSignalBinding(e){if(e.controlRoomId){let t=e.bindings[e.controlRoomId];if(t?.handlers.signal)return t}let n=pe(e.bindings).find(t=>!!t.handlers.signal);return n?(e.controlRoomId=n.roomId,n):null}flushBindingQueues(e,n){let{handlers:t}=n;if(t.data&&n.pendingData.length>0){let o=n.pendingData.splice(0);this.syncDataTimers(e),o.forEach(i=>t.data?.(i))}else this.syncDataTimers(e);(t.track||t.stream)&&n.pendingTracks.length&&n.pendingTracks.splice(0).forEach(({track:o,stream:i})=>{t.track?.(o,i),t.stream?.(i)})}unclaimedBufferedFrameCount(e){let n=0;for(let t of e.pendingDataByToken.values())n+=t.length;return n}boundBufferedFrameCount(e){let n=0;for(let t of pe(e.bindings))n+=t.pendingData.length;return n}bufferedFrameCount(e){return this.unclaimedBufferedFrameCount(e)+this.boundBufferedFrameCount(e)}clearDataTimers(e){H(this.unclaimedDataTimers.get(e)),this.unclaimedDataTimers.delete(e),H(this.pendingDataTimers.get(e)),this.pendingDataTimers.delete(e)}syncDataTimers(e){if(e.isClosing){this.clearDataTimers(e);return}this.unclaimedBufferedFrameCount(e)===0?(H(this.unclaimedDataTimers.get(e)),this.unclaimedDataTimers.delete(e)):this.unclaimedDataTimers.has(e)||this.unclaimedDataTimers.set(e,setTimeout(()=>{this.unclaimedDataTimers.delete(e),e.pendingDataByToken.clear()},1e4)),this.boundBufferedFrameCount(e)===0?(H(this.pendingDataTimers.get(e)),this.pendingDataTimers.delete(e)):this.pendingDataTimers.has(e)||this.pendingDataTimers.set(e,setTimeout(()=>{this.pendingDataTimers.delete(e),this.boundBufferedFrameCount(e)>0&&this.failData(e,"room data handler timed out")},1e4))}canBindRoomToken(e,n){return pe(e.bindings).some(t=>!t.roomToken)||[...this.rooms.get(e.appId)?.values()??[]].some(t=>!t.token||t.token===n)}discardUnboundData(e){for(let n of e.pendingDataByToken.keys())this.canBindRoomToken(e,n)||e.pendingDataByToken.delete(n);this.syncDataTimers(e)}failData(e,n){console.warn(`${Z}: ${n}; disconnecting peer ${e.peerId}`),this.clear(e.appId,e.peerId,{destroyPeer:!0})}dispatchData(e,n){if(e.isClosing)return;let t=cs(n);if(!t){this.failData(e,"invalid or incompatible room frame");return}if(t.type==="presence"){if(t.isPresent){if(!e.remoteRoomTokens.has(t.roomToken)&&e.remoteRoomTokens.size>=64){this.failData(e,"too many advertised rooms");return}e.remoteRoomTokens.add(t.roomToken);for(let[i,s]of this.rooms.get(e.appId)??[])s.token===t.roomToken&&this.attachRoom(e.appId,i,s,e)}else{e.remoteRoomTokens.delete(t.roomToken),e.pendingDataByToken.delete(t.roomToken);let i=e.bindingsByToken[t.roomToken];i?.handlers.close?.(),i?.detach(),this.syncDataTimers(e)}return}let o=e.bindingsByToken[t.roomToken];if(!o){if(!this.canBindRoomToken(e,t.roomToken)||this.bufferedFrameCount(e)>=64)return;let i=e.pendingDataByToken.get(t.roomToken)??[];i.push(t.payload),e.pendingDataByToken.set(t.roomToken,i),this.syncDataTimers(e);return}if(o.handlers.data)o.handlers.data(t.payload);else{if(this.bufferedFrameCount(e)>=64){this.failData(e,"too much data waiting for a room handler");return}o.pendingData.push(t.payload),this.syncDataTimers(e)}}dispatchSignal(e,n){let t=this.getSignalBinding(e);t?t.handlers.signal?.(n):n.type==="offer"&&this.clear(e.appId,e.peerId,{destroyPeer:!0})}dispatchTrack(e,n,t){pe(e.bindings).forEach(o=>{if(o.handlers.track||o.handlers.stream){o.handlers.track?.(n,t),o.handlers.stream?.(t);return}o.pendingTracks.push({track:n,stream:t})})}};var _r=23333,ls=57333,fs=12,us=7533,ds=23333,ln="offer-placeholder",ms=["offer","answer","candidate"],jr=e=>{if(typeof e=="string")try{let n=Te(e);return n&&typeof n=="object"&&!Array.isArray(n)?n:null}catch{return null}return e&&typeof e=="object"&&!Array.isArray(e)?e:null},je=(e,n)=>typeof e[n]=="string"&&e[n]?e[n]:void 0,qr=e=>!!(e&&typeof e=="object"&&typeof e.signal=="function"&&typeof e.destroy=="function"&&typeof e.setHandlers=="function"),$r=(e,n=!1)=>ms.some(t=>t in e&&(typeof e[t]!="string"||e[t]===""))||"peer"in e&&(n||e.peer!==void 0&&!qr(e.peer)),Fr=e=>{let n=jr(e);if(!n||$r(n,typeof e=="string"))return!1;let t=je(n,"peerId");return!!(t&&t!==te&&n.passive!==!0&&!je(n,"answer")&&!je(n,"candidate"))},ys=(e,n,t,o,i,s)=>{e.toCipher(n).then(r=>{e.isLeaving()||!s()||o(t,re(i(r.sdp)))})},gs=()=>({offerPeer:null,offerId:null,offerSdp:null,offerInitPromise:null,offerAnswered:!1,offerRelays:[],offerSignalRelays:[],offerSignalBacklog:[],offerRelayTimers:[],offerExpiryTimer:null,connectedPeer:null,connectedPeerUnhealthySinceMs:null,answeringExpiryTimer:null,answeringPeer:null,answerSent:!1,answerReplay:null,connectionErrorReported:!1}),ps=e=>[...e.turnConfig??[],...e.rtcConfig?.iceServers??[]].some(({urls:n})=>(Array.isArray(n)?n:[n]).some(t=>/^turns?:/i.test(t))),hs=(e,n)=>`could not connect to peer ${e} after exchanging SDP; ${ps(n)?"check that your TURN server URLs and credentials are reachable by both peers":"configure TURN servers with turnConfig or rtcConfig.iceServers"}`,Bn=(e,n,t)=>{e.isLeaving()||n.connectedPeer||n.connectionErrorReported||(n.connectionErrorReported=!0,e.onJoinError?.({error:hs(t,e.config),appId:e.appId,peerId:t,roomId:e.roomId}))},un=(e,n)=>e[n]??(e[n]=gs()),Mn=new WeakMap,Cn=e=>{Mn.delete(e),e.answeringExpiryTimer=H(e.answeringExpiryTimer),e.answeringPeer=null,e.answerSent=!1,e.answerReplay=null},fn=(e,n)=>{e.answeringPeer===n&&(Cn(e),e.connectedPeer!==n&&!n.isDead&&n.destroy())},Wr=(e,n)=>{e.answeringPeer&&e.answeringPeer!==n&&!e.answeringPeer.isDead&&e.answeringPeer.destroy(),Cn(e),e.connectedPeer=n,e.connectedPeerUnhealthySinceMs=null},dt=(e,n)=>{e?.connectedPeer===n&&(e.connectedPeer=null,e.connectedPeerUnhealthySinceMs=null)},Dn=(e,n,t)=>{e.connectedPeer&&(e.connectedPeer.isDead||e.connectedPeer.destroy(),e.connectedPeer=null,e.connectedPeerUnhealthySinceMs=null)},mt=(e,n)=>{e.offerRelayTimers[n]=H(e.offerRelayTimers[n]),e.offerRelays[n]&&(e.offerRelays[n]=void 0)},ft=(e,n)=>{e?.offerRelays[n]===ln&&mt(e,n)},qe=e=>{Mn.delete(e),e.offerExpiryTimer=H(e.offerExpiryTimer),e.offerInitPromise=null,e.offerRelays.forEach((n,t)=>mt(e,t)),e.offerRelays=[],e.offerSignalRelays=[],e.offerRelayTimers=[],e.offerSignalBacklog=[],e.offerPeer&&e.offerPeer!==e.connectedPeer&&(e.offerPeer.isDead||e.offerPeer.destroy()),e.offerPeer=null,e.offerId=null,e.offerSdp=null,e.offerAnswered=!1,e.connectionErrorReported=!1},ws=(e,n,t,o)=>{H(n.answeringExpiryTimer),n.answeringExpiryTimer=setTimeout(()=>{let i=e.peerStates[t];!i||i.connectedPeer||i.answeringPeer!==o||(i.answerSent&&Bn(e,i,t),fn(i,o),e.checkDeactivate())},ds)},ut=(e,n,t,o=ls)=>{H(n.offerExpiryTimer);let i=n.offerId;n.offerExpiryTimer=setTimeout(()=>{let s=e.peerStates[t];!s||s.connectedPeer||s.offerId!==i||(s.offerAnswered&&Bn(e,s,t),qe(s),e.checkDeactivate())},o)},Kr=(e,n,t,o,i)=>{let s=()=>{n.offerPeer===o&&!n.connectedPeer&&(n.offerAnswered&&Bn(e,n,t),qe(n)),e.disconnectPeer(o,t),e.checkDeactivate()};o.setHandlers({connect:()=>e.connectPeer(o,t),...i?{signal:i}:{},close:s,error:s})},vs=(e,n,t)=>{if(n.offerPeer&&n.offerId&&n.offerSdp)return Promise.resolve({peer:n.offerPeer,offer:n.offerSdp,offerId:n.offerId});if(n.offerInitPromise)return n.offerInitPromise;let i=(async()=>{let s;try{s=(await e.offerManager.checkout(1,!1,e.encryptOffer))[0]}catch(a){if(e.isLeaving()||n.offerInitPromise!==i)return null;throw a}if(!s)throw U("failed to allocate offer peer");let{peer:r,offer:u}=s;return e.isLeaving()||n.offerInitPromise!==i?(r.destroy(),null):(n.offerPeer=r,n.offerId=ue(fs),n.offerSdp=u,n.offerAnswered=!1,n.connectionErrorReported=!1,n.offerSignalBacklog=[],Kr(e,n,t,r,a=>{n.offerPeer===r&&(n.offerSignalBacklog.push(a),n.offerSignalRelays.forEach(d=>d?.(a)))}),ut(e,n,t),{peer:r,offer:u,offerId:n.offerId})})().finally(()=>{n.offerInitPromise===i&&(n.offerInitPromise=null)});return n.offerInitPromise=i},Jr=async(e,n,t,o,i=0)=>{let s=e.peerStates[t];if(!s||s.connectedPeer||s.answeringPeer||s.offerAnswered){ft(s,n);return}if(s.offerRelays[n]!==ln)return;let[r,u]=await le([Le(Ne(e.rootTopicPlaintext,t)),vs(e,s,t)]);if(!u){ft(s,n);return}if(e.isLeaving()){qe(s);return}if(s.connectedPeer||s.answeringPeer||s.offerAnswered||s.offerRelays[n]!==ln){ft(s,n);return}s.offerRelayTimers[n]=H(s.offerRelayTimers[n]),s.offerRelays[n]=!0,s.offerRelayTimers[n]=setTimeout(()=>{if(i>=2||e.isLeaving()||s.connectedPeer||s.answeringPeer||s.offerAnswered||s.offerPeer!==u.peer||s.offerId!==u.offerId){Ss(e,t,n);return}s.offerRelays[n]=ln,Jr(e,n,t,o,i+1)},i===0&&e.announceIntervals[n]===void 0?2e3:(e.announceIntervals[n]??e.announceIntervalMs)*.9);let a=!1;s.offerSignalRelays[n]=d=>{a&&(e.isLeaving()||s.connectedPeer||s.offerPeer!==u.peer||s.offerId!==u.offerId||d.type!=="candidate"||ys(e,d,r,o,w=>({peerId:te,offerId:u.offerId,candidate:w,...e.isPassive?{passive:!0}:{}}),()=>!s.connectedPeer&&s.offerPeer===u.peer&&s.offerId===u.offerId))},o(r,re({peerId:te,offerId:u.offerId,offer:u.offer,...e.isPassive?{passive:!0}:{}})),a=!0,s.offerSignalBacklog.forEach(d=>s.offerSignalRelays[n]?.(d))},bs=async(e,n,t,o,i,s)=>{let r=un(e.peerStates,t);if(r.answeringPeer||r.offerAnswered){let m=r.answerReplay,l=m?.lastSentAt[n];if(r.answeringPeer&&!r.answeringPeer.isDead&&m&&m.offer===o&&m.offerId===i&&(l===void 0||Date.now()-l>=1e3)){m.lastSentAt[n]=Date.now();let f=await Le(Ne(e.rootTopicPlaintext,t));if(!e.isLeaving()&&r.answerReplay===m&&!r.connectedPeer){let y=M=>s(f,M);m.relays[n]=y,m.messages.forEach(y)}}return}let u=!!(r.offerPeer||r.offerRelays.some(Boolean));if(u&&te<t)return;u&&qe(r);let a=e.initPeer(!1,e.config),d={offer:o,offerId:i,messages:[],lastSentAt:[],relays:[]};d.lastSentAt[n]=Date.now(),r.answeringPeer=a,r.answerSent=!1,r.answerReplay=d,r.connectionErrorReported=!1,ws(e,r,t,a);let w=()=>{r.answeringPeer===a&&!r.connectedPeer&&r.answerSent&&Bn(e,r,t),fn(r,a),e.disconnectPeer(a,t),e.checkDeactivate()};a.setHandlers({connect:()=>e.connectPeer(a,t),close:w,error:w});let g;try{g=await e.toPlain({type:"offer",sdp:o})}catch{fn(r,a),e.onJoinError?.({error:"incorrect room password when decrypting offer",appId:e.appId,peerId:t,roomId:e.roomId});return}if(a.isDead){fn(r,a);return}let p=await Le(Ne(e.rootTopicPlaintext,t));if(e.isLeaving()||r.answerReplay!==d)return;d.relays[n]=m=>s(p,m);let R=[],P=!1,S=m=>{e.toCipher(m).then(l=>{if(e.isLeaving()||r.answeringPeer!==a||a.isDead)return;let f={peerId:te};m.type==="answer"?(r.answerSent=!0,f.answer=l.sdp):f.candidate=l.sdp,i&&(f.offerId=i),e.isPassive&&(f.passive=!0);let y=re(f),M=Date.now();d.messages.push(y),d.relays.forEach((E,x)=>{E&&(d.lastSentAt[x]=M,E(y))}),m.type==="answer"&&!P&&(P=!0,R.splice(0).forEach(S))})};a.setHandlers({signal:m=>{if(!(e.isLeaving()||r.answeringPeer!==a||a.isDead)&&!(m.type!=="answer"&&m.type!=="candidate")){if(m.type==="candidate"&&!P){R.push(m);return}S(m)}}}),await a.signal(g)},ks=async(e,n,t,o,i)=>{let s;try{s=await e.toPlain({type:wn,sdp:t})}catch{return}let r=e.peerStates[n],u=o&&r?.offerPeer&&r.offerId===o?r.offerPeer:null,a=!o||r?.answerReplay?.offerId===o?r?.answeringPeer:null,d=!o&&r?.offerPeer?r.offerPeer:null,w=i&&!i.isDead?i:u??a??d;w&&!w.isDead&&w.signal(s)},Ps=async(e,n,t,o,i)=>{let s;try{s=await e.toPlain({type:"answer",sdp:t})}catch{i&&(e.offerManager.reclaimLeased(i),i.isDead||i.destroy()),e.onJoinError?.({error:"incorrect room password when decrypting answer",appId:e.appId,peerId:n,roomId:e.roomId});return}if(i){let r=un(e.peerStates,n);if(e.offerManager.claimLeased(i),r.connectedPeer||r.offerAnswered||r.answeringPeer&&!r.answeringPeer.isDead&&te>n){i.destroy();return}if(r.answeringPeer){let u=r.answeringPeer;fn(r,u)}qe(r),r.offerPeer=i,r.offerId=o??null,r.offerAnswered=!0,ut(e,r,n,_r),Kr(e,r,n,i),i.signal(s)}else{let r=e.peerStates[n];if(!r||!r.offerPeer||r.offerAnswered||o&&r.offerId&&o!==r.offerId||r.offerPeer.isDead)return;r.offerAnswered=!0,ut(e,r,n,_r),r.offerPeer.signal(s)}},Ss=(e,n,t)=>{let o=e.peerStates[n];!o||o.connectedPeer||o.offerRelays[t]&&(mt(o,t),e.checkDeactivate())},Vr=e=>n=>async(t,o,i)=>{if(e.isLeaving())return;let s=jr(o);if(!s||$r(s,typeof o=="string"))return;let r=je(s,"peerId")??"",u=je(s,"offer"),a=je(s,"answer"),d=je(s,"candidate"),w=je(s,"offerId"),g=qr(s.peer)?s.peer:void 0,p=s.passive===!0;if(!r||r===te)return;let[R,P]=await le([e.rootTopicP,e.selfTopicP]);if(e.isLeaving()||t!==R&&t!==P||e.isPassive&&p||(e.isPassive&&!e.isActive&&!a&&!d&&(e.isActive=!0,e.requeueAnnounce?.()),e.isPassive&&!e.isActive))return;let S=e.peerStates[r],m=S?.connectedPeer;if(m&&S){let l=Nr(m);if(l==="live"){S.connectedPeerUnhealthySinceMs=null;return}if(l==="stale")Dn(S,r,"message-from-stale-peer");else{let f=Date.now(),y=S.connectedPeerUnhealthySinceMs??f;if(S.connectedPeerUnhealthySinceMs=y,f-y<us)return;Dn(S,r,"message-from-prolonged-disconnect")}}if(!e.reusePeer(r)){if(r&&!u&&!a&&!d){let l=un(e.peerStates,r),f=te<r;if(l.answeringPeer||l.connectedPeer||l.offerAnswered)return;if(!f&&!l.offerPeer){let y=Mn.get(l);y||(y=[],Mn.set(l,y));let M=y[n];if(M!==void 0&&Date.now()-M<1e3)return;y[n]=Date.now();let E=await Le(Ne(e.rootTopicPlaintext,r));!e.isLeaving()&&!l.connectedPeer&&!l.answeringPeer&&!l.offerAnswered&&i(E,re({peerId:te}));return}return l.offerRelays[n]?void 0:(l.offerRelays[n]=ln,Jr(e,n,r,i))}if(u)return bs(e,n,r,u,w,i);if(d)return ks(e,r,d,w,g);if(a)return Ps(e,r,a,w,g)}};var On=5333,Ts=[233,533,1333],Gr=7533,As=123333,yt=({init:e,subscribe:n,announce:t,deactivate:o})=>{let i={},s={},r=new zr,u=()=>pe(i).some(g=>ce(g).length>0),a=!1,d=[],w=X;return(g,p,R)=>{if(!g)throw U("requires a config map as the first argument");if(R&&typeof R!="object")throw U("third argument must be a callbacks object");let{appId:P}=g,S=R?.onJoinError,m=R?.onPeerHandshake,l=R?.handshakeTimeoutMs;if(!P)throw U("config map is missing appId field");if(!p)throw U("roomId argument required");if(g.maxReceiveBytes!==void 0&&(!Number.isSafeInteger(g.maxReceiveBytes)||g.maxReceiveBytes<=0))throw U("maxReceiveBytes must be a positive safe integer");if(l!==void 0&&(!Number.isFinite(l)||l<=0))throw U("handshakeTimeoutMs must be a positive number");if(i[P]?.[p])return i[P][p];s[P]?.[p]?.(!0);let f=Ne(Z,P,p),y=Le(f),M=Le(Ne(f,te)),E=er(g.password??"",P,p),x=nr(P,p),$=g._test_only_sharedPeerIdleMs??As,z=!1,K=j=>async q=>({type:q.type,sdp:await j(E,q.sdp)}),G=K(sr),Y=K(or),oe=()=>rt(!0,g),c=!1,b=new ir(oe),A=async j=>{let q=await j.getOffer();if(!q||q.type!=="offer")throw U("failed to get offer for peer");return(await Y(q)).sdp},T=(j,q)=>{Pe.connect(q,j,$)},L=!1,D=()=>{h||!c||L||(L=!0,queueMicrotask(()=>{L=!1,z||I.requeueAnnounce?.()}))},v=(j,q)=>{if(z)return;let V=I.peerStates[q];V?.connectedPeer===j&&(Dn(V,q,"close-event"),W(),D())},h=!!g.passive,C,_=X,W=()=>{if(!h||!I.isActive)return;let j=!1;Se(I.peerStates).forEach(([q,V])=>{V.connectedPeer||V.answeringPeer||V.offerInitPromise||V.offerPeer||V.offerRelays.some(Boolean)?j=!0:delete I.peerStates[q]}),j||(I.isActive=!1,C=H(C),ye.forEach(H),ye.length=0,_(),Pe.setActive(!1))},I={appId:P,roomId:p,config:g,peerStates:{},rootTopicPlaintext:f,rootTopicP:y,selfTopicP:M,toPlain:G,toCipher:Y,isLeaving:()=>z,isPassive:h,isActive:!h,onJoinError:S,offerManager:b,encryptOffer:A,initPeer:rt,connectPeer:T,disconnectPeer:v,reusePeer:j=>Pe.reuse(j),checkDeactivate:W,announceIntervals:[],announceIntervalMs:On},se={config:g,appId:P,roomId:p,isPassive:h},ee=Vr(I);if(!a){let j=e(g);d=(Array.isArray(j)?j:[j]).map(q=>Promise.resolve(q)),a=!0,w=g.relayConfig?.manualReconnection?X:Qt()}let fe=d.map(()=>On),Ae=d.map(()=>0),Re=d.map(()=>0),ye=[],k=d.map(async(j,q)=>n(await j,await y,await M,ee(q),V=>b.getOffers(V,A),se));le([y,M]).then(([j,q])=>{if(z)return;let V=async(ve,ie)=>{if(z||h&&!I.isActive)return;let $e=h?{passive:!0}:void 0,be;try{be=await t(ve,j,q,$e,se),Re[ie]=0}catch(fo){if(z)return;let St=Re[ie]??0;St===0&&g.relayConfig?.warnOnRelayFailure!==!1&&console.warn(`${Z}: announce failed - ${Ce(fo,"")}`),Re[ie]=St+1}if(z||h&&!I.isActive||be&&typeof be!="number"&&"stopAnnouncing"in be)return;typeof be=="number"?(I.announceIntervals[ie]=be,fe[ie]=be):be&&(fe[ie]=be.nextAnnounceMs,c||(c=be.reannounceOnDisconnect===!0));let Un=Ae[ie]??0;Ae[ie]=Un+1;let kt=fe[ie]??On,Pt=Ts[Un]??(Un===3&&typeof be=="object"?On:void 0);ye[ie]=setTimeout(()=>{V(ve,ie)},typeof Pt=="number"?Math.min(kt,Pt):kt)};_=()=>{o&&d.forEach(async ve=>{let ie=await ve;z||o(ie,j,q,se)})},I.requeueAnnounce=()=>{ye.forEach(H),ye.length=0,C=H(C),Pe.setActive(!0),C=setTimeout(W,Gr),d.forEach(async(ve,ie)=>{let $e=await ve;$e&&!z&&(Ae[ie]=0,V($e,ie))})},k.forEach(async(ve,ie)=>{if(await ve,z)return;let $e=await d[ie];$e&&!z&&(!h||I.isActive)&&V($e,ie)})});let B=X,N=g.password??"",{compose:F}=ar(N,P,p),ne=F(m),Ee=()=>{i[P]?.[p]===Q&&(delete i[P][p],ce(i[P]).length===0&&delete i[P])},Ue=()=>{s[P]?.[p]===Me&&(delete s[P][p],ce(s[P]).length===0&&delete s[P])},Me=(j=!1)=>{z||(z=!0,B=X,Ee(),Ue(),Pe.leave(),Se(I.peerStates).forEach(([q,V])=>{V.connectedPeer&&!V.connectedPeer.isDead&&(r.owns(P,q,V.connectedPeer)||V.connectedPeer.destroy()),V.answeringPeer&&!V.answeringPeer.isDead&&V.answeringPeer.destroy(),qe(V),Cn(V),V.connectedPeer=null,V.connectedPeerUnhealthySinceMs=null}),ye.forEach(H),C=H(C),k.forEach(async q=>{(await q)()}),b.destroy(),!(j||u())&&(a=!1,w()))},J={...g.maxReceiveBytes===void 0?{}:{maxReceiveBytes:g.maxReceiveBytes},...ne?{onPeerHandshake:ne}:{},...l===void 0?{}:{handshakeTimeoutMs:l},isPassive:h,onBeforeLeave:()=>{Ee(),(s[P]??(s[P]={}))[p]=Me},onHandshakeError:(j,q)=>S?.({error:q.replace(/^handshake failed: /,""),appId:P,peerId:j,roomId:p})};i[P]??(i[P]={});let Q=Lr(j=>B=j,j=>{if(z)return;let q=I.peerStates[j];q?.connectedPeer&&dt(q,q.connectedPeer),W(),D()},()=>Me(!1),J),Pe=r.registerRoom(P,p,x,{active:!h||I.isActive,onPeer:(j,q,V)=>{let ve=un(I.peerStates,q);Wr(ve,V),h&&!I.isActive&&(I.isActive=!0,Pe.setActive(!0),I.requeueAnnounce?I.requeueAnnounce():(C=H(C),C=setTimeout(W,Gr))),B(j,q),qe(ve)},onDetach:(j,q)=>{dt(I.peerStates[j],q),W()}});return i[P][p]=Q}};var Rs=6e4,gt=e=>{if(!e)throw U("topic strategy missing room context");return e},dn=(e,n,t,o)=>({kind:n,appId:e.appId,roomId:e.roomId,rootTopic:t,selfTopic:o}),pt=({steadyAnnounceIntervalMs:e=Rs,reannounceOnDisconnect:n=!0,init:t,subscribeTopic:o,publishTopic:i,unpublishTopic:s})=>yt({init:t,subscribe:async(r,u,a,d,w,g)=>{let p=gt(g),R=(E,x)=>void i(r,E,x,dn(p,"signal",u,a)),P=null,S=!1,m=null,l=!1,f=E=>{S||(S=!0,E())},y=()=>(m||(m=Promise.resolve(o(r,a,(E,x)=>{l||d(E,x,R)},dn(p,"self",u,a))).then(E=>{P=E,l&&f(E)})),m);p.isPassive||await y();let M=await o(r,u,async(E,x)=>{l||(p.isPassive&&Fr(x)&&await y(),l||await d(E,x,R))},dn(p,"root",u,a));return()=>{l=!0,P&&f(P),M()}},announce:async(r,u,a,d,w)=>{let g=gt(w),p=await i(r,u,re({peerId:te,...d}),dn(g,"announce",u,a));return typeof p=="number"||p!==void 0&&"stopAnnouncing"in p?p:{nextAnnounceMs:p?.nextAnnounceMs??e,reannounceOnDisconnect:p?.reannounceOnDisconnect??n}},...s?{deactivate:(r,u,a,d)=>{let w=gt(d);return s(r,u,dn(w,"announce",u,a))}}:{}});var vt=Qn(e=>e.socket),Es=5,Xr="x",Yr="EVENT",{secretKey:Ms,publicKey:Ds}=Fn.keygen(),Bs=Oe(Ds),ht={},Zr=250,Je=6e4,Cs=9e5,bt=5333,mn=new WeakMap,xn=vt.scoped(),wt=new WeakSet,Os=e=>{let n=mn.get(e),t=Math.min(n?.delayMs?Math.max(Je,n.delayMs*2):Je,Cs);return mn.set(e,{delayMs:t,untilMs:Date.now()+t}),t},yn=e=>{let n=mn.get(e);if(!n)return 0;let t=n.untilMs-Date.now();return t>0?t:0},Ln=e=>({nextAnnounceMs:e}),Ls={stopAnnouncing:!0},xs=e=>wt.has(e)?!1:(wt.add(e),mn.delete(e),e.close?.(),!0),Qr=()=>Math.floor(Date.now()/1e3),eo=e=>ht[e]??(ht[e]=vn(e,1e4)+2e4),Us=async(e,n)=>{let t={kind:eo(e),tags:[[Xr,e]],created_at:Qr(),content:n,pubkey:Bs},o=await Ke("SHA-256",re([0,t.pubkey,t.created_at,t.kind,t.tags,t.content]));return re([Yr,{...t,id:Oe(o),sig:Oe(await Fn.signAsync(o,Ms))}])};var me={},no=e=>{e.flushWaiters.forEach(n=>n()),e.flushWaiters.clear()},Hs=(e,n,t)=>{var i;let o=me[i=e.url]??(me[i]={subIds:[],topics:new Map,updateTimer:null,flushWaiters:new Set,retryTimer:null,retryMs:bt,pendingEose:new Set,requestedAt:0});o.topics.set(n,t),to(e,o)},Is=(e,n)=>{let t=me[e.url];t&&(t.topics.delete(n),delete xn.forRelay(e)[n],t.topics.size===0?(t.retryTimer!==null&&clearTimeout(t.retryTimer),t.updateTimer!==null&&(clearTimeout(t.updateTimer),t.updateTimer=null),no(t),t.subIds.forEach(o=>e.send(re(["CLOSE",o]))),delete me[e.url]):to(e,t))},to=(e,n)=>{n.updateTimer===null&&(n.updateTimer=setTimeout(()=>{n.updateTimer=null;try{ro(e)}finally{no(n)}},0))},Ns=e=>{let n=me[e.url];return!n||n.updateTimer===null?Promise.resolve():new Promise(t=>n.flushWaiters.add(t))},ro=e=>{let n=me[e.url];if(!n||n.topics.size===0)return;let t=[...n.topics.keys()],o=[],i=Qr();for(let s=0;s<t.length;s+=Zr)o.push(t.slice(s,s+Zr));for(;n.subIds.length>o.length;){let s=n.subIds.pop();s&&e.send(re(["CLOSE",s]))}n.pendingEose.clear(),n.requestedAt=Date.now(),o.forEach((s,r)=>{var a;let u=(a=n.subIds)[r]??(a[r]=ue(64));n.pendingEose.add(u),e.send(re(["REQ",u,{kinds:[...new Set(s.map(eo))],since:i,"#x":s}]))})},oo=e=>{let n=me[e.url];if(n&&n.topics.size>0&&!e.isClosed){if(yn(e)>0){ao(e,!0);return}n.retryTimer!==null&&(clearTimeout(n.retryTimer),n.retryTimer=null),ro(e),so(e)}},so=e=>{Object.entries(xn.forRelay(e)).forEach(([n,t])=>{io(e,n,t,!0)})},io=async(e,n,t,o)=>{if(wt.has(e)||e.isClosed)return o?Ls:void 0;let i=yn(e);if(i>0||e.socket.readyState!==1)return o?Ln(Math.max(Je,i)):void 0;let s=await Us(n,o?re({...Te(t),nonce:ue(8)}):t);if(o&&!me[e.url]?.topics.has(n))return Ln(Je);if(yn(e)>0||e.isClosed||e.socket.readyState!==1)return o?Ln(Je):void 0;if(e.send(s),o)return Ln(Je)},ao=(e,n)=>{let t=me[e.url];if(!t||t.retryTimer!==null&&!n)return;t.retryTimer!==null&&clearTimeout(t.retryTimer);let o=n?yn(e):t.retryMs;t.retryMs=Math.min(t.retryMs*2,Je),t.retryTimer=setTimeout(()=>{t.retryTimer=null,oo(e)},Math.max(o,bt))},co=pt({init:e=>Gn(e,zs,Es,!0).map(n=>{let t=vt.register(n,()=>Yn(n,o=>{let[i,s,r,u]=Te(o);if(i!==Yr){let a=`${Z}: relay failure from ${t.url} - `,d=i==="CLOSED"&&typeof r=="string"?r:u,w=i==="OK"&&r===!1,g=(w||i==="CLOSED")&&d?.startsWith("rate-limited:"),p=w&&d?.startsWith("duplicate:"),R=d&&/^(blocked|restricted|auth-required|pow):/.test(d);if(i==="OK"&&r===!0&&yn(t)===0&&mn.delete(t),(w||i==="CLOSED")&&R&&!xs(t))return;if(g)Os(t);else if(i==="EOSE"){let P=me[t.url];P?.pendingEose.delete(s)&&P.pendingEose.size===0&&(P.retryMs=bt,P.retryTimer!==null&&(clearTimeout(P.retryTimer),P.retryTimer=null),Date.now()-P.requestedAt>=1e3&&so(t))}i==="CLOSED"&&!R&&ao(t,!!g),!p&&e.relayConfig?.warnOnRelayFailure!==!1&&(i==="NOTICE"?console.warn(a+s):(w||i==="CLOSED")&&console.warn(a+d));return}if(r&&typeof r=="object"&&"content"in r){let a=me[t.url];if(a?.subIds.includes(s)&&r.tags){let d=r.tags.find(w=>w[0]===Xr);d?.[1]&&a.topics.get(d[1])?.(d[1],r.content)}}},()=>oo(t)));return t.ready}),subscribeTopic:(e,n,t,o)=>{let i=(r,u)=>void t(r,u);Hs(e,n,i);let s=()=>{me[e.url]?.topics.get(n)===i&&Is(e,n)};return o.kind==="root"?Ns(e).then(()=>s):s},publishTopic:(e,n,t,{kind:o})=>{let i=typeof t=="string"?t:re(t);return o==="announce"&&(xn.forRelay(e)[n]=i),io(e,n,i,o==="announce")},unpublishTopic:(e,n)=>{delete xn.forRelay(e)[n]}}),Xi=vt.getSockets,zs=["0x-nostr-relay.fly.dev","bendernostur.duckdns.org:8443","cdn.satellite.earth","nos.lol","nostr.chaima.info","nostr.christiansass.de","nostr.rblb.it","nostr.red5d.dev","nostr.robosats.org","nostr.stakey.net","nostrcity-club.fly.dev","relay-dev.gulugulu.moe","relay.aarpia.com","relay.agentry.com","relay.bitmacro.cloud","relay.bullishbounty.com","relay.degmods.com","relay.flashapp.me","relay.grigic.org","relay.hackshed.dev","relay.kaleidoswap.com","relay.layer.systems","relay.nostr.blockhenge.com","relay.nostr.dev.br","relay.nostrmap.net","relay.novospes.com","relay.piazza.today","relay.routstr.com","testr.nymble.world"].map(e=>"wss://"+e);function lo(e,n,t){let o=s=>{s&&s.catch&&s.catch(()=>{})};function i(s){let r=e({appId:t},"lobby-"+s),u=new Map,a=new Map,d=[],w=null,g=!1,p=r.makeAction("pr"),R=r.makeAction("sub"),P=()=>{for(let l of d)try{l()}catch{}};r.onPeerJoin=l=>{u.has(l)||u.set(l,{}),w!==null&&o(p.send(w,{target:l}));for(let f of a.values())f.hello(l);P()},r.onPeerLeave=l=>{u.delete(l);for(let f of a.values())f.members.delete(l);P()},p.onMessage=(l,f)=>{let y=f&&f.peerId;!y||g||(u.set(y,l&&typeof l=="object"?l:{}),P())},R.onMessage=(l,f)=>{let y=f&&f.peerId;if(!y||!l||typeof l!="object")return;let M=a.get(l.r);M&&(l.bye?M.members.delete(y):M.members.set(y,l.d&&typeof l.d=="object"?l.d:{}))};function S(l){let f=new Map,y=null,M={members:f,hello(E){y!==null&&o(R.send({r:l,d:y},{target:E}))},peers(){let E=[{peer:n,sameTab:!0,isMe:!0,kind:"viewer",presence:y||{}}];for(let[x,$]of f)E.push({peer:x,sameTab:!1,isMe:!1,kind:"viewer",presence:$});return E},presence(E){y=E;let x=[...f.keys()];return x.length?o(R.send({r:l,d:E},{target:x})):u.size&&o(R.send({r:l,d:E})),Promise.resolve()},onPeers(){},join:E=>m.join(E),leave(){return a.get(l)===M&&a.delete(l),!g&&u.size&&o(R.send({r:l,bye:1})),Promise.resolve()}};return M}let m={peers(){let l=[{peer:n,sameTab:!0,isMe:!0,kind:"viewer",presence:w||{}}];for(let[f,y]of u)l.push({peer:f,sameTab:!1,isMe:!1,kind:"viewer",presence:y});return l},presence(l){return w=l,u.size&&o(p.send(l)),Promise.resolve()},onPeers(l){d.push(l)},join(l){l=String(l);let f=a.get(l);f&&f.leave();let y=S(l);return a.set(l,y),Promise.resolve(y)},leave(){g=!0,d.length=0,u.clear(),a.clear();try{o(r.leave())}catch{}return Promise.resolve()}};return m}return{lobby:i}}window.GVTNet=lo(co,te,"goden-vs-titanen-arena-v1");})();
+
+</script>
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const W = 960, H = 540, GY = 470;
+const DPR = Math.min(2, window.devicePixelRatio || 1);
+const cv = $('#game'); cv.width = W * DPR; cv.height = H * DPR;
+const ctx = cv.getContext('2d');
+const rnd = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const sign = v => v < 0 ? -1 : 1;
+
+function shade(hex, amt) {
+  let n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const t = amt < 0 ? 0 : 255, p = Math.abs(amt);
+  r = Math.round(r + (t - r) * p); g = Math.round(g + (t - g) * p); b = Math.round(b + (t - b) * p);
+  return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+}
+function circle(c, x, y, r) { c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+function limb(c, x, y, a, len, w, col) {
+  const ex = x + Math.sin(a) * len, ey = y + Math.cos(a) * len;
+  c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey); c.stroke();
+  return [ex, ey];
+}
+
+/* ---------- characters ---------- */
+const CHARS = [
+  { id:'zeus', name:'Zeus', group:'goden', desc:'Koning van de goden', realm:'olympus', spc:'Bliksem', mega:'Donderstorm',
+    look:{ robe:'#f4f1ff', trim:'#f2c14e', skin:'#f1c9a0', hair:'#e6e6e6', beard:'#e6e6e6', head:'laurel', prop:'bolt' } },
+  { id:'poseidon', name:'Poseidon', group:'goden', desc:'God van de zee', realm:'zee', spc:'Waterstraal', mega:'Tsunami',
+    look:{ robe:'#2e86c1', trim:'#7fdbff', skin:'#e6b98f', hair:'#1b4f72', beard:'#1b4f72', head:'crown', prop:'trident' } },
+  { id:'hades', name:'Hades', group:'goden', desc:'God van de onderwereld', realm:'onderwereld', spc:'Zielenvuur', mega:'Cerberus bijt',
+    look:{ robe:'#2c2c3a', trim:'#9b59b6', skin:'#d3cadb', hair:'#111111', beard:'#111111', head:'helmet', prop:'bident' } },
+  { id:'athena', name:'Athena', group:'goden', desc:'Godin van wijsheid', realm:'athene', spc:'Speerworp', mega:'Uilenzwerm',
+    look:{ robe:'#e4dfd1', trim:'#c0392b', skin:'#f1c9a0', hair:'#6e4b2a', head:'warhelm', prop:'spear', shield:true } },
+  { id:'kronos', name:'Kronos', group:'titanen', desc:'Titaan van de tijd', realm:'othrys', spc:'Zeiszwaai', mega:'Tijd stilzetten', base:1.15, hp:130,
+    look:{ robe:'#6c3483', trim:'#f2c14e', skin:'#d4a373', hair:'#555555', beard:'#7a7a7a', head:'crown', prop:'scythe' } },
+  { id:'atlas', name:'Atlas', group:'titanen', desc:'Titaan die de hemel draagt', realm:'othrys', spc:'Rotsworp', mega:'De hemel valt', base:1.15, hp:140,
+    look:{ robe:'#a04000', trim:'#f5b041', skin:'#c68642', hair:'#3b2412', beard:'#3b2412', head:'none', prop:'none', muscles:true } },
+  { id:'brontes', name:'Brontes', group:'goed', desc:'Goede cycloop, smeedt bliksems', realm:'smidse', spc:'Donderhamer', mega:'Aardbeving', base:1.2, hp:130,
+    look:{ robe:'#7d6608', trim:'#4d3b02', skin:'#a9b388', hair:'#333333', head:'none', prop:'hammer', eyes:1, muscles:true } },
+  { id:'briareus', name:'Briareus', group:'goed', desc:'Honderdhandige: 100 armen en 50 gezichten', realm:'tartarus', spc:'100 vuisten', mega:'Rotsenregen', base:1.25, hp:150,
+    look:{ robe:'#5d6d7e', trim:'#aab7b8', skin:'#b07d62', hair:'#2e1d12', head:'many', prop:'none', arms:'many', muscles:true } },
+  { id:'medusa', name:'Medusa', group:'slecht', desc:'Wie haar aankijkt wordt steen', realm:'eiland', spc:'Stenen blik', mega:'Slangenleger', team:'monster',
+    look:{ robe:'#1e8449', trim:'#f2c14e', skin:'#8fbf7f', hair:'#2ecc71', head:'snakes', prop:'none' } },
+  { id:'minotaurus', name:'Minotaurus', group:'slecht', desc:'Half mens, half stier', realm:'labyrint', spc:'Stormloop', mega:'Stierenkudde', team:'monster', base:1.15, hp:140,
+    look:{ robe:'#784212', trim:'#2b2b2b', skin:'#8d5a3b', head:'bull', prop:'axe', muscles:true } },
+];
+const GROUPS = [
+  { id:'goden', title:'Goden', text:'Vechten tegen de slechte monsters.' },
+  { id:'titanen', title:'Titanen', text:'Groot en heel sterk. Ook zij vechten tegen de monsters.' },
+  { id:'goed', title:'Goede monsters', text:'Niet alle monsters zijn slecht! Deze helpen de goden.' },
+  { id:'slecht', title:'Slechte monsters', text:'Speel als monster. Dan moet jij de goden verslaan!', bad:true },
+];
+
+/* ---------- drawing figures ---------- */
+function drawProp(c, k, x, y, ang) {
+  if (!k || k === 'none') return;
+  c.save(); c.translate(x, y); c.rotate(ang); c.lineCap = 'round';
+  if (k === 'bolt') {
+    c.fillStyle = '#ffe14d'; c.strokeStyle = '#fff7c2'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-3, 12); c.lineTo(5, -14); c.lineTo(-3, -14); c.lineTo(8, -48); c.lineTo(-8, -10); c.lineTo(0, -10); c.lineTo(-9, 12); c.closePath(); c.fill(); c.stroke();
+  } else if (k === 'trident' || k === 'bident') {
+    const col = k === 'trident' ? '#d4ac0d' : '#4a3f57', tip = k === 'trident' ? '#f7dc6f' : '#bb8fce';
+    c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 32); c.lineTo(0, -58); c.stroke();
+    c.strokeStyle = tip; c.lineWidth = 3.5; c.beginPath();
+    const xs = k === 'trident' ? [-11, 0, 11] : [-8, 8];
+    c.moveTo(xs[0], -58); c.lineTo(xs[xs.length - 1], -58);
+    for (const px of xs) { c.moveTo(px, -58); c.lineTo(px, -76); }
+    c.stroke();
+  } else if (k === 'spear') {
+    c.strokeStyle = '#8e5b2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 35); c.lineTo(0, -60); c.stroke();
+    c.fillStyle = '#d5dbdb'; c.beginPath(); c.moveTo(-6, -58); c.lineTo(0, -80); c.lineTo(6, -58); c.closePath(); c.fill();
+  } else if (k === 'scythe') {
+    c.strokeStyle = '#3d2b1f'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(0, 38); c.lineTo(0, -62); c.stroke();
+    c.fillStyle = '#dfe6e9'; c.beginPath(); c.moveTo(0, -62); c.quadraticCurveTo(42, -74, 58, -34); c.quadraticCurveTo(36, -56, 0, -52); c.closePath(); c.fill();
+  } else if (k === 'hammer') {
+    c.strokeStyle = '#6e4b2a'; c.lineWidth = 5; c.beginPath(); c.moveTo(0, 12); c.lineTo(0, -34); c.stroke();
+    c.fillStyle = '#7f8c8d'; c.fillRect(-16, -52, 32, 20); c.fillStyle = '#ffcc33'; c.fillRect(-16, -44, 32, 4);
+  } else if (k === 'axe') {
+    c.strokeStyle = '#4b3621'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(0, 34); c.lineTo(0, -60); c.stroke();
+    c.fillStyle = '#bdc3c7';
+    c.beginPath(); c.moveTo(0, -50); c.quadraticCurveTo(22, -70, 24, -46); c.quadraticCurveTo(22, -26, 0, -42); c.fill();
+    c.beginPath(); c.moveTo(0, -50); c.quadraticCurveTo(-22, -70, -24, -46); c.quadraticCurveTo(-22, -26, 0, -42); c.fill();
+  } else if (k === 'bow') {
+    c.strokeStyle = '#a0522d'; c.lineWidth = 4; c.beginPath(); c.arc(-14, -6, 30, -1.1, 1.1); c.stroke();
+    c.strokeStyle = '#eeeeee'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-14 + Math.cos(-1.1) * 30, -6 + Math.sin(-1.1) * 30); c.lineTo(-14 + Math.cos(1.1) * 30, -6 + Math.sin(1.1) * 30); c.stroke();
+  } else if (k === 'staff') {
+    c.strokeStyle = '#f2c14e'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(0, 30); c.lineTo(0, -50); c.stroke();
+    c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(-9, -48, 9, 4, -0.4, 0, Math.PI * 2); c.ellipse(9, -48, 9, 4, 0.4, 0, Math.PI * 2); c.fill();
+  }
+  c.restore();
+}
+
+// Draw a figure with feet at (0,0), facing right, about 110 units tall.
+function drawFigure(c, L, o = {}) {
+  const t = o.t || 0, sw = Math.sin(o.walk || 0) * 0.55, atk = o.atk == null ? -1 : o.atk;
+  const skin = L.skin, dark = shade(skin, -0.22);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  if (L.wings) {
+    c.fillStyle = L.wings; const f = Math.sin(t * 9) * 0.35;
+    for (const s of [0, 1]) {
+      c.save(); c.translate(-6, -78); c.rotate(-0.5 + f + s * 0.35);
+      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(-40, -55, -78, -30); c.quadraticCurveTo(-50, -14, -60, 4); c.quadraticCurveTo(-30, -4, 0, 12); c.fill();
+      c.restore();
+    }
+  }
+  if (L.arms === 'many') {
+    const sp = atk >= 0 ? 22 : 6;
+    for (let i = 0; i < 18; i++) {
+      const a = 0.9 + i * (4.4 / 17) + Math.sin(t * sp + i * 1.7) * 0.16;
+      const [ex, ey] = limb(c, -2, -76, a, 36 + (i % 3) * 5, 7, i % 2 ? dark : shade(skin, -0.12));
+      c.fillStyle = dark; circle(c, ex, ey, 5);
+    }
+  }
+  const legCol = L.legs || skin;
+  let [lx, ly] = limb(c, -5, -46, -sw, 44, 10, shade(legCol, -0.18));
+  c.fillStyle = '#5b3a1e'; c.fillRect(lx - 6, ly - 4, 14, 5);
+  [lx, ly] = limb(c, 5, -46, sw, 44, 10, legCol);
+  c.fillStyle = '#6e4b2a'; c.fillRect(lx - 6, ly - 4, 14, 5);
+  // back arm
+  const [bx, by] = limb(c, -10, -78, -0.25 - sw * 0.5, 34, 9, dark);
+  if (L.shield) {
+    c.fillStyle = '#c9a227'; circle(c, bx - 4, by - 4, 17);
+    c.fillStyle = '#7d5a0b'; circle(c, bx - 4, by - 4, 11);
+    c.fillStyle = '#f2c14e'; circle(c, bx - 4, by - 4, 4);
+  }
+  // torso
+  if (L.muscles) {
+    c.fillStyle = skin;
+    c.beginPath(); c.moveTo(-17, -86); c.lineTo(17, -86); c.lineTo(14, -48); c.lineTo(-14, -48); c.closePath(); c.fill();
+    c.strokeStyle = dark; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(-10, -70); c.quadraticCurveTo(-2, -64, 0, -72); c.quadraticCurveTo(2, -64, 10, -70); c.moveTo(0, -64); c.lineTo(0, -52); c.stroke();
+    c.fillStyle = L.robe;
+    c.beginPath(); c.moveTo(-16, -50); c.lineTo(16, -50); c.lineTo(20, -28); c.lineTo(-20, -28); c.closePath(); c.fill();
+    c.fillStyle = L.trim; c.fillRect(-16, -52, 32, 5);
+  } else {
+    c.fillStyle = L.robe;
+    c.beginPath(); c.moveTo(-15, -86); c.lineTo(15, -86); c.lineTo(23, -22); c.lineTo(-23, -22); c.closePath(); c.fill();
+    c.strokeStyle = L.trim; c.lineWidth = 4;
+    c.beginPath(); c.moveTo(-13, -84); c.lineTo(13, -56); c.stroke();
+    c.fillStyle = L.trim; c.fillRect(-18, -58, 36, 5); c.fillRect(-23, -26, 46, 4);
+  }
+  // head
+  const hd = L.head;
+  if (hd === 'many') {
+    const spots = [[-24, -90], [24, -92], [-15, -114], [15, -116], [0, -126], [-31, -110], [31, -112]];
+    for (const [x, y] of spots) {
+      c.fillStyle = L.hair; circle(c, x - 2, y - 3, 9.5);
+      c.fillStyle = shade(skin, 0.05); circle(c, x, y, 8.5);
+      c.fillStyle = '#1b1b1b'; circle(c, x + 4, y - 1, 1.6);
+    }
+  }
+  if (hd === 'snakes') {
+    for (let i = 0; i < 9; i++) {
+      const a = -2.6 + i * 0.32, len = 22 + (i % 2) * 6, wig = Math.sin(t * 6 + i) * 6;
+      const sx = Math.cos(a) * 10, sy = -100 + Math.sin(a) * 10;
+      const ex = Math.cos(a) * (10 + len) + wig, ey = -100 + Math.sin(a) * (10 + len);
+      c.strokeStyle = i % 2 ? '#27ae60' : '#1e8449'; c.lineWidth = 4.5;
+      c.beginPath(); c.moveTo(sx, sy); c.quadraticCurveTo((sx + ex) / 2 - wig, (sy + ey) / 2, ex, ey); c.stroke();
+      c.fillStyle = '#145a32'; circle(c, ex, ey, 4); c.fillStyle = '#ff3b3b'; circle(c, ex + 1.5, ey - 1, 1.2);
+    }
+  }
+  if (hd === 'bull') {
+    c.fillStyle = skin; c.beginPath(); c.ellipse(3, -97, 15, 13, 0.15, 0, Math.PI * 2); c.fill();
+    c.fillStyle = shade(skin, 0.25); c.beginPath(); c.ellipse(15, -91, 9, 8, 0, 0, Math.PI * 2); c.fill();
+    c.strokeStyle = '#f5f0e1'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(-6, -106); c.quadraticCurveTo(-20, -112, -16, -128); c.moveTo(6, -108); c.quadraticCurveTo(16, -118, 10, -132); c.stroke();
+    c.fillStyle = '#111'; circle(c, 8, -101, 2.4); circle(c, 18, -90, 1.6);
+    c.strokeStyle = '#f2c14e'; c.lineWidth = 2; c.beginPath(); c.arc(19, -85, 4, 0, Math.PI); c.stroke();
+  } else {
+    if (L.hair && hd !== 'snakes') { c.fillStyle = L.hair; circle(c, -3, -100, 15); }
+    c.fillStyle = skin; circle(c, 1, -97, 13.5);
+    if (L.eyes === 1) {
+      c.fillStyle = '#fff'; circle(c, 5, -100, 6); c.fillStyle = '#c0392b'; circle(c, 7, -100, 3); c.fillStyle = '#111'; circle(c, 7.5, -100, 1.5);
+      c.strokeStyle = '#333'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-2, -108); c.lineTo(12, -107); c.stroke();
+    } else {
+      c.fillStyle = hd === 'snakes' ? '#f4d03f' : '#1b1b1b'; circle(c, 8, -99, 2);
+      c.strokeStyle = shade(L.hair || '#333333', -0.2); c.lineWidth = 2; c.beginPath(); c.moveTo(4, -104); c.lineTo(11, -103); c.stroke();
+    }
+    if (L.beard) { c.fillStyle = L.beard; c.beginPath(); c.moveTo(-6, -92); c.quadraticCurveTo(-2, -74, 6, -76); c.quadraticCurveTo(14, -82, 14, -92); c.quadraticCurveTo(4, -88, -6, -92); c.fill(); }
+    else { c.strokeStyle = shade(skin, -0.35); c.lineWidth = 1.5; c.beginPath(); c.moveTo(7, -90); c.lineTo(11, -90); c.stroke(); }
+    if (hd === 'laurel') {
+      c.fillStyle = '#f2c14e';
+      for (let i = 0; i < 7; i++) { const a = Math.PI + 0.2 + i * 0.45; c.beginPath(); c.ellipse(1 + Math.cos(a) * 14, -99 + Math.sin(a) * 14, 5, 2.5, a + 1.2, 0, Math.PI * 2); c.fill(); }
+    } else if (hd === 'crown') {
+      c.fillStyle = '#f2c14e'; c.beginPath(); c.moveTo(-11, -106); c.lineTo(-11, -118); c.lineTo(-5, -111); c.lineTo(1, -122); c.lineTo(7, -111); c.lineTo(13, -118); c.lineTo(13, -106); c.closePath(); c.fill();
+    } else if (hd === 'helmet') {
+      c.fillStyle = '#34283f'; c.beginPath(); c.arc(0, -100, 16, Math.PI * 0.95, Math.PI * 2.05); c.lineTo(-16, -94); c.fill();
+      c.fillStyle = '#9b59b6'; c.beginPath(); c.moveTo(-4, -116); c.quadraticCurveTo(-24, -128, -30, -104); c.quadraticCurveTo(-18, -112, -4, -112); c.fill();
+    } else if (hd === 'warhelm') {
+      c.fillStyle = '#c9a227'; c.beginPath(); c.arc(0, -100, 16, Math.PI * 0.9, Math.PI * 2.05); c.lineTo(-14, -88); c.lineTo(-17, -98); c.fill();
+      c.fillStyle = '#c0392b'; c.beginPath(); c.moveTo(-14, -112); c.quadraticCurveTo(0, -134, 16, -112); c.quadraticCurveTo(0, -120, -14, -112); c.fill();
+    } else if (hd === 'wing') {
+      c.fillStyle = '#d5d8dc'; c.beginPath(); c.arc(0, -101, 15, Math.PI, Math.PI * 2); c.fill();
+      c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-8, -106); c.quadraticCurveTo(-26, -124, -30, -110); c.quadraticCurveTo(-20, -108, -8, -100); c.fill();
+    }
+  }
+  // front arm + prop
+  const hasProp = L.prop && L.prop !== 'none';
+  let a = atk >= 0 ? -0.6 + atk * 2.4 : (hasProp ? 0.75 : 0.25) - sw * 0.45;
+  const [hx, hy] = limb(c, 10, -78, a, 34, 9, skin);
+  c.fillStyle = skin; circle(c, hx, hy, 5.5);
+  drawProp(c, L.prop, hx, hy, atk >= 0 ? -0.3 + atk * 1.9 : 0.15);
+}
+
+function drawHarpy(c, t, col = '#7b5233') {
+  const f = Math.sin(t * 14);
+  c.fillStyle = shade(col, -0.15);
+  for (const s of [-1, 1]) {
+    c.beginPath(); c.moveTo(0, -34);
+    c.quadraticCurveTo(s * 34, -60 - f * 22, s * 58, -40 - f * 26);
+    c.quadraticCurveTo(s * 34, -34, s * 8, -22); c.fill();
+  }
+  c.fillStyle = col; c.beginPath(); c.ellipse(0, -28, 13, 19, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#e5b300'; c.lineWidth = 3; c.beginPath(); c.moveTo(-5, -12); c.lineTo(-7, 0); c.moveTo(5, -12); c.lineTo(7, 0); c.stroke();
+  c.fillStyle = '#3b2412'; circle(c, -2, -56, 11);
+  c.fillStyle = '#e8b4a0'; circle(c, 1, -54, 9);
+  c.fillStyle = '#d00'; circle(c, 5, -56, 2);
+  c.strokeStyle = '#5a1a1a'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(3, -49); c.lineTo(9, -50); c.stroke();
+}
+function drawHydra(c, t, col = '#2e8b57', atk = 0) {
+  c.fillStyle = col; c.beginPath(); c.ellipse(-6, -26, 36, 25, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = shade(col, 0.25); c.beginPath(); c.ellipse(-4, -18, 26, 12, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = col; c.lineCap = 'round';
+  c.beginPath(); c.lineWidth = 9; c.moveTo(-36, -24); c.quadraticCurveTo(-56, -20, -62, -6); c.stroke();
+  for (let i = 0; i < 3; i++) {
+    const sway = Math.sin(t * 3 + i * 2) * 8 + atk * 18;
+    const bx = -12 + i * 10, by = -40, hx = -6 + i * 18 + sway, hy = -86 + (i === 1 ? -14 : 0) + Math.cos(t * 3 + i) * 4;
+    c.strokeStyle = col; c.lineWidth = 9; c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(bx - 16, (by + hy) / 2, hx, hy); c.stroke();
+    c.fillStyle = shade(col, -0.1); c.beginPath(); c.ellipse(hx + 6, hy, 12, 7, 0.1, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffeb3b'; circle(c, hx + 8, hy - 3, 2);
+    c.strokeStyle = '#e74c3c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(hx + 17, hy + 2); c.lineTo(hx + 24, hy + 4); c.stroke();
+  }
+}
+function drawCerberus(c, t) {
+  const leg = Math.sin(t * 18) * 0.6;
+  c.lineCap = 'round';
+  for (const [x, ph] of [[-40, 0], [-24, 1], [30, 1], [46, 0]]) limb(c, x, -40, (ph ? leg : -leg), 40, 11, '#1c1c1c');
+  c.fillStyle = '#222'; c.beginPath(); c.ellipse(0, -55, 62, 28, 0, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#222'; c.lineWidth = 8; c.beginPath(); c.moveTo(-58, -60); c.quadraticCurveTo(-84, -80, -76, -100); c.stroke();
+  const chomp = Math.abs(Math.sin(t * 16));
+  for (let i = 0; i < 3; i++) {
+    const hx = 54 + i * 6, hy = -96 + i * 24 - 16, nx = 40, ny = -66;
+    c.strokeStyle = '#2a2a2a'; c.lineWidth = 16; c.beginPath(); c.moveTo(nx, ny); c.lineTo(hx, hy); c.stroke();
+    c.fillStyle = '#2a2a2a'; circle(c, hx, hy, 15);
+    c.save(); c.translate(hx + 8, hy + 2);
+    c.fillStyle = '#2a2a2a'; c.beginPath(); c.moveTo(0, -6); c.lineTo(26, -6 - chomp * 8); c.lineTo(26, 0); c.lineTo(0, 2); c.fill();
+    c.beginPath(); c.moveTo(0, 4); c.lineTo(24, 4 + chomp * 8); c.lineTo(24, 9 + chomp * 8); c.lineTo(0, 9); c.fill();
+    c.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { c.fillRect(8 + k * 6, -1 - chomp * 4, 2, 4); }
+    c.restore();
+    c.fillStyle = '#ff2a2a'; circle(c, hx + 4, hy - 6, 3);
+    c.fillStyle = '#2a2a2a'; c.beginPath(); c.moveTo(hx - 8, hy - 10); c.lineTo(hx - 4, hy - 26); c.lineTo(hx + 2, hy - 12); c.fill();
+  }
+}
+function drawBull(c, t) {
+  const leg = Math.sin(t * 18) * 0.6; c.lineCap = 'round';
+  for (const [x, ph] of [[-26, 0], [-14, 1], [20, 1], [32, 0]]) limb(c, x, -30, ph ? leg : -leg, 30, 8, '#4a2c17');
+  c.fillStyle = '#6b3e1f'; c.beginPath(); c.ellipse(0, -42, 42, 20, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#5a3319'; c.beginPath(); c.ellipse(44, -48, 16, 13, 0.3, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = '#f5f0e1'; c.lineWidth = 4; c.beginPath(); c.moveTo(40, -58); c.quadraticCurveTo(36, -74, 46, -78); c.moveTo(50, -58); c.quadraticCurveTo(58, -72, 66, -70); c.stroke();
+  c.fillStyle = '#111'; circle(c, 50, -52, 2);
+}
+function drawOwl(c, t) {
+  const f = Math.sin(t * 20) * 8;
+  c.fillStyle = '#8d6e63'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-18, -6 - f); c.lineTo(-4, 6); c.fill(); c.beginPath(); c.moveTo(0, 0); c.lineTo(18, -6 - f); c.lineTo(4, 6); c.fill();
+  c.fillStyle = '#a1887f'; c.beginPath(); c.ellipse(0, 0, 9, 12, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#fff'; circle(c, -4, -4, 4); circle(c, 4, -4, 4); c.fillStyle = '#f39c12'; circle(c, -4, -4, 2); circle(c, 4, -4, 2);
+}
+function drawSnake(c, t) {
+  c.strokeStyle = '#27ae60'; c.lineWidth = 7; c.lineCap = 'round'; c.beginPath();
+  for (let i = 0; i <= 10; i++) { const x = -40 + i * 4, y = -6 + Math.sin(t * 14 + i * 0.9) * 5; i ? c.lineTo(x, y) : c.moveTo(x, y); }
+  c.stroke(); c.fillStyle = '#1e8449'; c.beginPath(); c.ellipse(4, -6, 9, 6, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = '#ff3b3b'; circle(c, 7, -9, 1.6);
+}
+
+/* ---------- realms (backgrounds) ---------- */
+const REALMS = {
+  wereld: 'Griekenland', olympus: 'De Olympus', zee: 'Poseidons paleis onder de zee', onderwereld: 'De Onderwereld',
+  athene: 'De stad Athene', othrys: 'De berg Othrys', smidse: 'De smidse van de Cyclopen', tartarus: 'De poort van Tartarus',
+  eiland: 'Het eiland van Medusa', labyrint: 'Het Labyrint',
+};
+function seeded(s) { return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function grad(c, y0, y1, cols) { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col)); return g; }
+function columns(c, x, w, n, top, bottom, col) {
+  c.fillStyle = col; const gap = w / n;
+  for (let i = 0; i < n; i++) c.fillRect(x + i * gap + gap * 0.2, top, gap * 0.45, bottom - top);
+  c.fillRect(x - 6, top - 14, w + 6, 14); c.beginPath(); c.moveTo(x - 10, top - 14); c.lineTo(x + w / 2, top - 50); c.lineTo(x + w + 4, top - 14); c.fill();
+  c.fillRect(x - 10, bottom, w + 14, 10);
+}
+function cloud(c, x, y, s, col) { c.fillStyle = col; circle(c, x, y, 26 * s); circle(c, x + 28 * s, y - 10 * s, 30 * s); circle(c, x + 58 * s, y, 24 * s); c.fillRect(x, y - 2, 58 * s, 26 * s); }
+
+function makeBG(id) {
+  const b = document.createElement('canvas'); b.width = W * DPR; b.height = H * DPR;
+  const c = b.getContext('2d'); c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const R = seeded(id.length * 977 + id.charCodeAt(0) * 31);
+  const ground = (top, bot, edge) => { c.fillStyle = grad(c, GY, H, [top, bot]); c.fillRect(0, GY, W, H - GY); if (edge) { c.fillStyle = edge; c.fillRect(0, GY, W, 6); } };
+  if (id === 'wereld') {
+    c.fillStyle = grad(c, 0, GY, ['#5fb4ec', '#cdeeff']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#fff3b0'; circle(c, 820, 90, 46);
+    for (let i = 0; i < 5; i++) cloud(c, R() * W, 50 + R() * 120, 0.6 + R() * 0.5, 'rgba(255,255,255,.9)');
+    c.fillStyle = '#8fa9c7'; c.beginPath(); c.moveTo(0, 380); for (let x = 0; x <= W; x += 80) c.lineTo(x, 280 + R() * 80); c.lineTo(W, GY); c.lineTo(0, GY); c.fill();
+    c.fillStyle = '#7cbf5a'; c.beginPath(); c.moveTo(0, 420); for (let x = 0; x <= W; x += 60) c.lineTo(x, 400 + Math.sin(x / 90) * 20); c.lineTo(W, GY); c.lineTo(0, GY); c.fill();
+    columns(c, 120, 170, 5, 330, 420, '#f3ead7');
+    c.fillStyle = '#e0d5bb'; c.fillRect(700, 390, 26, 30); c.fillRect(740, 360, 26, 60); c.fillRect(690, 418, 90, 8);
+    for (let i = 0; i < 6; i++) { const x = 400 + i * 50 + R() * 20; c.fillStyle = '#5e7d3a'; circle(c, x, 412, 14); c.fillStyle = '#6b4a2b'; c.fillRect(x - 2, 412, 4, 12); }
+    ground('#6ab04c', '#3d7a2a', '#8ed16b');
+  } else if (id === 'olympus') {
+    c.fillStyle = grad(c, 0, GY, ['#2a5aa8', '#86b8f0', '#ffe9b0']); c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + R() * 0.6) + ')'; circle(c, R() * W, R() * 200, R() * 1.6); }
+    c.fillStyle = 'rgba(255,240,200,.5)'; circle(c, 480, 180, 120);
+    columns(c, 330, 300, 8, 210, 410, '#ffe8a3');
+    c.fillStyle = '#f2c14e'; c.fillRect(324, 196, 312, 10);
+    c.fillStyle = '#fff'; c.font = '900 28px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('ΟΛΥΜΠΟΣ', 480, 186);
+    for (let i = 0; i < 12; i++) cloud(c, i * 90 - 40, 430 + R() * 20, 0.9 + R() * 0.5, '#ffffff');
+    for (let i = 0; i < 4; i++) cloud(c, R() * W, 80 + R() * 80, 0.5 + R() * 0.4, 'rgba(255,255,255,.75)');
+    ground('#fdfdfd', '#d6e4f5', '#ffffff');
+  } else if (id === 'zee') {
+    c.fillStyle = grad(c, 0, H, ['#1a6fb0', '#0b3d6e', '#062447']); c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(160,220,255,.08)'; c.beginPath(); const x = R() * W; c.moveTo(x, 0); c.lineTo(x + 60, 0); c.lineTo(x + 220, GY); c.lineTo(x + 120, GY); c.fill(); }
+    c.fillStyle = '#0e4a7a'; c.fillRect(330, 250, 300, 180); circle(c, 480, 250, 80); c.fillRect(300, 300, 40, 130); c.fillRect(620, 300, 40, 130); circle(c, 320, 300, 24); circle(c, 640, 300, 24);
+    c.fillStyle = '#7fdbff'; c.font = '900 26px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('Ψ', 480, 240);
+    for (let i = 0; i < 14; i++) { const x = R() * W; c.strokeStyle = R() > .5 ? '#1e8449' : '#27ae60'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, GY); c.quadraticCurveTo(x + 20, GY - 50, x - 5, GY - 80 - R() * 60); c.stroke(); }
+    for (let i = 0; i < 7; i++) { c.fillStyle = pick(['#ff6f61', '#ff9f43', '#e056fd']); const x = R() * W; circle(c, x, GY - 10, 14); circle(c, x + 12, GY - 22, 10); }
+    for (let i = 0; i < 40; i++) { c.strokeStyle = 'rgba(200,240,255,.5)'; c.lineWidth = 1.2; c.beginPath(); c.arc(R() * W, R() * GY, 2 + R() * 5, 0, Math.PI * 2); c.stroke(); }
+    ground('#e8d49a', '#b79a5b', '#f3e2b3');
+  } else if (id === 'onderwereld') {
+    c.fillStyle = grad(c, 0, H, ['#0d0614', '#2a0f2f', '#4a1020']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#1a0d1f'; for (let x = 0; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 20, 40 + R() * 70); c.lineTo(x + 40, 0); c.fill(); }
+    c.fillStyle = '#200c22'; c.beginPath(); c.moveTo(0, 420); for (let x = 0; x <= W; x += 70) c.lineTo(x, 330 + R() * 70); c.lineTo(W, GY); c.lineTo(0, GY); c.fill();
+    c.fillStyle = 'rgba(60,220,200,.35)'; c.fillRect(0, 440, W, 22); c.fillStyle = 'rgba(120,255,230,.5)'; for (let i = 0; i < 30; i++) c.fillRect(R() * W, 444 + R() * 14, 14, 2);
+    c.fillStyle = '#3b2346'; c.fillRect(420, 250, 120, 190); c.fillStyle = '#5b2c6f'; c.beginPath(); c.moveTo(400, 250); c.lineTo(480, 190); c.lineTo(560, 250); c.fill();
+    c.fillStyle = '#ff5e3a'; circle(c, 445, 300, 6); circle(c, 515, 300, 6);
+    for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(220,220,255,.12)'; const x = R() * W, y = 150 + R() * 200; c.beginPath(); c.ellipse(x, y, 12, 20, 0, 0, Math.PI * 2); c.fill(); }
+    ground('#2b1a2f', '#140a17', '#4a2a50');
+  } else if (id === 'athene') {
+    c.fillStyle = grad(c, 0, GY, ['#f7b267', '#fde4c3']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#c9a27a'; c.beginPath(); c.moveTo(180, GY); c.quadraticCurveTo(480, 250, 800, GY); c.fill();
+    columns(c, 380, 200, 8, 300, 360, '#fff6e5');
+    for (let i = 0; i < 10; i++) { const x = R() * W; c.fillStyle = '#f2e6d0'; c.fillRect(x, 400 + R() * 30, 30 + R() * 30, 40); c.fillStyle = '#c0392b'; c.fillRect(x - 3, 396 + R() * 30, 40, 6); }
+    for (let i = 0; i < 7; i++) { const x = R() * W; c.fillStyle = '#6b8e23'; circle(c, x, 420, 18); circle(c, x + 14, 412, 14); c.fillStyle = '#5d4037'; c.fillRect(x + 2, 424, 5, 20); }
+    ground('#d9c7a5', '#a8916a', '#eadcc0');
+  } else if (id === 'othrys') {
+    c.fillStyle = grad(c, 0, GY, ['#140c2e', '#3d1f63', '#7b3f8a']); c.fillRect(0, 0, W, H);
+    for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,' + R() + ')'; circle(c, R() * W, R() * 300, R() * 1.8); }
+    c.fillStyle = '#f5e6ff'; circle(c, 160, 90, 34); c.fillStyle = '#3d1f63'; circle(c, 176, 82, 30);
+    c.fillStyle = '#1c1233'; c.beginPath(); c.moveTo(0, GY); for (let x = 0; x <= W; x += 60) c.lineTo(x, 200 + R() * 160); c.lineTo(W, GY); c.fill();
+    c.fillStyle = '#2d1d4a'; c.fillRect(420, 300, 120, 140); c.fillRect(400, 260, 20, 180); c.fillRect(540, 260, 20, 180); c.fillStyle = '#f2c14e'; c.fillRect(420, 300, 120, 8);
+    ground('#2d2340', '#15101f', '#4a3a66');
+  } else if (id === 'smidse') {
+    c.fillStyle = grad(c, 0, H, ['#1e0e05', '#4a1d07', '#8a2f0a']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#2b1409'; for (let x = 0; x < W; x += 50) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 25, 30 + R() * 60); c.lineTo(x + 50, 0); c.fill(); }
+    c.fillStyle = 'rgba(255,120,20,.35)'; circle(c, 480, 380, 200);
+    c.fillStyle = '#ff7b00'; c.fillRect(0, 430, W, 12);
+    c.fillStyle = '#3b3b3b'; c.fillRect(200, 400, 90, 26); c.fillRect(225, 426, 40, 34); c.fillRect(650, 400, 90, 26); c.fillRect(675, 426, 40, 34);
+    c.fillStyle = '#ffe14d'; c.beginPath(); c.moveTo(470, 300); c.lineTo(500, 300); c.lineTo(485, 330); c.lineTo(505, 330); c.lineTo(465, 390); c.lineTo(478, 345); c.lineTo(460, 345); c.fill();
+    for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,' + (150 + R() * 100 | 0) + ',50,.8)'; circle(c, R() * W, R() * GY, R() * 2.2); }
+    ground('#3a2415', '#1d120a', '#ff8c1a');
+  } else if (id === 'tartarus') {
+    c.fillStyle = grad(c, 0, H, ['#05040a', '#141022', '#261a1a']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#5c4326'; c.fillRect(300, 130, 360, 340); c.fillStyle = '#8a6a3a';
+    for (let i = 0; i < 9; i++) c.fillRect(312 + i * 40, 140, 14, 330);
+    c.fillStyle = '#b8954f'; c.fillRect(290, 120, 380, 20); c.fillRect(290, 290, 380, 12);
+    c.strokeStyle = '#6d6d6d'; c.lineWidth = 6; c.setLineDash([12, 6]);
+    c.beginPath(); c.moveTo(0, 160); c.quadraticCurveTo(150, 260, 300, 200); c.moveTo(W, 160); c.quadraticCurveTo(810, 260, 660, 200); c.stroke(); c.setLineDash([]);
+    c.fillStyle = 'rgba(255,80,40,.25)'; c.fillRect(300, 440, 360, 30);
+    ground('#2a2222', '#0f0b0b', '#4a3a3a');
+  } else if (id === 'eiland') {
+    c.fillStyle = grad(c, 0, GY, ['#5b6670', '#a7b1b8']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#4b6b80'; c.fillRect(0, 360, W, 110);
+    c.fillStyle = '#6d7a72'; c.beginPath(); c.moveTo(250, GY); c.lineTo(380, 230); c.lineTo(500, 280); c.lineTo(620, 210); c.lineTo(760, GY); c.fill();
+    c.fillStyle = '#2b2b2b'; c.beginPath(); c.ellipse(560, 380, 50, 60, 0, Math.PI, 0); c.fill();
+    const stone = { robe:'#9a9a9a', trim:'#808080', skin:'#b0b0b0', hair:'#8a8a8a', head:'warhelm', prop:'spear' };
+    for (const [x, s, f] of [[110, 0.9, 1], [200, 0.8, -1], [780, 0.95, -1], [880, 0.8, 1]]) { c.save(); c.translate(x, GY); c.scale(s * f, s); drawFigure(c, stone, { atk: 0.4 }); c.restore(); }
+    ground('#7d7466', '#4d473e', '#9c9282');
+  } else if (id === 'labyrint') {
+    c.fillStyle = '#3a2f25'; c.fillRect(0, 0, W, H);
+    for (let row = 0; row < 6; row++) for (let col = 0; col < 12; col++) {
+      const x = col * 80 + (row % 2) * 40, y = row * 80 - 20;
+      c.fillStyle = R() > 0.35 ? '#7a6650' : '#5a4a3a'; c.fillRect(x + 2, y + 2, 76, 76);
+      c.fillStyle = '#8c7760'; c.fillRect(x + 2, y + 2, 76, 6);
+    }
+    c.fillStyle = '#1e1812'; c.fillRect(420, 260, 120, 210);
+    for (const x of [380, 580]) { c.fillStyle = '#5d4037'; c.fillRect(x - 3, 260, 6, 30); c.fillStyle = '#ff9f1a'; circle(c, x, 252, 10); c.fillStyle = '#ffe14d'; circle(c, x, 254, 5); }
+    ground('#6b5a47', '#3d3226', '#8c7760');
+  }
+  return b;
+}
+const BG = {};
+const getBG = id => BG[id] || (BG[id] = makeBG(id));
+
+/* ---------- enemies ---------- */
+const MONSTER_LOOKS = {
+  minotaurus: { robe:'#4a2a12', trim:'#222222', skin:'#5d3a22', head:'bull', prop:'axe', muscles:true },
+  typhon: { robe:'#3a0b0b', trim:'#f39c12', skin:'#7a2e2e', hair:'#2ecc71', head:'snakes', prop:'none', wings:'#2b0b0b', muscles:true },
+  hermes: { robe:'#e8f6f3', trim:'#16a085', skin:'#f1c9a0', hair:'#c9a227', head:'wing', prop:'staff' },
+  ares: { robe:'#922b21', trim:'#f2c14e', skin:'#d4a373', hair:'#222222', beard:'#222222', head:'warhelm', prop:'spear' },
+  apollo: { robe:'#f9e79f', trim:'#e67e22', skin:'#f1c9a0', hair:'#f4d03f', head:'laurel', prop:'bow' },
+  artemis: { robe:'#d6eaf8', trim:'#5d6d7e', skin:'#f1c9a0', hair:'#5d4037', head:'none', prop:'bow' },
+  hephaistos: { robe:'#6e2c00', trim:'#222222', skin:'#c68642', hair:'#2b1a0e', beard:'#2b1a0e', head:'none', prop:'hammer', muscles:true },
+  cycloop: { robe:'#7d6608', trim:'#4d3b02', skin:'#a9b388', hair:'#333333', head:'none', prop:'hammer', eyes:1, muscles:true },
+  briareus: CHARS[7].look,
+};
+MONSTER_LOOKS.zeus = CHARS[0].look;
+const ETYPES = {
+  harpij: { name:'Harpij', hp:22, spd:130, fly:true, dmg:7, w:40, h:62, kind:'harpy', pts:10 },
+  hydra: { name:'Hydra', hp:42, spd:70, dmg:10, w:76, h:96, kind:'hydra', pts:15 },
+  minotaurus: { name:'Minotaurus', hp:75, spd:95, dmg:14, w:46, h:120, kind:'fig', look:'minotaurus', s:1.1, pts:25 },
+  typhon: { name:'Typhon, vader van de monsters', hp:650, spd:55, dmg:22, w:110, h:270, kind:'fig', look:'typhon', s:2.4, boss:true, ranged:true, shot:'fire', pts:250 },
+  hermes: { name:'Hermes', hp:26, spd:200, dmg:7, w:40, h:110, kind:'fig', look:'hermes', s:0.95, pts:10 },
+  ares: { name:'Ares', hp:70, spd:90, dmg:14, w:44, h:115, kind:'fig', look:'ares', s:1.05, pts:25 },
+  apollo: { name:'Apollo', hp:36, spd:85, dmg:9, w:40, h:110, kind:'fig', look:'apollo', ranged:true, shot:'arrow', pts:15 },
+  bosszeus: { name:'Zeus, koning van de goden', hp:650, spd:55, dmg:22, w:96, h:250, kind:'fig', look:'zeus', s:2.25, boss:true, ranged:true, shot:'bolt', pts:250 },
+};
+
+/* ---------- state ---------- */
+let G = null, char = null, paused = false;
+const keys = {}, hold = {};
+const SIZES = [0.6, 1, 1.7], SIZE_NAMES = ['Klein', 'Normaal', 'Groot'];
+const ENAMES = Object.keys(ETYPES);
+const HELPERS_GOOD = [{ name:'Apollo', look:'apollo', shot:'arrow' }, { name:'Artemis', look:'artemis', shot:'arrow' }, { name:'Hephaistos', look:'hephaistos', shot:'hammer' }, { name:'Hermes', look:'hermes', shot:'arrow' }, { name:'Cycloop', look:'cycloop', shot:'rock', s:1.2 }, { name:'Briareus', look:'briareus', shot:'rock', s:1.2 }];
+const HELPERS_BAD = [{ name:'Harpijen', kind:'harpy', shot:'feather', fly:true, n:3 }, { name:'Hydra', kind:'hydra', shot:'poison' }];
+const HELPDEF = {}; [...HELPERS_GOOD, ...HELPERS_BAD].forEach(h => { HELPDEF[h.name] = h; });
+
+const NET = { lobby:null, room:null, role:'solo', acts:[], seq:0, lastSeq:0, myPeer:null, mateNick:'Maat', matePeer:null, mateSeen:0, joinedAt:0,
+  lastPr:null, gen:0, bk:0, pubT:0, joining:false, declined:new Set(),
+  my:{ n:'', c:'zeus', look:0, inv:null, room:null, acc:null, no:null } };
+const coop = () => NET.role !== 'solo';
+const isGuest = () => NET.role === 'guest';
+
+const aW = a => 44 * a.s, aH = a => 112 * a.s, aMul = a => [0.75, 1, 1.6][a.size];
+const aBox = a => ({ x: a.x - aW(a) / 2, y: a.y - aH(a), w: aW(a), h: aH(a) });
+const pH = () => aH(G.p);
+
+function makeActor(ch) {
+  const maxhp = ch.hp || 110;
+  return { c: ch, x: W / 2, y: GY, tx: W / 2, ty: GY, vy: 0, face: 1, hp: maxhp, max: maxhp, size: 1, s: ch.base || 1, onG: true, walk: 0,
+    atk: -1, atkDur: 0.25, cdA: 0, cdS: 0, cdH: 0, cdR: 0, mega: 3, inv: 0, dash: 0, dashHit: null, dead: false, respawn: 0 };
+}
+function newGame(ch) {
+  char = ch;
+  const oldMate = G && coop() ? G.mate : null;
+  G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 25, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
+    enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
+    realm: 'wereld', p: makeActor(ch), mate: oldMate };
+  if (oldMate) { oldMate.dead = false; oldMate.dash = 0; }
+  if (coop()) G.p.x = isGuest() ? W / 2 + 70 : W / 2 - 70;
+  banner(REALMS.wereld, coop() ? 'Samen met ' + NET.mateNick + '!' : 'Er komen monsters aan!');
+  $('#over').hidden = true; paused = false;
+  $('#spcName').textContent = ch.spc;
+  $('#megaName').textContent = 'MEGA: ' + ch.mega;
+  $('.c-help').firstChild.textContent = ch.team === 'monster' ? 'Monsters roepen' : 'Hulp roepen';
+  $('#againBtn').textContent = coop() ? 'Nog een keer samen' : 'Nog een keer';
+  $('#overCoop').hidden = coop();
+}
+
+function banner(text, sub) { if (G) G.banner = { text, sub, t: 0, dur: 2.6 }; }
+function later(d, fn) { G.timers.push({ t: d, fn }); }
+function float(x, y, text, col = '#fff', size = 20) { G.floats.push({ x, y, text, col, size, t: 0 }); }
+function burst(x, y, col, n = 12, sp = 220, g = 500) { for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(sp * 0.3, sp); G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: rnd(0.4, 0.9), t: 0, col, r: rnd(2, 5), g }); } }
+
+function makeEnemy(type, x, y, face) {
+  const d = ETYPES[type], s = d.s || 1;
+  const e = { id: G.eid++, type, d, x, y, tx: x, ty: y, hp: d.hp * (1 + G.kills / 150) * (coop() ? (d.boss ? 1.8 : 1.4) : 1), max: 0, face: face || 1,
+    t: rnd(0, 5), cd: rnd(0.5, 1.5), meleeCd: 0, flash: 0, frozen: 0, kb: 0, atk: 0, s, w: d.w, h: d.h, walk: 0 };
+  e.max = e.hp; return e;
+}
+function spawnEnemy(type, side) {
+  const d = ETYPES[type]; side = side || (Math.random() < 0.5 ? -1 : 1);
+  const e = makeEnemy(type, side < 0 ? -70 : W + 70, d.fly ? rnd(220, 320) : GY, -side);
+  if (d.boss) { G.bossOut = true; banner(d.name, 'Een baas komt eraan!'); G.shake = 0.5; }
+  G.enemies.push(e); return e;
+}
+function enemyPool() {
+  const k = G.kills;
+  if (char.team === 'monster') return k < 6 ? ['hermes', 'hermes', 'apollo'] : ['hermes', 'apollo', 'ares', 'ares'];
+  return k < 6 ? ['harpij', 'harpij', 'hydra'] : ['harpij', 'hydra', 'minotaurus', 'hydra'];
+}
+const eBox = e => ({ x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h });
+const pBox = () => aBox(G.p);
+const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const circRect = (cx, cy, r, b) => { const nx = clamp(cx, b.x, b.x + b.w), ny = clamp(cy, b.y, b.y + b.h); return (cx - nx) ** 2 + (cy - ny) ** 2 < r * r; };
+const actors = () => (G.mate && coop()) ? [G.p, G.mate] : [G.p];
+
+function hurtEnemy(e, dmg, o = {}) {
+  if (e.dead) return;
+  if (isGuest()) { // the partner's game decides; here we only show the hit
+    e.hp = Math.max(1, e.hp - dmg); e.flash = 0.15;
+    float(e.x + rnd(-10, 10), e.y - e.h - 6, Math.round(dmg), o.col || '#ffe14d', 18);
+    return;
+  }
+  e.hp -= dmg; e.flash = 0.15;
+  if (o.knock) e.kb = o.knock * (e.d.boss ? 0.2 : 1);
+  if (o.freeze) e.frozen = Math.max(e.frozen, o.freeze * (e.d.boss ? 0.4 : 1));
+  float(e.x + rnd(-10, 10), e.y - e.h - 6, Math.round(dmg), o.col || '#ffe14d', 18);
+  if (e.hp <= 0) {
+    e.dead = true; G.kills++; G.score += e.d.pts;
+    burst(e.x, e.y - e.h / 2, e.d.kind === 'hydra' ? '#2e8b57' : e.d.kind === 'harpy' ? '#7b5233' : '#ffd27a', e.d.boss ? 60 : 16, e.d.boss ? 420 : 240);
+    float(e.x, e.y - e.h - 24, '+' + e.d.pts, '#7dff9a', 22);
+    if (e.d.boss) {
+      G.bossOut = false; G.nextBoss = G.kills + 30; G.bossKills++; G.p.mega = Math.min(5, G.p.mega + 1);
+      banner('Baas verslagen!', 'Je krijgt een extra mega-aanval'); G.flash = 0.4;
+    } else if (Math.random() < 0.2) G.pickups.push({ id: G.pid++, x: e.x, y: e.y - e.h / 2, vy: -200, t: 0 });
+  }
+}
+function hurtPlayer(dmg) {
+  const p = G.p;
+  if (p.inv > 0 || p.dash > 0 || G.over || p.dead) return;
+  dmg *= [1, 1, 0.6][p.size] * (coop() ? 0.8 : 0.65);
+  p.hp -= dmg; p.inv = 0.7; G.shake = Math.max(G.shake, 0.18);
+  float(p.x, p.y - aH(p) - 10, '-' + Math.round(dmg), '#ff6b6b', 20);
+  if (p.hp <= 0) {
+    p.hp = 0;
+    if (!coop()) gameOver();
+    else { p.dead = true; p.respawn = 8; banner('Je bent verslagen!', 'Over 8 tellen kom je terug. ' + NET.mateNick + ' vecht door!'); }
+  }
+}
+function gameOver() {
+  if (G.over) return;
+  G.over = true;
+  const who = char.team === 'monster' ? 'goden' : 'monsters';
+  $('#overTitle').textContent = 'Verslagen!';
+  $('#overText').textContent = coop()
+    ? `Jullie hebben samen ${G.kills} ${who} verslagen. Score: ${G.score}`
+    : `${char.name} heeft ${G.kills} ${who} verslagen. Score: ${G.score}`;
+  setTimeout(() => { if (G && G.over) $('#over').hidden = false; }, 900);
+}
+function nearestEnemy(x, y, maxd = 9999) {
+  let best = null, bd = maxd;
+  for (const e of G.enemies) { if (e.dead) continue; const d = Math.hypot(e.x - x, e.y - e.h / 2 - y); if (d < bd) { bd = d; best = e; } }
+  return best;
+}
+function proj(o) { G.proj.push(Object.assign({ t: 0, life: 1.5, r: 10, vx: 0, vy: 0, from: 'p', origin: 'self', pierce: false, hit: new Set(), grav: 0 }, o)); }
+function areaHit(x0, x1, y0, y1, dmg, o) { for (const e of G.enemies) if (!e.dead && overlap({ x: Math.min(x0, x1), y: y0, w: Math.abs(x1 - x0), h: y1 - y0 }, eBox(e))) hurtEnemy(e, dmg, o); }
+
+/* ---------- actions (a = the player doing it; rep = replaying the partner's move) ---------- */
+function sendAct(k, d) {
+  if (!coop() || !G) return;
+  const p = G.p; NET.seq++;
+  NET.acts.push({ i: NET.seq, k, x: Math.round(p.x), y: Math.round(p.y), f: p.face, sz: p.size, d: d === undefined ? null : d });
+  if (NET.acts.length > 8) NET.acts.shift();
+}
+function ready(a, rep, cd) { if (!G || G.over || a.dead) return false; if (rep) return true; return !paused && !(cd && a[cd] > 0); }
+
+function doAttack(a = G.p, rep = false) {
+  if (!ready(a, rep, 'cdA')) return;
+  if (!rep) { a.cdA = 0.32; sendAct('atk'); }
+  a.atk = 0; a.atkDur = 0.25;
+  later(0.08, () => {
+    const s = a.s, reach = (a.c.id === 'briareus' ? 110 : 70) * s;
+    areaHit(a.x - a.face * 10 * s, a.x + a.face * reach, a.y - aH(a), a.y, 13 * aMul(a), { knock: a.face * 260 });
+    const f = a.face, cx = a.x + f * 20 * s, cy = a.y - aH(a) * 0.6;
+    G.fx.push({ t: 0, dur: 0.18, draw(c, k) { c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 6 * s; c.beginPath(); c.arc(cx, cy, reach * 0.8, f > 0 ? -1.2 : Math.PI - 0.4, f > 0 ? 0.4 : Math.PI + 1.2); c.stroke(); } });
+  });
+}
+const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5, atlas: 1.3, brontes: 1.3, briareus: 1.2, medusa: 2.4, minotaurus: 1.4 };
+function doSpecial(a = G.p, rep = false) {
+  if (!ready(a, rep, 'cdS')) return;
+  const id = a.c.id;
+  if (!rep) { a.cdS = SPC_CD[id] || 1; sendAct('spc'); }
+  const s = a.s, f = a.face, m = aMul(a), cx = a.x + f * 30 * s, cy = a.y - aH(a) * 0.66;
+  a.atk = 0; a.atkDur = 0.3;
+  switch (id) {
+    case 'zeus': proj({ x: cx, y: cy, vx: f * 950, r: 16 * s, dmg: 30 * m, kind: 'bolt', pierce: true, life: 1.1 }); break;
+    case 'poseidon':
+      for (let i = 0; i < 7; i++) later(i * 0.045, () => proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * 0.62 + rnd(-8, 8), vx: a.face * 760, vy: rnd(-40, 40), r: 13 * a.s, dmg: 8 * aMul(a), kind: 'water', knock: a.face * 520, life: 0.75 }));
+      break;
+    case 'hades': proj({ x: cx, y: cy, vx: f * 520, r: 17 * s, dmg: 30 * m, kind: 'soul', home: true, life: 2.2 }); break;
+    case 'athena': proj({ x: cx, y: cy, vx: f * 1050, r: 10 * s, dmg: 36 * m, kind: 'spear', pierce: true, life: 1 }); break;
+    case 'kronos': {
+      const R = 150 * s, ox = a.x, oy = a.y - aH(a) / 2;
+      for (const e of G.enemies) if (!e.dead && Math.abs(e.x - ox) < R + e.w / 2 && Math.abs((e.y - e.h / 2) - oy) < R) hurtEnemy(e, 32 * m, { knock: sign(e.x - ox) * 380 });
+      G.fx.push({ t: 0, dur: 0.4, draw(c, k) { c.save(); c.translate(a.x, a.y - aH(a) / 2); c.rotate(k * 12); c.strokeStyle = `rgba(230,230,255,${1 - k})`; c.lineWidth = 10 * s; c.beginPath(); c.arc(0, 0, R * 0.8, 0, 4); c.stroke(); c.restore(); } });
+      break;
+    }
+    case 'atlas': proj({ x: cx, y: cy - 20 * s, vx: f * 520, vy: -440, grav: 1300, r: 24 * s, dmg: 42 * m, kind: 'boulder', explode: 110 * s, life: 3 }); break;
+    case 'brontes':
+      G.shake = 0.15;
+      for (const d of [-1, 1]) proj({ x: a.x, y: GY - 16, vx: d * 720, r: 26 * s, dmg: 30 * m, kind: 'shock', pierce: true, life: 0.7 });
+      break;
+    case 'briareus':
+      for (let i = 0; i < 9; i++) later(i * 0.055, () => {
+        const r = 170 * a.s; areaHit(a.x, a.x + a.face * r, a.y - aH(a) * 1.1, a.y, 7 * aMul(a), { knock: a.face * 90 });
+        burst(a.x + a.face * rnd(40, r), a.y - aH(a) * rnd(0.2, 0.9), '#e0b090', 3, 120, 0); a.atk = 0;
+      });
+      break;
+    case 'medusa': {
+      const len = 480, ox = a.x;
+      for (const e of G.enemies) if (!e.dead && (e.x - ox) * f > 0 && Math.abs(e.x - ox) < len && Math.abs((e.y - e.h / 2) - cy) < 140) hurtEnemy(e, 12 * m, { freeze: 3.2, col: '#c8c8c8' });
+      G.fx.push({ t: 0, dur: 0.45, draw(c, k) { const g = c.createLinearGradient(ox, 0, ox + f * len, 0); g.addColorStop(0, `rgba(255,240,120,${0.75 * (1 - k)})`); g.addColorStop(1, 'rgba(255,240,120,0)'); c.fillStyle = g; c.beginPath(); c.moveTo(ox + f * 10, cy - 8); c.lineTo(ox + f * len, cy - 140); c.lineTo(ox + f * len, cy + 140); c.lineTo(ox + f * 10, cy + 8); c.fill(); } });
+      break;
+    }
+    case 'minotaurus': a.dash = 0.42; a.dashHit = new Set(); break;
+  }
+}
+function doMega(a = G.p, rep = false) {
+  if (!G || G.over || a.dead) return;
+  if (!rep) { if (paused || a.mega <= 0) return; a.mega--; sendAct('mega'); }
+  a.atk = 0; a.atkDur = 0.4; G.flash = 0.25;
+  const f = a.face, m = aMul(a);
+  banner((rep ? NET.mateNick + ': ' : '') + a.c.mega + '!', '');
+  switch (a.c.id) {
+    case 'zeus':
+      for (let i = 0; i < 16; i++) later(i * 0.09, () => {
+        const live = G.enemies.filter(e => !e.dead); const tx = live.length && Math.random() < 0.75 ? pick(live).x : rnd(40, W - 40);
+        areaHit(tx - 55, tx + 55, 0, H, 55 * m);
+        G.shake = 0.15; G.flash = 0.08;
+        const pts = []; let y = 0, x = tx + rnd(-30, 30); while (y < GY) { pts.push([x, y]); y += rnd(30, 60); x = tx + rnd(-30, 30); } pts.push([tx, GY]);
+        G.fx.push({ t: 0, dur: 0.3, draw(c, k) { c.strokeStyle = `rgba(255,250,180,${1 - k})`; c.lineWidth = 7; c.beginPath(); pts.forEach(([px, py], j) => j ? c.lineTo(px, py) : c.moveTo(px, py)); c.stroke(); c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 2.5; c.stroke(); } });
+      });
+      break;
+    case 'poseidon': moverFx({ x: a.x - f * 120, dir: f, spd: 620, dmg: 85 * m, knock: f * 900, width: 90, draw: drawWave }); break;
+    case 'hades': moverFx({ x: f > 0 ? -150 : W + 150, dir: f, spd: 650, dmg: 95 * m, width: 80, draw: (c, me) => { c.save(); c.translate(me.x, GY); c.scale(me.dir * 1.5, 1.5); drawCerberus(c, me.t); c.restore(); }, onHit: e => float(e.x, e.y - e.h - 30, 'HAP!', '#ff4d4d', 28) }); break;
+    case 'athena': {
+      const live = G.enemies.filter(e => !e.dead); const n = Math.max(8, Math.min(16, live.length * 2));
+      for (let i = 0; i < n; i++) later(i * 0.05, () => proj({ x: a.x, y: a.y - aH(a), vx: rnd(-300, 300), vy: rnd(-400, -200), r: 14, dmg: 45 * m, kind: 'owl', home: true, homeStr: 9, life: 3 }));
+      break;
+    }
+    case 'kronos':
+      G.timeStop = 4.5;
+      for (const e of G.enemies) if (!e.dead) { e.frozen = 4.5; hurtEnemy(e, 50 * m, { col: '#d6b4ff' }); }
+      break;
+    case 'atlas': {
+      const tx = clamp(a.x + f * 240, 120, W - 120); let done = false;
+      G.fx.push({ t: 0, dur: 1.3, draw(c, k) {
+        const kk = Math.min(1, k / 0.55), y = -200 + (GY - 90 + 200) * kk * kk;
+        if (kk >= 1 && !done) { done = true; G.shake = 0.7; for (const e of G.enemies) if (!e.dead && Math.abs(e.x - tx) < 430) hurtEnemy(e, 110 * m, { knock: sign(e.x - tx) * 600 }); burst(tx, GY, '#9fc5ff', 50, 500); }
+        c.globalAlpha = kk >= 1 ? Math.max(0, 1 - (k - 0.55) / 0.45) : 1;
+        const g = c.createRadialGradient(tx - 30, y - 30, 10, tx, y, 100); g.addColorStop(0, '#d6ecff'); g.addColorStop(1, '#2c5aa0'); c.fillStyle = g; circle(c, tx, y, 95);
+        c.fillStyle = '#fff'; for (let i = 0; i < 12; i++) circle(c, tx + Math.cos(i * 2.3) * 60, y + Math.sin(i * 1.7) * 60, 2.5);
+        if (kk >= 1) { c.strokeStyle = 'rgba(200,230,255,.8)'; c.lineWidth = 8; c.beginPath(); c.ellipse(tx, GY, 430 * (k - 0.55) / 0.45 + 60, 30, 0, 0, Math.PI * 2); c.stroke(); }
+        c.globalAlpha = 1;
+      } });
+      break;
+    }
+    case 'brontes':
+      G.shake = 1.2;
+      for (let i = 0; i < 3; i++) later(i * 0.35, () => { for (const e of G.enemies) if (!e.dead) hurtEnemy(e, (e.d.fly ? 15 : 30) * m, { knock: rnd(-200, 200) }); });
+      G.fx.push({ t: 0, dur: 1.4, draw(c, k) { c.strokeStyle = `rgba(255,140,20,${1 - k})`; c.lineWidth = 5; for (let i = 0; i < 8; i++) { const x = 60 + i * 120; c.beginPath(); c.moveTo(x, GY); c.lineTo(x + 20, GY + 25); c.lineTo(x - 10, GY + 45); c.lineTo(x + 15, GY + 70); c.stroke(); } } });
+      break;
+    case 'briareus':
+      for (let i = 0; i < 45; i++) later(i * 0.045, () => proj({ x: rnd(20, W - 20), y: -30, vx: rnd(-40, 40), vy: rnd(500, 700), r: rnd(14, 22), dmg: 40 * m, kind: 'rock', life: 2, explode: 50 }));
+      banner((rep ? NET.mateNick + ': ' : '') + 'Rotsenregen!', 'Honderd handen gooien rotsen');
+      break;
+    case 'medusa':
+      for (let i = 0; i < 10; i++) later(i * 0.08, () => { const d = i % 2 ? 1 : -1; proj({ x: a.x, y: GY - 4, vx: d * rnd(380, 520), r: 18, dmg: 40 * m, kind: 'snake', pierce: true, freeze: 2, life: 2.5 }); });
+      break;
+    case 'minotaurus':
+      for (let i = 0; i < 6; i++) later(i * 0.22, () => moverFx({ x: f > 0 ? -100 : W + 100, dir: f, spd: rnd(620, 760), dmg: 60 * m, width: 60, knock: f * 500, y: GY - rnd(0, 20), draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.scale(me.dir * 1.2, 1.2); drawBull(c, me.t); c.restore(); } }));
+      break;
+  }
+}
+function moverFx(o) {
+  const me = Object.assign({ t: 0, hit: new Set(), y: GY }, o);
+  G.fx.push({ t: 0, dur: 99, update(dt) {
+    me.t += dt; me.x += me.dir * me.spd * dt;
+    for (const e of G.enemies) if (!e.dead && !me.hit.has(e) && Math.abs(e.x - me.x) < me.width + e.w / 2) { me.hit.add(e); hurtEnemy(e, me.dmg, { knock: me.knock }); me.onHit && me.onHit(e); }
+    return me.x > -300 && me.x < W + 300;
+  }, draw(c) { me.draw(c, me); } });
+}
+function drawWave(c, me) {
+  const x = me.x, d = me.dir, h = 330;
+  c.save(); c.translate(x, GY); c.scale(d, 1);
+  const g = c.createLinearGradient(0, -h, 0, 0); g.addColorStop(0, '#d6f5ff'); g.addColorStop(0.3, '#3fa9f5'); g.addColorStop(1, '#0b4f8a');
+  c.fillStyle = g; c.beginPath(); c.moveTo(-500, 0); c.lineTo(-500, -h * 0.7);
+  c.quadraticCurveTo(-120, -h * 1.05, 40, -h); c.quadraticCurveTo(120, -h * 0.95, 90, -h * 0.72); c.quadraticCurveTo(60, -h * 0.82, 30, -h * 0.7);
+  c.quadraticCurveTo(70, -h * 0.4, 60, 0); c.closePath(); c.fill();
+  c.fillStyle = 'rgba(255,255,255,.85)'; for (let i = 0; i < 10; i++) circle(c, 40 + Math.sin(me.t * 10 + i) * 20 - i * 12, -h + 10 + i * 4, 8 - i * 0.5);
+  c.restore();
+}
+function cycleSize() {
+  if (!G || G.over || G.p.dead || paused) return; const p = G.p; p.size = (p.size + 1) % 3;
+  float(p.x, p.y - aH(p) - 20, SIZE_NAMES[p.size] + '!', '#9cff9c', 24); burst(p.x, p.y - aH(p) / 2, '#9cff9c', 14, 200, 0);
+}
+function goRealm(a = G.p, rep = false) {
+  if (!G || G.over) return;
+  if (!rep) { if (paused || a.cdR > 0 || a.dead) return; a.cdR = 6; sendAct('realm'); }
+  if (isGuest()) return; // the partner's game moves you; the new place arrives from there
+  const dest = G.realm === 'wereld' ? a.c.realm : 'wereld';
+  for (const e of G.enemies) if (!e.d.boss) { e.dead = true; burst(e.x, e.y - e.h / 2, '#ccc', 6, 120); }
+  G.bossOut = G.enemies.some(e => e.d.boss && !e.dead);
+  G.spawnT = 2.5;
+  arriveRealm(dest, a);
+}
+function arriveRealm(dest, who) {
+  G.realm = dest;
+  G.fx.push({ t: 0, dur: 0.6, draw(c, k) { c.fillStyle = `rgba(255,255,255,${1 - k})`; c.fillRect(0, 0, W, H); } });
+  const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W / 2; p.y = GY - 200; p.vy = 0;
+  const whose = who && who !== G.p ? NET.mateNick + ' neemt je mee. ' : '';
+  banner(REALMS[dest], dest === 'wereld' ? whose + 'Terug op aarde' : whose + 'Hier word je langzaam beter');
+}
+function callHelp(a = G.p, rep = false, name = null) {
+  if (!G || G.over || a.dead) return;
+  if (!rep) { if (paused || a.cdH > 0) return; a.cdH = 18; }
+  let h = name && HELPDEF[name];
+  if (!h) {
+    const list = a.c.team === 'monster' ? HELPERS_BAD : HELPERS_GOOD.filter(x => x.name.toLowerCase() !== a.c.id && !(x.name === 'Cycloop' && a.c.id === 'brontes'));
+    h = pick(list);
+  }
+  if (!rep) sendAct('help', h.name);
+  banner(h.name + ' komt helpen!', rep ? 'Geroepen door ' + NET.mateNick : '');
+  burst(a.x, a.y - 60, '#ffd27a', 20, 260, 0);
+  if (isGuest()) return; // helpers live in the partner's game and show up from there
+  const n = h.n || 1;
+  for (let i = 0; i < n; i++) G.helpers.push(Object.assign({ x: a.x - a.face * (60 + i * 40), y: h.fly ? GY - 200 - i * 30 : GY, t: rnd(0, 3), life: 12, cd: 0.4 + i * 0.2, face: a.face, off: (i + 1) * 70, owner: a }, h));
+}
+
+/* ---------- input ---------- */
+const KEYMAP = { arrowleft:'left', a:'left', arrowright:'right', d:'right', arrowup:'jump', w:'jump', ' ':'jump' };
+const ACTS = { atk: () => doAttack(), spc: () => doSpecial(), mega: () => doMega(), size: () => cycleSize(), realm: () => goRealm(), help: () => callHelp() };
+const ACTKEY = { j: ACTS.atk, k: ACTS.spc, l: ACTS.mega, g: ACTS.size, r: ACTS.realm, h: ACTS.help };
+addEventListener('keydown', e => {
+  if (!G || $('#play').hidden || e.target.closest('input,select,textarea')) return;
+  const k = e.key.toLowerCase();
+  if (KEYMAP[k]) { keys[KEYMAP[k]] = true; e.preventDefault(); }
+  if (k === 'p' && !G.over && !coop()) { paused = !paused; e.preventDefault(); }
+  if (ACTKEY[k] && !e.repeat) { ACTKEY[k](); e.preventDefault(); }
+});
+addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (KEYMAP[k]) keys[KEYMAP[k]] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; for (const k in hold) hold[k] = false; });
+document.querySelectorAll('[data-act]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); if (G) ACTS[b.dataset.act](); }));
+document.querySelectorAll('[data-hold]').forEach(b => {
+  const k = b.dataset.hold;
+  b.addEventListener('pointerdown', e => { e.preventDefault(); hold[k] = true; try { b.setPointerCapture(e.pointerId); } catch (_) {} });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { hold[k] = false; });
+});
+document.querySelectorAll('.ctl').forEach(b => b.addEventListener('contextmenu', e => e.preventDefault()));
+
+/* ---------- update ---------- */
+function update(dt) {
+  G.t += dt;
+  const p = G.p, guest = isGuest(), m = coop() ? G.mate : null;
+  for (let i = G.timers.length - 1; i >= 0; i--) { const tm = G.timers[i]; tm.t -= dt; if (tm.t <= 0) { G.timers.splice(i, 1); if (!G.over) tm.fn(); } }
+  ['cdA', 'cdS', 'cdH', 'cdR', 'inv'].forEach(k => { p[k] = Math.max(0, p[k] - dt); });
+  G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt); G.timeStop = Math.max(0, G.timeStop - dt);
+  p.s += ((p.c.base || 1) * SIZES[p.size] - p.s) * Math.min(1, dt * 8);
+  if (m) {
+    m.s += ((m.c.base || 1) * SIZES[m.size] - m.s) * Math.min(1, dt * 8);
+    const ox = m.x; m.x += (m.tx - m.x) * Math.min(1, dt * 14); m.y += (m.ty - m.y) * Math.min(1, dt * 14);
+    if (Math.abs(m.x - ox) > 0.3) m.walk += dt * 11; else m.walk *= 0.8;
+    if (m.atk >= 0) { m.atk += dt / m.atkDur; if (m.atk >= 1) m.atk = -1; }
+    if (m.dash > 0) {
+      m.dash -= dt;
+      for (const e of G.enemies) if (!e.dead && m.dashHit && !m.dashHit.has(e) && overlap(aBox(m), eBox(e))) { m.dashHit.add(e); hurtEnemy(e, 36 * aMul(m), { knock: m.face * 600 }); }
+    }
+  }
+  if (!G.over) {
+    if (p.dead) {
+      p.respawn -= dt;
+      if (p.respawn <= 0) { p.dead = false; p.hp = Math.round(p.max * 0.6); p.inv = 2; p.y = GY - 150; float(p.x, p.y - aH(p), 'Terug!', '#9cff9c', 26); }
+    } else {
+      const L = keys.left || hold.left, Rr = keys.right || hold.right, J = keys.jump || hold.jump;
+      const spd = 290 * [1.35, 1, 0.82][p.size];
+      let vx = 0; if (L) vx -= spd; if (Rr) vx += spd;
+      if (vx) { p.face = sign(vx); p.walk += dt * 11; } else p.walk *= 0.8;
+      if (p.dash > 0) {
+        p.dash -= dt; vx = p.face * 980; p.inv = Math.max(p.inv, 0.05);
+        for (const e of G.enemies) if (!e.dead && !p.dashHit.has(e) && overlap(pBox(), eBox(e))) { p.dashHit.add(e); hurtEnemy(e, 36 * aMul(p), { knock: p.face * 600 }); G.shake = 0.1; }
+        if (Math.random() < 0.6) burst(p.x - p.face * 20, p.y - 4, '#c8a27a', 2, 80, 200);
+      }
+      p.x = clamp(p.x + vx * dt, 30, W - 30);
+      if (J && p.onG) { p.vy = -640 * [0.9, 1, 1.12][p.size]; p.onG = false; }
+    }
+    p.vy += 1700 * dt; p.y += p.vy * dt;
+    if (p.y >= GY) { p.y = GY; p.vy = 0; p.onG = true; }
+    if (p.atk >= 0) { p.atk += dt / p.atkDur; if (p.atk >= 1) p.atk = -1; }
+    if (G.realm !== 'wereld' && !p.dead && p.hp < p.max) p.hp = Math.min(p.max, p.hp + 3 * dt);
+    if (!guest) {
+      G.spawnT -= dt;
+      const diff = 1 + G.kills / 25, alive = G.enemies.filter(e => !e.dead).length, extra = coop() ? 3 : 0;
+      if (G.spawnT <= 0 && G.timeStop <= 0) {
+        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.3, 3.4 / Math.sqrt(diff));
+        if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(char.team === 'monster' ? 'bosszeus' : 'typhon');
+        else if (alive < Math.min(coop() ? 10 : 7, 2 + extra + Math.floor(diff))) spawnEnemy(pick(enemyPool()));
+      }
+      if (coop() && p.dead && m && m.dead) gameOver();
+    }
+  }
+  if (guest) updateEnemiesGuest(dt); else updateEnemiesHost(dt);
+  // helpers
+  for (const h of G.helpers) {
+    h.t += dt; h.atk = Math.max(0, (h.atk || 0) - dt * 3);
+    if (guest) continue;
+    h.life -= dt; h.cd -= dt;
+    const own = (h.owner && actors().includes(h.owner)) ? h.owner : p;
+    const tx = own.x - own.face * h.off; h.x += (tx - h.x) * Math.min(1, dt * 3);
+    if (h.fly) h.y += ((GY - 210 + Math.sin(h.t * 3) * 30) - h.y) * Math.min(1, dt * 3);
+    const tgtE = nearestEnemy(h.x, h.y - 60, 700);
+    h.face = tgtE ? sign(tgtE.x - h.x) : own.face;
+    if (tgtE && h.cd <= 0) {
+      h.cd = 0.65; h.atk = 1;
+      const sx = h.x, sy = h.y - (h.kind ? 40 : 75) * (h.s || 1), ang = Math.atan2(tgtE.y - tgtE.h / 2 - sy, tgtE.x - sx);
+      proj({ x: sx, y: sy, vx: Math.cos(ang) * 700, vy: Math.sin(ang) * 700, r: 9, dmg: 16, kind: h.shot, life: 1.5, origin: 'help' });
+    }
+  }
+  if (!guest) G.helpers = G.helpers.filter(h => { if (h.life <= 0) burst(h.x, h.y - 50, '#ffd27a', 10, 150, 0); return h.life > 0; });
+  // projectiles
+  for (const q of G.proj) {
+    q.t += dt;
+    if (q.home && q.from === 'p') {
+      const e = nearestEnemy(q.x, q.y, 800);
+      if (e) { const ang = Math.atan2(e.y - e.h / 2 - q.y, e.x - q.x), sp = Math.max(420, Math.hypot(q.vx, q.vy)), hs = q.homeStr || 4; q.vx += (Math.cos(ang) * sp - q.vx) * Math.min(1, dt * hs); q.vy += (Math.sin(ang) * sp - q.vy) * Math.min(1, dt * hs); }
+    }
+    q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    if (q.t > q.life || q.x < -100 || q.x > W + 100 || q.y > H + 50) { q.dead = true; continue; }
+    if (q.from === 'p') {
+      if (q.explode && q.y >= GY - q.r) {
+        q.dead = true; G.shake = Math.max(G.shake, 0.12); burst(q.x, GY, q.kind === 'rock' ? '#9e8a74' : '#a1887f', 14, 260);
+        for (const e of G.enemies) if (!e.dead && Math.abs(e.x - q.x) < q.explode + e.w / 2 && e.y > GY - q.explode - 40) hurtEnemy(e, q.dmg, { knock: sign(e.x - q.x) * 300 });
+        continue;
+      }
+      for (const e of G.enemies) {
+        if (e.dead || q.hit.has(e)) continue;
+        if (circRect(q.x, q.y, q.r, eBox(e))) {
+          q.hit.add(e); hurtEnemy(e, q.dmg, { knock: q.knock || sign(q.vx) * 160, freeze: q.freeze });
+          if (q.kind === 'soul') burst(q.x, q.y, '#b678ff', 10, 200, 0);
+          if (!q.pierce) { q.dead = true; break; }
+        }
+      }
+    } else if (!G.over) {
+      if (!p.dead && circRect(q.x, q.y, q.r, pBox())) { q.dead = true; hurtPlayer(q.dmg); }
+      else if (m && !m.dead && circRect(q.x, q.y, q.r, aBox(m))) q.dead = true; // the partner's own game counts that hit
+    }
+  }
+  G.proj = G.proj.filter(q => !q.dead);
+  if (guest) {
+    for (const q of G.netProj) {
+      q.x += q.vx * dt; q.y += q.vy * dt;
+      if (q.e && !q.dead && !G.over && !p.dead && circRect(q.x, q.y, q.r, pBox())) { q.dead = true; hurtPlayer(q.dmg); }
+    }
+    G.netProj = G.netProj.filter(q => !q.dead);
+  }
+  // pickups
+  for (const k of G.pickups) {
+    k.t += dt;
+    if (!guest) { k.vy += 900 * dt; k.y += k.vy * dt; if (k.y > GY - 12) { k.y = GY - 12; k.vy = 0; } if (k.t > 10) k.dead = true; }
+    if (!G.over && !p.dead && Math.abs(k.x - p.x) < aW(p) / 2 + 16 && Math.abs(k.y - (p.y - aH(p) / 2)) < aH(p) / 2 + 16) {
+      k.dead = true; p.hp = Math.min(p.max, p.hp + 22); float(p.x, p.y - aH(p) - 10, '+22 ambrosia', '#7dff9a', 18);
+      if (guest) sendAct('pick', k.id);
+    }
+  }
+  G.pickups = G.pickups.filter(k => !k.dead);
+  G.fx = G.fx.filter(f => { f.t += dt; if (f.update) return f.update(dt) !== false; return f.t < f.dur; });
+  for (const q of G.parts) { q.t += dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; }
+  G.parts = G.parts.filter(q => q.t < q.life);
+  for (const f of G.floats) { f.t += dt; f.y -= 40 * dt; }
+  G.floats = G.floats.filter(f => f.t < 1);
+  if (G.banner) { G.banner.t += dt; if (G.banner.t > G.banner.dur) G.banner = null; }
+}
+function updateEnemiesHost(dt) {
+  const p = G.p, live = actors().filter(a => !a.dead);
+  for (const e of G.enemies) {
+    if (e.dead) continue;
+    e.flash -= dt; e.atk = Math.max(0, e.atk - dt * 3);
+    if (e.kb) { e.x += e.kb * dt; e.kb *= Math.pow(0.02, dt); if (Math.abs(e.kb) < 8) e.kb = 0; e.x = clamp(e.x, -120, W + 120); }
+    if (e.frozen > 0) { e.frozen -= dt; continue; }
+    e.t += dt;
+    if (G.over) continue;
+    const d = e.d;
+    let tgt = null, bd = 1e9; for (const a of live) { const dd = Math.abs(a.x - e.x); if (dd < bd) { bd = dd; tgt = a; } }
+    if (!tgt) { e.walk *= 0.9; continue; }
+    const dx = tgt.x - e.x, adx = Math.abs(dx), dir = sign(dx);
+    e.face = dir;
+    const sp = d.spd * 0.85 * (1 + G.kills / 200);
+    if (d.fly) {
+      const ty = adx < 140 ? tgt.y - aH(tgt) * 0.55 + 20 : GY - 180 + Math.sin(e.t * 2) * 50;
+      e.y += (ty - e.y) * Math.min(1, dt * 2.2);
+      if (adx > 30) e.x += dir * sp * dt;
+    } else if (d.ranged) {
+      const want = d.boss ? 330 : 300;
+      if (adx > want) { e.x += dir * sp * dt; e.walk += dt * 8; }
+      else if (adx < want - 140 && !d.boss) { e.x -= dir * sp * 0.7 * dt; e.walk += dt * 8; }
+      else if (d.boss && adx > e.w * 0.7) { e.x += dir * sp * 0.4 * dt; e.walk += dt * 5; }
+    } else {
+      const reach = e.w / 2 + aW(tgt) / 2 + 6;
+      if (adx > reach - 8) { e.x += dir * sp * dt; e.walk += dt * 9; }
+    }
+    e.cd -= dt;
+    if (d.ranged && e.x > 10 && e.x < W - 10 && e.cd <= 0) {
+      e.cd = d.boss ? 1.8 : 3.0; e.atk = 1;
+      const sx = e.x + dir * e.w * 0.5, sy = e.y - e.h * 0.62, ang = Math.atan2(tgt.y - aH(tgt) * 0.5 - sy, tgt.x - sx), v = d.shot === 'bolt' ? 520 : 400;
+      const shots = d.boss ? 2 : 1;
+      for (let i = 0; i < shots; i++) { const aa = ang + (i - (shots - 1) / 2) * 0.18; proj({ from: 'e', origin: 'enemy', x: sx, y: sy, vx: Math.cos(aa) * v, vy: Math.sin(aa) * v, r: d.shot === 'arrow' ? 6 : 12, dmg: d.boss ? 12 : d.dmg, kind: d.shot, life: 3 }); }
+    }
+    e.meleeCd -= dt;
+    if (e.meleeCd <= 0) {
+      if (!p.dead && overlap(pBox(), eBox(e))) { e.meleeCd = 1.0; e.atk = 1; hurtPlayer(d.dmg); }
+      else if (G.mate && coop() && !G.mate.dead && overlap(aBox(G.mate), eBox(e))) { e.meleeCd = 1.0; e.atk = 1; }
+    }
+  }
+  G.enemies = G.enemies.filter(e => !e.dead);
+}
+function updateEnemiesGuest(dt) {
+  const p = G.p;
+  for (const e of G.enemies) {
+    e.flash -= dt; e.atk = Math.max(0, e.atk - dt * 3); e.meleeCd -= dt;
+    const ox = e.x;
+    e.x += (e.tx - e.x) * Math.min(1, dt * 12); e.y += (e.ty - e.y) * Math.min(1, dt * 12);
+    if (e.frozen > 0) continue;
+    e.t += dt; if (Math.abs(e.x - ox) > 0.2) e.walk += dt * 8;
+    if (!G.over && !p.dead && e.meleeCd <= 0 && overlap(pBox(), eBox(e))) { e.meleeCd = 1.0; e.atk = 1; hurtPlayer(e.d.dmg); }
+  }
+}
+
+/* ---------- render ---------- */
+function drawEnemy(c, e) {
+  c.save(); c.translate(e.x, e.y);
+  const fr = e.frozen > 0;
+  if (fr) c.filter = 'grayscale(1) brightness(1.15)';
+  else if (e.flash > 0) c.filter = 'brightness(2.2)';
+  c.scale(e.face * e.s, e.s);
+  const d = e.d;
+  if (d.kind === 'harpy') drawHarpy(c, fr ? 0 : e.t);
+  else if (d.kind === 'hydra') drawHydra(c, fr ? 0 : e.t, '#2e8b57', e.atk);
+  else drawFigure(c, MONSTER_LOOKS[d.look], { t: fr ? 0 : e.t, walk: e.walk, atk: e.atk > 0 ? 1 - e.atk : -1 });
+  c.restore();
+  if (fr) { c.fillStyle = 'rgba(200,220,255,.25)'; c.fillRect(e.x - e.w / 2, e.y - e.h, e.w, e.h); }
+  if (e.hp < e.max || d.boss) {
+    const bw = d.boss ? 160 : Math.max(36, e.w), bx = e.x - bw / 2, by = e.y - e.h - 14;
+    c.fillStyle = 'rgba(0,0,0,.55)'; c.fillRect(bx - 1, by - 1, bw + 2, 8);
+    c.fillStyle = d.boss ? '#ff4d4d' : '#ff8a5c'; c.fillRect(bx, by, bw * clamp(e.hp / e.max, 0, 1), 6);
+    if (d.boss) { c.fillStyle = '#fff'; c.font = '800 13px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(d.name, e.x, by - 6); }
+  }
+}
+function drawProj(c, q) {
+  c.save(); c.translate(q.x, q.y);
+  const ang = Math.atan2(q.vy, q.vx);
+  switch (q.kind) {
+    case 'bolt': c.rotate(ang); c.fillStyle = '#ffe14d'; c.strokeStyle = '#fff'; c.lineWidth = 2; c.beginPath(); c.moveTo(-q.r * 2, -q.r * .3); c.lineTo(0, -q.r * .6); c.lineTo(-q.r * .3, 0); c.lineTo(q.r * 1.8, q.r * .2); c.lineTo(0, q.r * .6); c.lineTo(q.r * .3, 0); c.closePath(); c.fill(); c.stroke(); break;
+    case 'water': c.fillStyle = 'rgba(120,200,255,.85)'; circle(c, 0, 0, q.r); c.fillStyle = 'rgba(255,255,255,.7)'; circle(c, -q.r * .3, -q.r * .3, q.r * .35); break;
+    case 'soul': { const g = c.createRadialGradient(0, 0, 2, 0, 0, q.r * 1.4); g.addColorStop(0, '#fff'); g.addColorStop(0.4, '#b678ff'); g.addColorStop(1, 'rgba(120,40,200,0)'); c.fillStyle = g; circle(c, 0, 0, q.r * 1.4); c.fillStyle = '#2b0b3d'; circle(c, -4, -2, 2); circle(c, 4, -2, 2); break; }
+    case 'spear': c.rotate(ang); c.strokeStyle = '#8e5b2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(-40, 0); c.lineTo(10, 0); c.stroke(); c.fillStyle = '#e5e8e8'; c.beginPath(); c.moveTo(10, -6); c.lineTo(26, 0); c.lineTo(10, 6); c.fill(); break;
+    case 'boulder': case 'rock': c.rotate((q.t || 0) * 6); c.fillStyle = '#8d7b68'; c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2, rr = q.r * (0.8 + (i % 3) * 0.12); c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.fill(); c.fillStyle = '#6d5d4d'; circle(c, q.r * .2, q.r * .2, q.r * .3); break;
+    case 'shock': c.fillStyle = 'rgba(255,200,80,.8)'; c.beginPath(); c.moveTo(-q.r, 16); c.quadraticCurveTo(0, -q.r * 2.2, q.r, 16); c.fill(); break;
+    case 'owl': c.scale(sign(q.vx), 1); drawOwl(c, q.t || 0); break;
+    case 'snake': c.scale(sign(q.vx), 1); drawSnake(c, q.t || 0); break;
+    case 'arrow': c.rotate(ang); c.strokeStyle = '#f5d76e'; c.lineWidth = 3; c.beginPath(); c.moveTo(-18, 0); c.lineTo(10, 0); c.stroke(); c.fillStyle = '#ddd'; c.beginPath(); c.moveTo(10, -4); c.lineTo(18, 0); c.lineTo(10, 4); c.fill(); break;
+    case 'fire': { const g = c.createRadialGradient(0, 0, 2, 0, 0, q.r * 1.5); g.addColorStop(0, '#fff3b0'); g.addColorStop(0.5, '#ff7b00'); g.addColorStop(1, 'rgba(255,60,0,0)'); c.fillStyle = g; circle(c, 0, 0, q.r * 1.5); break; }
+    case 'hammer': c.rotate((q.t || G.t) * 14); c.fillStyle = '#7f8c8d'; c.fillRect(-10, -6, 20, 12); c.fillStyle = '#6e4b2a'; c.fillRect(-2, 6, 4, 12); break;
+    case 'feather': c.rotate(ang); c.fillStyle = '#a0784f'; c.beginPath(); c.ellipse(0, 0, 12, 4, 0, 0, Math.PI * 2); c.fill(); break;
+    case 'poison': c.fillStyle = 'rgba(140,255,80,.85)'; circle(c, 0, 0, q.r); break;
+    default: c.fillStyle = '#fff'; circle(c, 0, 0, q.r);
+  }
+  c.restore();
+}
+function drawHelper(c, h) {
+  c.save(); c.translate(h.x, h.y);
+  if (h.life < 2 && Math.floor(h.life * 8) % 2) c.globalAlpha = 0.4;
+  const s = (h.s || 1) * 0.9; c.scale(h.face * s, s);
+  if (h.kind === 'harpy') drawHarpy(c, h.t, '#5b7a33');
+  else if (h.kind === 'hydra') drawHydra(c, h.t, '#3aa66b', h.atk);
+  else drawFigure(c, MONSTER_LOOKS[h.look], { t: h.t, walk: h.t * 6, atk: h.atk > 0 ? 1 - h.atk : -1 });
+  c.restore();
+  c.fillStyle = 'rgba(255,230,150,.95)'; c.font = '800 12px Nunito, sans-serif'; c.textAlign = 'center';
+  c.fillText(h.name, h.x, h.y - (h.kind ? 110 : 140) * (h.s || 1) * 0.9);
+}
+function drawActor(c, a, label, col, blink) {
+  c.save(); c.translate(a.x, a.y);
+  if (a.dead) c.globalAlpha = 0.3;
+  else if (blink && a.inv > 0 && a.dash <= 0 && Math.floor(a.inv * 20) % 2) c.globalAlpha = 0.45;
+  c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, GY - a.y + 2, 26 * a.s, 6 * a.s, 0, 0, Math.PI * 2); c.fill();
+  c.scale(a.face * a.s, a.s);
+  drawFigure(c, a.c.look, { t: G.t, walk: a.walk, atk: a.atk });
+  c.restore();
+  c.fillStyle = col; c.font = '900 14px Nunito, sans-serif'; c.textAlign = 'center';
+  const top = a.c.look.head === 'many' ? 1.3 : a.c.look.head === 'bull' ? 1.25 : 1.15;
+  c.fillText(label + (a.dead ? ' (komt terug)' : ''), a.x, a.y - 112 * a.s * top - 6);
+}
+function drawHUD(c) {
+  const p = G.p;
+  c.textAlign = 'left';
+  c.fillStyle = 'rgba(15,12,35,.7)'; roundRect(c, 12, 12, 300, 66, 12); c.fill();
+  c.fillStyle = '#fff'; c.font = '900 17px Nunito, sans-serif'; c.fillText(char.name, 26, 34);
+  const nw = c.measureText(char.name).width;
+  c.font = '700 12px Nunito, sans-serif'; c.fillStyle = '#c9c2ee'; c.fillText(SIZE_NAMES[p.size], 26 + nw + 10, 34);
+  c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, 26, 42, 200, 14, 7); c.fill();
+  const hp = p.hp / p.max; c.fillStyle = hp > 0.5 ? '#58d26b' : hp > 0.25 ? '#f5b041' : '#ff5a4f'; if (hp > 0) { roundRect(c, 26, 42, Math.max(14, 200 * hp), 14, 7); c.fill(); }
+  c.fillStyle = '#fff'; c.font = '800 11px Nunito, sans-serif'; c.fillText(Math.ceil(p.hp) + ' / ' + p.max, 232, 53);
+  c.fillStyle = '#ffd27a'; c.font = '800 12px Nunito, sans-serif'; c.fillText('Mega:', 26, 72);
+  for (let i = 0; i < Math.max(3, p.mega); i++) { c.fillStyle = i < p.mega ? '#ffcc33' : 'rgba(255,255,255,.15)'; circle(c, 72 + i * 16, 68, 6); }
+  const m = coop() ? G.mate : null;
+  if (m) {
+    c.fillStyle = 'rgba(15,12,35,.7)'; roundRect(c, 12, 84, 300, 30, 10); c.fill();
+    c.fillStyle = '#9fe0ff'; c.font = '800 12px Nunito, sans-serif'; c.fillText('Maat: ' + NET.mateNick + ' (' + m.c.name + ')', 24, 103);
+    c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, 196, 94, 104, 10, 5); c.fill();
+    const mh = clamp(m.hp / m.max, 0, 1); if (mh > 0) { c.fillStyle = '#5cc8ff'; roundRect(c, 196, 94, Math.max(10, 104 * mh), 10, 5); c.fill(); }
+  }
+  c.fillStyle = 'rgba(15,12,35,.7)'; roundRect(c, W - 200, 12, 188, 50, 12); c.fill();
+  c.textAlign = 'right'; c.fillStyle = '#ffe9a8'; c.font = '900 20px Nunito, sans-serif'; c.fillText('Score ' + G.score, W - 26, 36);
+  c.fillStyle = '#c9c2ee'; c.font = '700 12px Nunito, sans-serif'; c.fillText(G.kills + (char.team === 'monster' ? ' goden' : ' monsters') + ' verslagen', W - 26, 54);
+  c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '700 13px Cinzel, Georgia, serif'; c.fillText(REALMS[G.realm], W / 2, 26);
+  if (p.dead && !G.over) {
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, H / 2 - 40, W, 70);
+    c.fillStyle = '#fff'; c.font = '900 30px Cinzel, Georgia, serif'; c.fillText('Je komt terug in ' + Math.ceil(p.respawn), W / 2, H / 2 + 6);
+  }
+  if (paused) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = '900 44px Cinzel, Georgia, serif'; c.fillText('Pauze', W / 2, H / 2); c.font = '700 16px Nunito, sans-serif'; c.fillText('Druk op P om verder te spelen', W / 2, H / 2 + 34); }
+}
+function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+
+function render() {
+  const c = ctx;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.save();
+  if (G.shake > 0) c.translate(rnd(-8, 8) * Math.min(1, G.shake * 4), rnd(-6, 6) * Math.min(1, G.shake * 4));
+  c.drawImage(getBG(G.realm), -10, -10, W + 20, H + 20);
+  for (const k of G.pickups) { c.save(); c.translate(k.x, k.y + Math.sin(k.t * 5) * 3); c.fillStyle = '#ffd27a'; circle(c, 0, 0, 11); c.fillStyle = '#fff6d0'; circle(c, -3, -3, 4); c.restore(); }
+  for (const e of G.enemies) drawEnemy(c, e);
+  for (const h of G.helpers) drawHelper(c, h);
+  if (coop() && G.mate) drawActor(c, G.mate, NET.mateNick, '#9fe0ff', false);
+  if (!G.over || Math.floor(G.t * 4) % 2) drawActor(c, G.p, '▼ ' + (coop() ? (NET.my.n || 'Jij') : char.name), '#ffe9a8', true);
+  for (const q of G.proj) drawProj(c, q);
+  for (const q of G.netProj) drawProj(c, q);
+  for (const f of G.fx) f.draw(c, f.t / f.dur);
+  for (const q of G.parts) { c.globalAlpha = Math.max(0, 1 - q.t / q.life); c.fillStyle = q.col; circle(c, q.x, q.y, q.r); }
+  c.globalAlpha = 1;
+  c.textAlign = 'center';
+  for (const f of G.floats) { c.globalAlpha = Math.max(0, 1 - f.t); c.font = `900 ${f.size}px Nunito, sans-serif`; c.lineWidth = 4; c.strokeStyle = 'rgba(0,0,0,.6)'; c.strokeText(f.text, f.x, f.y); c.fillStyle = f.col; c.fillText(f.text, f.x, f.y); }
+  c.globalAlpha = 1;
+  c.restore();
+  if (G.timeStop > 0) { c.fillStyle = 'rgba(120,90,200,.18)'; c.fillRect(0, 0, W, H); c.fillStyle = 'rgba(255,255,255,.8)'; c.font = '900 22px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('De tijd staat stil: ' + Math.ceil(G.timeStop), W / 2, 140); }
+  if (G.flash > 0) { c.fillStyle = `rgba(255,255,255,${Math.min(1, G.flash * 1.6)})`; c.fillRect(0, 0, W, H); }
+  if (G.banner) {
+    const b = G.banner, a = Math.max(0, Math.min(1, b.t * 4, (b.dur - b.t) * 2));
+    c.globalAlpha = a; c.textAlign = 'center';
+    c.font = '900 40px Cinzel, Georgia, serif'; c.lineWidth = 7; c.strokeStyle = 'rgba(20,10,40,.8)'; c.strokeText(b.text, W / 2, 180); c.fillStyle = '#ffe08a'; c.fillText(b.text, W / 2, 180);
+    if (b.sub) { c.font = '800 19px Nunito, sans-serif'; c.lineWidth = 5; c.strokeText(b.sub, W / 2, 212); c.fillStyle = '#fff'; c.fillText(b.sub, W / 2, 212); }
+    c.globalAlpha = 1;
+  }
+  drawHUD(c);
+}
+function updateButtons() {
+  const p = G.p, set = (sel, frac) => { $(sel).style.setProperty('--p', clamp(frac, 0, 1).toFixed(3)); };
+  set('.c-atk', p.cdA / 0.32); set('.c-spc', p.cdS / (SPC_CD[char.id] || 1)); set('.c-help', p.cdH / 18); set('.c-realm', p.cdR / 6);
+  $('.c-mega').classList.toggle('off', p.mega <= 0);
+  $('#megaLeft').textContent = 'toets L · nog ' + p.mega;
+  $('#sizeName').textContent = 'Nu: ' + SIZE_NAMES[p.size];
+  $('#realmName').textContent = G.realm === 'wereld' ? 'Naar mijn rijk' : 'Terug naar aarde';
+}
+
+/* ---------- playing together ---------- */
+const r0 = v => Math.round(v);
+function snapshot() {
+  return {
+    r: G.realm, sc: G.score, k: G.kills, bk: G.bossKills, g: NET.gen, ov: G.over ? 1 : 0, ts: Math.round(G.timeStop * 10) / 10,
+    en: G.enemies.filter(e => !e.dead).slice(0, 16).map(e => [e.id, ENAMES.indexOf(e.type), r0(e.x), r0(e.y), r0(e.hp), r0(e.max), e.frozen > 0 ? 1 : 0, e.atk > 0.6 ? 1 : 0, e.face]),
+    pj: G.proj.filter(q => q.origin === 'enemy' || q.origin === 'help').slice(0, 20).map(q => [q.kind, r0(q.x), r0(q.y), r0(q.vx), r0(q.vy), r0(q.r), q.from === 'e' ? 1 : 0, q.dmg | 0]),
+    hl: G.helpers.slice(0, 6).map(h => [h.name, r0(h.x), r0(h.y), h.face, Math.round(h.life * 10) / 10, h.atk > 0.5 ? 1 : 0]),
+    pk: G.pickups.slice(0, 8).map(k => [k.id, r0(k.x), r0(k.y)]),
+  };
+}
+function publish(dt) {
+  if (!NET.room || !G) return;
+  NET.pubT -= dt; if (NET.pubT > 0) return; NET.pubT = 0.05;
+  const p = G.p;
+  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, acts: NET.acts } };
+  if (NET.role === 'host') {
+    out.w = snapshot();
+    while (JSON.stringify(out).length > 3800 && (out.w.pj.length || out.w.en.length)) { if (out.w.pj.length) out.w.pj.pop(); else out.w.en.pop(); }
+  }
+  NET.room.presence(out).catch(() => {});
+}
+function pollRoom() {
+  if (!NET.room || !G) return;
+  const now = performance.now();
+  const m = NET.room.peers().find(q => !q.sameTab && q.presence && q.presence.pl && (!NET.matePeer || q.peer === NET.matePeer));
+  if (m) {
+    if (!NET.matePeer && NET.lobby) NET.lobby.presence({ gvt: null }).catch(() => {});
+    NET.matePeer = m.peer; NET.mateSeen = now;
+    if (m.presence !== NET.lastPr) { NET.lastPr = m.presence; applyRemote(m.presence); }
+  } else if (NET.matePeer ? now - NET.mateSeen > 4000 : now - NET.joinedAt > 20000) mateLeft();
+}
+const num = (v, d) => (typeof v === 'number' && Number.isFinite(v)) ? v : d;
+function applyRemote(pr) {
+  const pl = pr.pl; if (!pl || typeof pl !== 'object') return;
+  const ch = CHARS.find(c => c.id === pl.c) || CHARS[0];
+  if (!G.mate || G.mate.c !== ch) { const old = G.mate; G.mate = makeActor(ch); if (old) { G.mate.x = old.x; G.mate.y = old.y; } }
+  const m = G.mate;
+  m.tx = clamp(num(pl.x, m.tx), 0, W); m.ty = clamp(num(pl.y, m.ty), -500, GY);
+  m.face = num(pl.f, 1) < 0 ? -1 : 1; m.size = clamp(num(pl.sz, 1) | 0, 0, 2);
+  m.max = clamp(num(pl.mx, m.max), 1, 999); m.hp = clamp(num(pl.hp, m.hp), 0, m.max); m.dead = !!pl.dd;
+  if (typeof pl.n === 'string' && pl.n.trim()) NET.mateNick = pl.n.trim().slice(0, 14);
+  if (Array.isArray(pl.acts)) for (const a of pl.acts) {
+    if (!a || typeof a !== 'object' || !(num(a.i, 0) > NET.lastSeq)) continue;
+    NET.lastSeq = a.i;
+    m.x = m.tx = clamp(num(a.x, m.x), 0, W); m.y = clamp(num(a.y, m.y), -500, GY); m.face = num(a.f, 1) < 0 ? -1 : 1; m.size = clamp(num(a.sz, 1) | 0, 0, 2);
+    replay(a);
+  }
+  if (isGuest() && pr.w && typeof pr.w === 'object') applyWorld(pr.w);
+}
+function replay(a) {
+  const m = G.mate;
+  switch (a.k) {
+    case 'atk': doAttack(m, true); break;
+    case 'spc': doSpecial(m, true); break;
+    case 'mega': doMega(m, true); break;
+    case 'realm': goRealm(m, true); break;
+    case 'help': callHelp(m, true, typeof a.d === 'string' ? a.d : null); break;
+    case 'pick': if (!isGuest()) G.pickups = G.pickups.filter(k => k.id !== a.d); break;
+    case 'again': if (NET.role === 'host' && G.over) restartCoop(); break;
+  }
+}
+function applyWorld(w) {
+  if (typeof w.g === 'number' && w.g !== NET.gen) { NET.gen = w.g; NET.bk = 0; newGame(char); }
+  if (typeof w.r === 'string' && REALMS[w.r] && w.r !== G.realm) arriveRealm(w.r, G.mate);
+  G.score = num(w.sc, G.score); G.kills = num(w.k, G.kills); G.timeStop = num(w.ts, 0);
+  const bk = num(w.bk, NET.bk);
+  if (bk > NET.bk) { G.p.mega = Math.min(5, G.p.mega + (bk - NET.bk)); banner('Baas verslagen!', 'Je krijgt een extra mega-aanval'); G.flash = 0.4; }
+  NET.bk = bk;
+  if (w.ov && !G.over) gameOver();
+  const seen = new Set(), list = [];
+  for (const row of (Array.isArray(w.en) ? w.en : [])) {
+    if (!Array.isArray(row)) continue;
+    const [id, ti, x, y, hp, mx, fr, at, f] = row; const type = ENAMES[ti];
+    if (!type || typeof id !== 'number') continue;
+    let e = G.emap.get(id);
+    if (!e) { e = makeEnemy(type, num(x, 0), num(y, GY), num(f, 1)); e.id = id; G.emap.set(id, e); if (e.d.boss) { banner(e.d.name, 'Een baas komt eraan!'); G.shake = 0.5; } }
+    const nhp = num(hp, e.hp); if (nhp < e.hp - 0.5) e.flash = 0.12;
+    e.tx = num(x, e.tx); e.ty = num(y, e.ty); e.hp = nhp; e.max = Math.max(1, num(mx, e.max)); e.frozen = fr ? 1 : 0; if (at) e.atk = 1; e.face = num(f, 1) < 0 ? -1 : 1;
+    seen.add(id); list.push(e);
+  }
+  for (const [id, e] of G.emap) if (!seen.has(id)) { G.emap.delete(id); burst(e.x, e.y - e.h / 2, e.d.kind === 'hydra' ? '#2e8b57' : '#ffd27a', e.d.boss ? 60 : 14, 240); }
+  G.enemies = list;
+  G.netProj = (Array.isArray(w.pj) ? w.pj : []).filter(Array.isArray).map(([k, x, y, vx, vy, r, e, dmg]) => ({ kind: String(k), x: num(x, 0), y: num(y, 0), vx: num(vx, 0), vy: num(vy, 0), r: clamp(num(r, 8), 2, 40), e: !!e, dmg: clamp(num(dmg, 8), 0, 30), t: G.t }));
+  G.helpers = (Array.isArray(w.hl) ? w.hl : []).filter(Array.isArray).map(([name, x, y, f, life, at], i) => {
+    const def = HELPDEF[name]; if (!def) return null;
+    return Object.assign({}, def, { x: num(x, 0), y: num(y, GY), face: num(f, 1) < 0 ? -1 : 1, life: num(life, 5), atk: at ? 1 : 0, t: G.t + i });
+  }).filter(Boolean);
+  G.pickups = (Array.isArray(w.pk) ? w.pk : []).filter(Array.isArray).map(([id, x, y]) => ({ id, x: num(x, 0), y: num(y, GY), t: G.t, vy: 0 }));
+}
+function restartCoop() { NET.gen++; newGame(char); }
+function mateLeft() {
+  const room = NET.room; NET.room = null; NET.role = 'solo'; NET.matePeer = null;
+  if (room) room.leave().catch(() => {});
+  if (!G) return;
+  G.mate = null; G.netProj = [];
+  banner(NET.mateNick + ' is gestopt', 'Je speelt nu alleen verder');
+  $('#againBtn').textContent = 'Nog een keer'; $('#overCoop').hidden = false;
+  if (G.p.dead && !G.over) gameOver();
+}
+function leaveCoop() {
+  if (NET.room) NET.room.leave().catch(() => {});
+  NET.room = null; NET.role = 'solo'; NET.matePeer = null;
+  if (G) G.mate = null;
+}
+
+/* ---------- lobby: who wants to play together ---------- */
+const nickInput = $('#nick'), heroSel = $('#heroSel');
+for (const ch of CHARS) { const o = document.createElement('option'); o.value = ch.id; o.textContent = ch.name; heroSel.appendChild(o); }
+try { NET.my.n = (localStorage.getItem('gvt-nick') || '').slice(0, 14); } catch (_) {}
+nickInput.value = NET.my.n;
+function lobbyNote(t) { $('#lobbyNote').textContent = t || ''; }
+function pushLobby() { if (NET.lobby) NET.lobby.presence({ gvt: Object.assign({}, NET.my) }).catch(() => {}); }
+function openLobby() {
+  $('#lobby').hidden = false;
+  NET.my.c = (char || CHARS[0]).id; heroSel.value = NET.my.c;
+  NET.declined.clear();
+  if (WEB && !NET.lobby) connectLobby();
+  if (!NET.lobby) {
+    $('#lobbyList').textContent = '';
+    lobbyNote('Samen spelen werkt als je de game opent via de link in Claude en ingelogd bent. Je vriend moet de link ook kunnen openen.');
+    return;
+  }
+  lobbyNote(NET.my.n ? '' : 'Typ eerst je naam, dan zien de anderen wie je bent.');
+  Object.assign(NET.my, { look: 1, inv: null, room: null, acc: null, no: null });
+  pushLobby(); renderLobby();
+  if (!NET.my.n) nickInput.focus();
+}
+function closeLobby() {
+  $('#lobby').hidden = true;
+  if (NET.lobby && !NET.joining) { NET.my.look = 0; NET.my.inv = null; NET.lobby.presence({ gvt: null }).catch(() => {}); }
+}
+nickInput.addEventListener('input', () => {
+  NET.my.n = [...nickInput.value].filter(ch => { const c = ch.codePointAt(0); return c >= 32 && !(c >= 127 && c <= 159) && !(c >= 0x200b && c <= 0x200f) && !(c >= 0x2028 && c <= 0x202e) && !(c >= 0x2060 && c <= 0x206f); }).join('').trim().slice(0, 14);
+  try { localStorage.setItem('gvt-nick', NET.my.n); } catch (_) {}
+  if (NET.my.n) lobbyNote('');
+  pushLobby();
+});
+heroSel.addEventListener('change', () => { NET.my.c = heroSel.value; pushLobby(); });
+function renderLobby() {
+  if (!NET.lobby || $('#lobby').hidden) return;
+  const ps = NET.lobby.peers();
+  const me = ps.find(q => q.sameTab); if (me) NET.myPeer = me.peer;
+  const others = ps.filter(q => !q.sameTab && q.kind === 'viewer' && q.presence && q.presence.gvt && typeof q.presence.gvt === 'object' && q.presence.gvt.look);
+  if (NET.my.inv && !NET.joining) {
+    const yes = others.find(q => q.peer === NET.my.inv && q.presence.gvt.acc === NET.myPeer);
+    if (yes) { joinGame(NET.my.room, 'host', yes); return; }
+    const no = others.find(q => q.peer === NET.my.inv && q.presence.gvt.no === NET.myPeer);
+    if (no || !others.some(q => q.peer === NET.my.inv)) {
+      lobbyNote(no ? String(no.presence.gvt.n || 'Die speler').slice(0, 14) + ' wil nu even niet. Kies iemand anders.' : 'Die speler is weg. Kies iemand anders.');
+      NET.my.inv = null; NET.my.room = null; pushLobby();
+    }
+  }
+  const list = $('#lobbyList'); list.textContent = '';
+  if (!others.length) {
+    const p = document.createElement('p'); p.className = 'lempty';
+    p.textContent = 'Nog niemand anders. Vraag een vriend om de game te openen en ook op "Samen spelen" te drukken.';
+    list.appendChild(p); return;
+  }
+  others.sort((a, b) => (b.presence.gvt.inv === NET.myPeer) - (a.presence.gvt.inv === NET.myPeer));
+  for (const q of others) {
+    const g = q.presence.gvt, name = String(g.n || 'Speler').slice(0, 14), ch = CHARS.find(c => c.id === g.c);
+    const row = document.createElement('div'); row.className = 'lrow';
+    const info = document.createElement('div'); info.className = 'linfo';
+    const b = document.createElement('b'); b.textContent = name;
+    const s = document.createElement('span'); s.textContent = (ch ? ch.name : '?') + (q.isMe ? ' · jij, in een ander venster' : '');
+    info.append(b, s); row.appendChild(info);
+    const btns = document.createElement('div'); btns.className = 'lbtns';
+    const mk = (txt, cls, fn, dis) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'lbtn ' + cls; x.textContent = txt; x.disabled = !!dis; x.addEventListener('click', fn); btns.appendChild(x); };
+    if (g.inv === NET.myPeer && NET.myPeer && !NET.declined.has(q.peer)) {
+      s.textContent += ' · wil met jou samenwerken!'; row.classList.add('asks');
+      mk('Ja!', 'yes', () => accept(q));
+      mk('Nee', 'no', () => { NET.declined.add(q.peer); NET.my.no = q.peer; pushLobby(); renderLobby(); });
+    } else if (NET.my.inv === q.peer) mk('Gevraagd, even wachten...', 'wait', () => {}, true);
+    else mk('Samenwerken', 'ask', () => invite(q));
+    row.appendChild(btns); list.appendChild(row);
+  }
+}
+function needNick() { if (NET.my.n) return false; lobbyNote('Typ eerst je naam.'); nickInput.focus(); return true; }
+function invite(q) {
+  if (needNick()) return;
+  NET.my.inv = q.peer; NET.my.room = 'gvt-' + Math.random().toString(36).slice(2, 10); NET.my.no = null;
+  lobbyNote('Je hebt ' + String(q.presence.gvt.n || 'die speler').slice(0, 14) + ' gevraagd. Wacht tot die "Ja" zegt.');
+  pushLobby(); renderLobby();
+}
+function accept(q) {
+  if (needNick()) return;
+  const room = q.presence.gvt.room;
+  if (typeof room !== 'string' || !/^[a-z0-9][a-z0-9_.-]{0,47}$/.test(room)) { lobbyNote('Dat lukte niet. Vraag of die het nog een keer probeert.'); return; }
+  NET.my.acc = q.peer; NET.my.room = room; NET.my.inv = null; pushLobby();
+  joinGame(room, 'guest', q);
+}
+async function joinGame(roomName, role, q) {
+  if (NET.joining) return;
+  NET.joining = true; lobbyNote('Verbinden...');
+  let nr;
+  try { nr = await NET.lobby.join(roomName); }
+  catch (e) { NET.joining = false; lobbyNote('Verbinden lukte niet. Probeer het nog een keer.'); return; }
+  NET.joining = false;
+  if (NET.room) NET.room.leave().catch(() => {});
+  Object.assign(NET, { room: nr, role, acts: [], seq: 0, lastSeq: 0, gen: 0, bk: 0, matePeer: null, lastPr: null, joinedAt: performance.now(), pubT: 0 });
+  NET.mateNick = String(q.presence.gvt.n || 'Maat').slice(0, 14);
+  if (role === 'host') { NET.my.look = 0; NET.my.inv = null; pushLobby(); }
+  $('#lobby').hidden = true;
+  G = null;
+  start(CHARS.find(c => c.id === NET.my.c) || CHARS[0]);
+  G.mate = makeActor(CHARS.find(c => c.id === q.presence.gvt.c) || CHARS[0]);
+  G.mate.x = G.mate.tx = role === 'host' ? W / 2 + 70 : W / 2 - 70;
+}
+/* Website version: no Claude, so players find each other with a play code (see GVTNet). */
+const WEB = !(window.claude && typeof window.claude.use === 'function') && !!window.GVTNet;
+const cleanCode = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+let netCode = '';
+function connectLobby() {
+  if (NET.lobby) NET.lobby.leave().catch(() => {});
+  NET.lobby = null;
+  if (!netCode) return;
+  const r = window.GVTNet.lobby(netCode);
+  NET.lobby = r; NET.myPeer = null;
+  r.onPeers(() => renderLobby());
+}
+if (WEB) {
+  let fromLink = '';
+  try { const m = location.hash.match(/code=([^&]+)/i); if (m) fromLink = cleanCode(decodeURIComponent(m[1])); } catch (_) {}
+  let saved = ''; try { saved = cleanCode(localStorage.getItem('gvt-code')); } catch (_) {}
+  netCode = fromLink || saved;
+  if (!netCode) { const L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; for (let i = 0; i < 5; i++) netCode += L[Math.floor(Math.random() * L.length)]; }
+  try { localStorage.setItem('gvt-code', netCode); } catch (_) {}
+  const codeIn = $('#codeIn');
+  codeIn.value = netCode; $('#lcode').hidden = false; $('#codeHelp').hidden = false;
+  $('.lintro').textContent = 'Hieronder zie je iedereen met jouw speelcode die nu ook op "Samen spelen" heeft gedrukt. Kies met wie je wilt samenwerken. Ieder speelt met een eigen held.';
+  if (fromLink) setTimeout(() => { if ($('#select').hidden === false) openLobby(); }, 50);
+  codeIn.addEventListener('change', () => {
+    const c = cleanCode(codeIn.value); codeIn.value = c;
+    if (!c || c === netCode) { codeIn.value = netCode; return; }
+    if (NET.room || NET.joining) { codeIn.value = netCode; lobbyNote('Je speelt nu samen. Stop eerst, dan kun je de code veranderen.'); return; }
+    netCode = c; try { localStorage.setItem('gvt-code', c); } catch (_) {}
+    connectLobby();
+    lobbyNote('Nieuwe code: ' + c + '. Wacht even tot je vrienden verschijnen.');
+    Object.assign(NET.my, { look: 1, inv: null, room: null, acc: null, no: null });
+    pushLobby(); renderLobby();
+  });
+  $('#copyLink').addEventListener('click', async () => {
+    const url = location.href.split('#')[0] + '#code=' + netCode;
+    try { if (navigator.share && matchMedia('(pointer:coarse)').matches) { await navigator.share({ title: 'Goden vs Titanen', text: 'Speel samen met mij! Code: ' + netCode, url }); return; } } catch (_) { return; }
+    try { await navigator.clipboard.writeText(url); lobbyNote('Link gekopieerd! Plak hem in een berichtje aan je vriend.'); }
+    catch (_) { lobbyNote('Stuur deze link: ' + url); }
+  });
+}
+const roomReady = WEB ? Promise.resolve(null) : window.claude && typeof window.claude.use === 'function' ? window.claude.use('room') : Promise.resolve(null);
+roomReady.then(r => {
+  if (!r) return;
+  NET.lobby = r;
+  r.onPeers(() => renderLobby(), () => { NET.lobby = null; });
+}).catch(() => {});
+
+/* ---------- loop ---------- */
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (G && !$('#play').hidden) {
+    pollRoom();
+    if (!paused) update(dt);
+    render(); updateButtons();
+    publish(dt);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+/* ---------- select screen ---------- */
+function buildSelect() {
+  const root = $('#groups');
+  for (const g of GROUPS) {
+    const sec = document.createElement('div'); sec.className = 'group' + (g.bad ? ' bad' : '');
+    sec.innerHTML = `<h2>${g.title}</h2><p>${g.text}</p><div class="cards"></div>`;
+    const cards = sec.querySelector('.cards');
+    for (const ch of CHARS.filter(c => c.group === g.id)) {
+      const b = document.createElement('button'); b.className = 'card'; b.type = 'button';
+      const pc = document.createElement('canvas'); pc.width = 240; pc.height = 260;
+      b.appendChild(pc);
+      b.insertAdjacentHTML('beforeend', `<b>${ch.name}</b><span>${ch.desc}</span><i>Mega: ${ch.mega}</i>`);
+      const c = pc.getContext('2d'); c.scale(2, 2);
+      const sc = ch.look.head === 'many' ? 0.78 : 0.88;
+      c.translate(60, 124); c.scale(sc, sc); drawFigure(c, ch.look, { t: 0.5, atk: -1 });
+      b.addEventListener('click', () => { leaveCoop(); start(ch); });
+      cards.appendChild(b);
+    }
+    root.appendChild(sec);
+  }
+}
+function start(ch) {
+  $('#select').hidden = true; $('#play').hidden = false; $('#backBtn').hidden = false;
+  newGame(ch); last = performance.now();
+  $('.stage').scrollIntoView({ block: 'nearest' });
+}
+function toSelect() { leaveCoop(); $('#select').hidden = false; $('#play').hidden = true; $('#backBtn').hidden = true; G = null; }
+$('#backBtn').addEventListener('click', toSelect);
+$('#otherBtn').addEventListener('click', toSelect);
+$('#againBtn').addEventListener('click', () => {
+  if (!coop()) newGame(char);
+  else if (NET.role === 'host') restartCoop();
+  else { sendAct('again'); $('#againBtn').textContent = 'Even wachten...'; }
+});
+$('#coopBtn').addEventListener('click', openLobby);
+$('#overCoop').addEventListener('click', openLobby);
+$('#lobbyClose').addEventListener('click', closeLobby);
+buildSelect();
+window.__game = { get G() { return G; }, get NET() { return NET; }, start: id => start(CHARS.find(c => c.id === id)), CHARS };
+})();
+</script>
+
+</body>
+</html>

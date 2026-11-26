@@ -6,6 +6,8 @@ A browser game by Jose: pick a god, titan or monster and beat the enemies, alone
 
 Playing together ("Samen spelen") needs no account. Players with the same play code ("speelcode") find each other, and the devices connect directly (peer to peer, via [Trystero](https://github.com/dmotz/trystero)).
 
+The website asks for a password first. The password is checked in the browser (GitHub Pages has no server), so it keeps casual visitors out but is not real security. `source/gate-hash.txt` holds the SHA-256 of the password; change it and rebuild to change the password.
+
 ## How it is built
 
 - `index.html` is the whole game, ready to play. GitHub Pages serves it.

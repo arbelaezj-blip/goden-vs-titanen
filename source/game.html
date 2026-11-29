@@ -1038,7 +1038,7 @@ function doSpecial(a = G.p, rep = false) {
   switch (id) {
     case 'zeus': proj({ x: cx, y: cy, vx: f * 950, r: 16 * s, dmg: 30 * m, kind: 'bolt', pierce: true, life: 1.1 }); break;
     case 'poseidon':
-      for (let i = 0; i < 7; i++) later(i * 0.045, () => proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * 0.62 + rnd(-8, 8), vx: a.face * 760, vy: rnd(-40, 40), r: 13 * a.s, dmg: 8 * aMul(a), kind: 'water', knock: a.face * 520, life: 0.75 }));
+      for (let i = 0; i < 7; i++) later(i * 0.045, () => proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * 0.62 + rnd(-8, 8), vx: a.face * 760, vy: rnd(-40, 40), r: 13 * a.s, dmg: 8 * aMul(a), kind: 'water', knock: a.face * 520, home: 'strong', homeStr: 5, life: 1.4 }));
       break;
     case 'hades': proj({ x: cx, y: cy, vx: f * 520, r: 17 * s, dmg: 30 * m, kind: 'soul', home: true, life: 2.2 }); break;
     case 'athena': proj({ x: cx, y: cy, vx: f * 900, r: 10 * s, dmg: 36 * m, kind: 'spear', pierce: true, home: 'strong', homeStr: 6, life: 1.8 }); break;

@@ -941,7 +941,7 @@ function toggleRide() {
 function newGame(ch) {
   char = ch;
   const oldMate = G && coop() ? G.mate : null;
-  G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 25, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
+  G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
     realm: 'wereld', p: makeActor(ch), mate: oldMate };
   if (oldMate) { oldMate.dead = false; oldMate.dash = 0; }
@@ -972,7 +972,7 @@ function spawnEnemy(type, side) {
   if (d.boss) { G.bossOut = true; banner(d.name, 'Een baas komt eraan!'); G.shake = 0.5; }
   G.enemies.push(e); return e;
 }
-// There is always one giant among the monsters: Reus against gods, a Cycloop against monsters.
+// The giant (middle strong): Reus against gods, a Cycloop against monsters.
 const giantType = () => char.team === 'monster' ? 'cycloop' : 'reus';
 function enemyPool() {
   const k = G.kills;
@@ -1430,7 +1430,11 @@ function update(dt) {
       if (G.spawnT <= 0 && G.timeStop <= 0) {
         G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.2, 2.6 / Math.sqrt(diff));
         if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(char.team === 'monster' ? 'bosszeus' : 'typhon');
-        else if (alive < cap) spawnEnemy(live.some(e => e.d.giant) ? pick(enemyPool()) : giantType());
+        else if (alive < cap) {
+          // Normal monsters most of the time; now and then a giant (about every 8 monsters); the boss about every 30.
+          if (!G.bossOut && G.kills >= G.nextGiant && !live.some(e => e.d.giant)) { spawnEnemy(giantType()); G.nextGiant = G.kills + 7 + Math.floor(Math.random() * 4); }
+          else spawnEnemy(pick(enemyPool()));
+        }
       }
       if (coop() && p.dead && m && m.dead) gameOver();
     }

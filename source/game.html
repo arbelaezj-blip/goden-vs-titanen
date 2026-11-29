@@ -993,6 +993,17 @@ function nearestEnemy(x, y, maxd = 9999) {
   for (const e of G.enemies) { if (e.dead) continue; const d = Math.hypot(e.x - x, e.y - e.h / 2 - y); if (d < bd) { bd = d; best = e; } }
   return best;
 }
+// The strongest enemy on screen: boss, then giant, then Minotaurus/Ares, then Hydra/Apollo, then Harpij/Hermes.
+const STRONG = ['typhon', 'bosszeus', 'reus', 'cycloop', 'minotaurus', 'ares', 'hydra', 'apollo', 'harpij', 'hermes'];
+function strongestEnemy(x, y, skip) {
+  let best = null, bs = 1e9;
+  for (const e of G.enemies) {
+    if (e.dead || (skip && skip.has(e))) continue;
+    const rank = STRONG.indexOf(e.type), sc = (rank < 0 ? 99 : rank) * 10000 + Math.hypot(e.x - x, e.y - y);
+    if (sc < bs) { bs = sc; best = e; }
+  }
+  return best;
+}
 function proj(o) { G.proj.push(Object.assign({ t: 0, life: 1.5, r: 10, vx: 0, vy: 0, from: 'p', origin: 'self', pierce: false, hit: new Set(), grav: 0 }, o)); }
 function areaHit(x0, x1, y0, y1, dmg, o) { for (const e of G.enemies) if (!e.dead && overlap({ x: Math.min(x0, x1), y: y0, w: Math.abs(x1 - x0), h: y1 - y0 }, eBox(e))) hurtEnemy(e, dmg, o); }
 
@@ -1030,14 +1041,14 @@ function doSpecial(a = G.p, rep = false) {
       for (let i = 0; i < 7; i++) later(i * 0.045, () => proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * 0.62 + rnd(-8, 8), vx: a.face * 760, vy: rnd(-40, 40), r: 13 * a.s, dmg: 8 * aMul(a), kind: 'water', knock: a.face * 520, life: 0.75 }));
       break;
     case 'hades': proj({ x: cx, y: cy, vx: f * 520, r: 17 * s, dmg: 30 * m, kind: 'soul', home: true, life: 2.2 }); break;
-    case 'athena': proj({ x: cx, y: cy, vx: f * 1050, r: 10 * s, dmg: 36 * m, kind: 'spear', pierce: true, life: 1 }); break;
+    case 'athena': proj({ x: cx, y: cy, vx: f * 900, r: 10 * s, dmg: 36 * m, kind: 'spear', pierce: true, home: 'strong', homeStr: 6, life: 1.8 }); break;
     case 'kronos': {
       const R = 150 * s, ox = a.x, oy = a.y - aH(a) / 2;
       for (const e of G.enemies) if (!e.dead && Math.abs(e.x - ox) < R + e.w / 2 && Math.abs((e.y - e.h / 2) - oy) < R) hurtEnemy(e, 32 * m, { knock: sign(e.x - ox) * 380 });
       G.fx.push({ t: 0, dur: 0.4, draw(c, k) { c.save(); c.translate(a.x, a.y - aH(a) / 2); c.rotate(k * 12); c.strokeStyle = `rgba(230,230,255,${1 - k})`; c.lineWidth = 10 * s; c.beginPath(); c.arc(0, 0, R * 0.8, 0, 4); c.stroke(); c.restore(); } });
       break;
     }
-    case 'atlas': proj({ x: cx, y: cy - 20 * s, vx: f * 520, vy: -440, grav: 1300, r: 24 * s, dmg: 42 * m, kind: 'boulder', explode: 110 * s, life: 3 }); break;
+    case 'atlas': proj({ x: cx, y: cy - 20 * s, vx: f * 520, vy: -440, grav: 1300, r: 24 * s, dmg: 42 * m, kind: 'boulder', explode: 110 * s, home: 'strong', life: 3 }); break;
     case 'brontes':
       G.shake = 0.15;
       for (const d of [-1, 1]) proj({ x: a.x, y: GY - 16, vx: d * 720, r: 26 * s, dmg: 30 * m, kind: 'shock', pierce: true, life: 0.7 });
@@ -1055,7 +1066,11 @@ function doSpecial(a = G.p, rep = false) {
       break;
     }
     case 'minotaurus': a.dash = 0.42; a.dashHit = new Set(); break;
-    case 'oceanus': whirlpool(a, clamp(a.x + f * 190 * s, 40, W - 40), 1.6, 7 * m); break;
+    case 'oceanus': { // the whirlpool appears where the monsters walk: the nearest one in front, else the nearest one
+      let tx = a.x + f * 190 * s, bd = 1e9;
+      for (const pass of [true, false]) { for (const e of G.enemies) if (!e.dead && !e.d.fly && (!pass || (e.x - a.x) * f > 0)) { const d = Math.abs(e.x - a.x); if (d < bd) { bd = d; tx = e.x; } } if (bd < 1e9) break; }
+      whirlpool(a, clamp(tx, 40, W - 40), 1.6, 7 * m); break;
+    }
     case 'prometheus':
       for (const vy of [-150, 0, 150]) proj({ x: cx, y: cy - 10 * s, vx: f * 640, vy, r: 13 * s, dmg: 16 * m, kind: 'fire', life: 1.1 });
       break;
@@ -1219,7 +1234,7 @@ function doMega(a = G.p, rep = false) {
       break;
     case 'reus': {
       const sx = a.x, sy = a.y - aH(a) * 1.1;
-      proj({ x: sx, y: sy, vx: f * 430, vy: -620, grav: 1150, r: 60, dmg: 120 * m, kind: 'mountain', explode: 300, life: 4 });
+      proj({ x: sx, y: sy, vx: f * 430, vy: -620, grav: 1150, r: 60, dmg: 120 * m, kind: 'mountain', explode: 300, home: 'strong', homeStr: 3, life: 4 });
       G.shake = 0.3;
       break;
     }
@@ -1422,10 +1437,12 @@ function update(dt) {
   for (const q of G.proj) {
     q.t += dt;
     if (q.home && q.from === 'p') {
-      const e = nearestEnemy(q.x, q.y, 800);
+      const e = q.home === 'strong' ? strongestEnemy(q.x, q.y, q.hit) : nearestEnemy(q.x, q.y, 800);
+      q.homing = !!e;
       if (e) { const ang = Math.atan2(e.y - e.h / 2 - q.y, e.x - q.x), sp = Math.max(420, Math.hypot(q.vx, q.vy)), hs = q.homeStr || 4; q.vx += (Math.cos(ang) * sp - q.vx) * Math.min(1, dt * hs); q.vy += (Math.sin(ang) * sp - q.vy) * Math.min(1, dt * hs); }
     }
-    q.vy += q.grav * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+    if (!q.homing) q.vy += q.grav * dt; // a homing rock floats; with nobody to chase it falls
+    q.x += q.vx * dt; q.y += q.vy * dt;
     if (q.t > q.life || q.x < -100 || q.x > W + 100 || q.y > H + 50) { q.dead = true; continue; }
     if (q.from === 'p') {
       if (q.explode && q.y >= GY - q.r) {
@@ -1437,6 +1454,11 @@ function update(dt) {
       for (const e of G.enemies) {
         if (e.dead || q.hit.has(e)) continue;
         if (circRect(q.x, q.y, q.r, eBox(e))) {
+          if (q.explode && q.home) { // a floating rock or mountain bursts where it hits
+            q.dead = true; G.shake = Math.max(G.shake, q.kind === 'mountain' ? 0.6 : 0.15); burst(q.x, q.y, '#a1887f', q.kind === 'mountain' ? 60 : 16, q.kind === 'mountain' ? 520 : 260);
+            for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - q.x, (o.y - o.h / 2) - q.y) < q.explode + o.w / 2) hurtEnemy(o, q.dmg, { knock: sign(o.x - q.x) * 300 });
+            break;
+          }
           q.hit.add(e); hurtEnemy(e, q.dmg, { knock: q.knock || sign(q.vx) * 160, freeze: q.freeze });
           if (q.kind === 'soul') burst(q.x, q.y, '#b678ff', 10, 200, 0);
           if (!q.pierce) { q.dead = true; break; }

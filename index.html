@@ -248,6 +248,7 @@ body:not(.locked) #gate{display:none}
           <button class="ctl c-move p-right" data-hold="right" aria-label="Naar rechts">▶</button>
         </div>
         <button class="small-btn hero-btn" id="backBtn" type="button" hidden>Andere held kiezen</button>
+        <button class="small-btn hero-btn" id="soundBtn" type="button" aria-pressed="true">Geluid: aan (M)</button>
       </div>
       <div class="acts">
         <button class="ctl c-atk" data-act="atk">Aanval<small>toets J</small></button>
@@ -952,7 +953,7 @@ function toggleRide() {
   banner('Je rijdt op ' + NET.mateNick + '!', 'Springen = afstappen');
 }
 function newGame(ch) {
-  char = ch;
+  char = ch; Music.start();
   const oldMate = G && coop() ? G.mate : null;
   G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
@@ -1005,6 +1006,7 @@ const actors = () => (G.mate && coop()) ? [G.p, G.mate] : [G.p];
 
 function hurtEnemy(e, dmg, o = {}) {
   if (e.dead) return;
+  sfx('hit');
   if (isGuest()) { // the partner's game decides; here we only show the hit
     e.hp = Math.max(1, e.hp - dmg); e.flash = 0.15;
     float(e.x + rnd(-10, 10), e.y - e.h - 6, Math.round(dmg), o.col || '#ffe14d', 18);
@@ -1027,6 +1029,7 @@ function hurtEnemy(e, dmg, o = {}) {
 function hurtPlayer(dmg) {
   const p = G.p;
   if (p.inv > 0 || p.dash > 0 || G.over || p.dead) return;
+  sfx('hurt');
   dmg *= [1, 1, 0.6][p.size] * (coop() ? 0.8 : 0.65);
   p.hp -= dmg; p.inv = 0.7; G.shake = Math.max(G.shake, 0.18);
   float(p.x, p.y - aH(p) - 10, '-' + Math.round(dmg), '#ff6b6b', 20);
@@ -1038,6 +1041,7 @@ function hurtPlayer(dmg) {
 }
 function gameOver() {
   if (G.over) return;
+  Music.stop();
   G.over = true;
   const who = vsGods() ? 'goden' : 'monsters';
   $('#overTitle').textContent = 'Verslagen!';
@@ -1079,6 +1083,7 @@ function doAttack(a = G.p, rep = false) {
   if (!rep) { a.cdA = 0.32; sendAct('atk'); }
   a.atk = 0; a.atkDur = 0.25;
   later(0.08, () => {
+    sfx('swish');
     const s = a.s, reach = (a.c.id === 'briareus' ? 110 : 70) * s;
     areaHit(a.x - a.face * 10 * s, a.x + a.face * reach, a.y - aH(a), a.y, 13 * aMul(a), { knock: a.face * 260 });
     const f = a.face, cx = a.x + f * 20 * s, cy = a.y - aH(a) * 0.6;
@@ -1090,7 +1095,9 @@ const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5,
 function doSpecial(a = G.p, rep = false) {
   if (!ready(a, rep, 'cdS')) return;
   const id = a.c.id;
-  if (!rep) { a.cdS = SPC_CD[id] || 1; sendAct('spc'); }
+  if (!rep) { a.cdS = SPC_CD[id] || 1; sendAct('spc'); say(a.c.spc); }
+  float(a.x, a.y - aH(a) - 34, a.c.spc + '!', '#ffe9a8', 22);
+  if (SPC_SFX[id]) sfx(SPC_SFX[id]);
   const s = a.s, f = a.face, m = aMul(a), cx = a.x + f * 30 * s, cy = a.y - aH(a) * 0.66;
   a.atk = 0; a.atkDur = 0.3;
   switch (id) {
@@ -1114,7 +1121,7 @@ function doSpecial(a = G.p, rep = false) {
     case 'briareus':
       for (let i = 0; i < 9; i++) later(i * 0.055, () => {
         const r = 170 * a.s; areaHit(a.x, a.x + a.face * r, a.y - aH(a) * 1.1, a.y, 7 * aMul(a), { knock: a.face * 90 });
-        burst(a.x + a.face * rnd(40, r), a.y - aH(a) * rnd(0.2, 0.9), '#e0b090', 3, 120, 0); a.atk = 0;
+        burst(a.x + a.face * rnd(40, r), a.y - aH(a) * rnd(0.2, 0.9), '#e0b090', 3, 120, 0); a.atk = 0; sfx('punch');
       });
       break;
     case 'medusa': {
@@ -1133,10 +1140,9 @@ function doSpecial(a = G.p, rep = false) {
       for (const vy of [-150, 0, 150]) proj({ x: cx, y: cy - 10 * s, vx: f * 640, vy, r: 13 * s, dmg: 16 * m, kind: 'fire', life: 1.1 });
       break;
     case 'cerberus':
-      if (!rep) a.x = clamp(a.x + f * 40 * s, 30, W - 30);
       for (let i = 0; i < 3; i++) later(0.06 + i * 0.1, () => {
         const r = 105 * a.s; areaHit(a.x, a.x + a.face * r, a.y - aH(a), a.y, 13 * aMul(a), { knock: a.face * 140 });
-        burst(a.x + a.face * r * 0.8, a.y - aH(a) * (0.4 + i * 0.2), '#ff6b6b', 4, 120, 0);
+        burst(a.x + a.face * r * 0.8, a.y - aH(a) * (0.4 + i * 0.2), '#ff6b6b', 4, 120, 0); sfx('hap');
         float(a.x + a.face * r * 0.8, a.y - aH(a) * (0.8 - i * 0.15), 'HAP', '#ff9a9a', 16);
       });
       break;
@@ -1157,7 +1163,7 @@ function doSpecial(a = G.p, rep = false) {
     case 'paard':
       later(0.08, () => {
         const r = 95 * a.s;
-        areaHit(a.x, a.x + a.face * r, a.y - aH(a), a.y, 18 * aMul(a), { knock: a.face * 200 });
+        areaHit(a.x, a.x + a.face * r, a.y - aH(a), a.y, 18 * aMul(a), { knock: a.face * 200 }); sfx('hap'); later(0.12, () => sfx('punch'));
         areaHit(a.x - a.face * r, a.x, a.y - aH(a) * 0.6, a.y, 18 * aMul(a), { knock: -a.face * 420 });
         float(a.x + a.face * r * 0.7, a.y - aH(a) * 0.8, 'HAP', '#ff9a9a', 16); float(a.x - a.face * r * 0.7, a.y - aH(a) * 0.4, 'TRAP', '#ffd27a', 16);
       });
@@ -1196,12 +1202,14 @@ function doMega(a = G.p, rep = false) {
   a.atk = 0; a.atkDur = 0.4; G.flash = 0.25;
   const f = a.face, m = aMul(a);
   banner((rep ? NET.mateNick + ': ' : '') + a.c.mega + '!', '');
+  if (!rep) say(a.c.mega + '!', true);
+  sfx('mega'); if (MEGA_SFX[a.c.id]) later(0.25, () => sfx(MEGA_SFX[a.c.id]));
   switch (a.c.id) {
     case 'zeus':
       for (let i = 0; i < 16; i++) later(i * 0.09, () => {
         const live = G.enemies.filter(e => !e.dead); const tx = live.length && Math.random() < 0.75 ? pick(live).x : rnd(40, W - 40);
         areaHit(tx - 55, tx + 55, 0, H, 55 * m);
-        G.shake = 0.15; G.flash = 0.08;
+        G.shake = 0.15; G.flash = 0.08; sfx('zap');
         const pts = []; let y = 0, x = tx + rnd(-30, 30); while (y < GY) { pts.push([x, y]); y += rnd(30, 60); x = tx + rnd(-30, 30); } pts.push([tx, GY]);
         G.fx.push({ t: 0, dur: 0.3, draw(c, k) { c.strokeStyle = `rgba(255,250,180,${1 - k})`; c.lineWidth = 7; c.beginPath(); pts.forEach(([px, py], j) => j ? c.lineTo(px, py) : c.moveTo(px, py)); c.stroke(); c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 2.5; c.stroke(); } });
       });
@@ -1391,7 +1399,8 @@ addEventListener('keydown', e => {
   if (!G || $('#play').hidden || e.target.closest('input,select,textarea')) return;
   const k = e.key.toLowerCase();
   if (KEYMAP[k]) { keys[KEYMAP[k]] = true; e.preventDefault(); }
-  if (k === 'p' && !G.over && !coop()) { paused = !paused; e.preventDefault(); }
+  if (k === 'p' && !G.over && !coop()) { paused = !paused; if (paused) Music.stop(); else Music.start(); e.preventDefault(); }
+  if (k === 'm') toggleSound();
   if (ACTKEY[k] && !e.repeat) { ACTKEY[k](); e.preventDefault(); }
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (KEYMAP[k]) keys[KEYMAP[k]] = false; });
@@ -1504,7 +1513,7 @@ function update(dt) {
     if (q.t > q.life || q.x < -100 || q.x > W + 100 || q.y > H + 50) { q.dead = true; continue; }
     if (q.from === 'p') {
       if (q.explode && q.y >= GY - q.r) {
-        q.dead = true; G.shake = Math.max(G.shake, 0.12); burst(q.x, GY, q.kind === 'rock' ? '#9e8a74' : q.kind === 'poison' ? '#7dff5a' : q.kind === 'star' ? '#fff3b0' : '#a1887f', q.kind === 'mountain' ? 60 : 14, q.kind === 'mountain' ? 520 : 260);
+        q.dead = true; G.shake = Math.max(G.shake, 0.12); sfx(q.kind === 'mountain' ? 'boom' : 'rock'); burst(q.x, GY, q.kind === 'rock' ? '#9e8a74' : q.kind === 'poison' ? '#7dff5a' : q.kind === 'star' ? '#fff3b0' : '#a1887f', q.kind === 'mountain' ? 60 : 14, q.kind === 'mountain' ? 520 : 260);
         if (q.kind === 'mountain') G.shake = 0.6;
         for (const e of G.enemies) if (!e.dead && Math.abs(e.x - q.x) < q.explode + e.w / 2 && e.y > GY - q.explode - 40) hurtEnemy(e, q.dmg, { knock: sign(e.x - q.x) * 300 });
         continue;
@@ -1513,7 +1522,7 @@ function update(dt) {
         if (e.dead || q.hit.has(e)) continue;
         if (circRect(q.x, q.y, q.r, eBox(e))) {
           if (q.explode && q.home) { // a floating rock or mountain bursts where it hits
-            q.dead = true; G.shake = Math.max(G.shake, q.kind === 'mountain' ? 0.6 : 0.15); burst(q.x, q.y, '#a1887f', q.kind === 'mountain' ? 60 : 16, q.kind === 'mountain' ? 520 : 260);
+            q.dead = true; G.shake = Math.max(G.shake, q.kind === 'mountain' ? 0.6 : 0.15); sfx(q.kind === 'mountain' ? 'boom' : 'rock'); burst(q.x, q.y, '#a1887f', q.kind === 'mountain' ? 60 : 16, q.kind === 'mountain' ? 520 : 260);
             for (const o of G.enemies) if (!o.dead && Math.hypot(o.x - q.x, (o.y - o.h / 2) - q.y) < q.explode + o.w / 2) hurtEnemy(o, q.dmg, { knock: sign(o.x - q.x) * 300 });
             break;
           }
@@ -2023,6 +2032,105 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 /* ---------- select screen ---------- */
+/* ---------- sound: an own little battle song (made with Web Audio) and the attack names spoken out loud ---------- */
+let soundOn = true; try { soundOn = localStorage.getItem('gvt-sound') !== 'off'; } catch (_) {}
+const Music = (() => {
+  let ac = null, master = null, timer = null, step = 0, next = 0, noise = null;
+  const BPM = 132, ST = 60 / BPM / 2; // eighth notes
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // A minor, F, C, G — two times, the second time with a higher tune
+  const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  const TUNE = [76, -1, 74, 72, 74, -1, 76, -1, 72, -1, 69, 72, 71, -1, 67, -1,
+                69, 72, 76, -1, 77, 76, 74, -1, 72, 74, 76, 79, 76, -1, -1, -1];
+  function tone(type, f, t, dur, vol, cut) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = o; if (cut) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); node = fl; }
+    node.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function drum(t, kick) {
+    if (kick) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25); return; }
+    const src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = noise; fl.type = 'highpass'; fl.frequency.value = 1500;
+    g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); src.connect(fl); fl.connect(g); g.connect(master); src.start(t); src.stop(t + 0.15);
+  }
+  function play(i, t) {
+    const bar = Math.floor(i / 8) % 8, s8 = i % 8, ch = CH[bar % 4];
+    if (s8 % 2 === 0) tone('triangle', hz(ch[0] - 12), t, ST * 1.8, 0.5);
+    tone('square', hz(ch[s8 % 3] + (s8 >= 4 ? 12 : 0)), t, ST * 0.8, 0.06, 2200);
+    if (s8 === 0 || s8 === 4) drum(t, true); if (s8 === 2 || s8 === 6) drum(t, false);
+    const n = TUNE[i % 32]; if (bar >= 4 && n > 0) tone('sawtooth', hz(n), t, ST * 1.7, 0.12, 1800);
+  }
+  function tick() { while (next < ac.currentTime + 0.25) { play(step++, next); next += ST; } }
+  let fx = null, lastHit = 0;
+  function init() {
+    if (ac) return;
+    ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.16; master.connect(ac.destination);
+    fx = ac.createGain(); fx.gain.value = 0.5; fx.connect(ac.destination);
+    noise = ac.createBuffer(1, ac.sampleRate * 1, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  }
+  // sound effects: a sweeping tone and a filtered noise
+  function sweep(type, f0, f1, dur, vol, t0 = 0) {
+    const t = ac.currentTime + t0, o = ac.createOscillator(), g = ac.createGain(); o.type = type;
+    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(fx); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function hiss(kind, f0, f1, dur, vol, t0 = 0) {
+    const t = ac.currentTime + t0, src = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain();
+    src.buffer = noise; fl.type = kind; fl.frequency.setValueAtTime(f0, t); fl.frequency.exponentialRampToValueAtTime(f1, t + dur); fl.Q.value = kind === 'bandpass' ? 2 : 0.7;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); src.connect(fl); fl.connect(g); g.connect(fx); src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+  }
+  const SFX = {
+    swish: () => hiss('bandpass', 2400, 500, 0.14, 0.5),
+    hap: () => { sweep('square', 320, 110, 0.08, 0.35); hiss('highpass', 3000, 3000, 0.03, 0.4); },
+    zap: () => { sweep('sawtooth', 1400, 120, 0.22, 0.3); hiss('highpass', 4000, 2000, 0.12, 0.4); },
+    water: () => { for (let i = 0; i < 4; i++) sweep('sine', 350 + i * 60, 1000 + i * 100, 0.07, 0.4, i * 0.05); },
+    magic: () => { sweep('triangle', 500, 1300, 0.3, 0.3); sweep('triangle', 750, 1900, 0.3, 0.2, 0.05); },
+    whoosh: () => hiss('bandpass', 700, 3200, 0.25, 0.6),
+    boom: () => { sweep('sine', 130, 35, 0.45, 0.9); hiss('lowpass', 900, 120, 0.45, 0.8); },
+    rock: () => { sweep('sine', 160, 50, 0.25, 0.7); hiss('lowpass', 1200, 200, 0.2, 0.5); },
+    punch: () => { sweep('sine', 200, 60, 0.08, 0.6); hiss('lowpass', 1500, 400, 0.05, 0.4); },
+    fire: () => { hiss('lowpass', 2500, 400, 0.45, 0.6); for (let i = 0; i < 5; i++) hiss('highpass', 5000, 5000, 0.015, 0.3, Math.random() * 0.35); },
+    wind: () => hiss('bandpass', 350, 1400, 0.45, 0.7),
+    spit: () => { hiss('highpass', 2500, 1200, 0.09, 0.5); sweep('sine', 600, 180, 0.12, 0.3); },
+    stomp: () => { sweep('sine', 100, 40, 0.22, 0.8); hiss('lowpass', 500, 100, 0.2, 0.5); },
+    laser: () => { sweep('square', 1600, 900, 0.3, 0.18); sweep('sine', 2400, 1800, 0.3, 0.2); },
+    hit: () => { const n = ac.currentTime; if (n - lastHit < 0.06) return; lastHit = n; hiss('lowpass', 1400, 300, 0.05, 0.35); },
+    hurt: () => sweep('square', 320, 140, 0.16, 0.25),
+    mega: () => { [60, 64, 67, 72].forEach((m, i) => sweep('triangle', 440 * Math.pow(2, (m - 57) / 12), 440 * Math.pow(2, (m - 57) / 12), 0.16, 0.35, i * 0.07)); },
+  };
+  return {
+    start() {
+      if (!soundOn) return;
+      try { init(); ac.resume(); if (!timer) { step = 0; next = ac.currentTime + 0.05; timer = setInterval(tick, 60); } } catch (_) {}
+    },
+    stop() { if (timer) { clearInterval(timer); timer = null; } },
+    sfx(k) { if (!soundOn || !SFX[k]) return; try { init(); SFX[k](); } catch (_) {} },
+  };
+})();
+const sfx = k => Music.sfx(k);
+// which sound each hero's special and mega makes
+const SPC_SFX = { zeus: 'zap', poseidon: 'water', hades: 'magic', athena: 'whoosh', kronos: 'swish', atlas: 'whoosh', brontes: 'boom', briareus: null, medusa: 'magic',
+  minotaurus: 'stomp', oceanus: 'water', prometheus: 'fire', cerberus: null, pegasus: 'wind', reus: 'swish', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: null, hydra: 'spit' };
+const MEGA_SFX = { zeus: 'zap', poseidon: 'water', hades: 'hap', athena: 'magic', kronos: 'magic', atlas: 'boom', brontes: 'boom', briareus: 'rock', medusa: 'magic',
+  minotaurus: 'stomp', oceanus: 'water', prometheus: 'fire', cerberus: 'fire', pegasus: 'magic', reus: 'whoosh', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: 'stomp', hydra: 'spit' };
+function say(text, important) {
+  if (!soundOn || !window.speechSynthesis) return;
+  try {
+    const ss = window.speechSynthesis;
+    if (ss.speaking) { if (!important) return; ss.cancel(); }
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'nl-NL'; u.rate = 1.1; u.pitch = 0.8; u.volume = 1;
+    const v = ss.getVoices().find(x => /^nl/i.test(x.lang)); if (v) u.voice = v;
+    ss.speak(u);
+  } catch (_) {}
+}
+function showSound() { const b = $('#soundBtn'); b.textContent = 'Geluid: ' + (soundOn ? 'aan' : 'uit') + ' (M)'; b.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+function toggleSound() {
+  soundOn = !soundOn; try { localStorage.setItem('gvt-sound', soundOn ? 'on' : 'off'); } catch (_) {}
+  if (soundOn && G && !G.over) Music.start(); else { Music.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (_) {} }
+  showSound();
+}
+$('#soundBtn').addEventListener('click', toggleSound);
+showSound();
 function showVS() { document.querySelectorAll('[data-vs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vs === VS ? 'true' : 'false')); }
 document.querySelectorAll('[data-vs]').forEach(b => b.addEventListener('click', () => { VS = b.dataset.vs; try { localStorage.setItem('gvt-vs', VS); } catch (_) {} showVS(); }));
 showVS();
@@ -2047,11 +2155,12 @@ function buildSelect() {
   }
 }
 function start(ch) {
+  Music.start();
   $('#select').hidden = true; $('#play').hidden = false; $('#backBtn').hidden = false; document.body.classList.add('playing');
   newGame(ch); last = performance.now();
   $('.stage').scrollIntoView({ block: 'nearest' });
 }
-function toSelect() { leaveCoop(); $('#select').hidden = false; $('#play').hidden = true; $('#backBtn').hidden = true; document.body.classList.remove('playing'); G = null; }
+function toSelect() { Music.stop(); leaveCoop(); $('#select').hidden = false; $('#play').hidden = true; $('#backBtn').hidden = true; document.body.classList.remove('playing'); G = null; }
 $('#backBtn').addEventListener('click', toSelect);
 $('#otherBtn').addEventListener('click', toSelect);
 $('#againBtn').addEventListener('click', () => {

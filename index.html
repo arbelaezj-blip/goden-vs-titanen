@@ -336,10 +336,10 @@ const CHARS = [
   { id:'hermes', name:'Hermes', group:'goden', desc:'Boodschapper van de goden, met vleugelschoenen. Supersnel!', realm:'olympus', spc:'Vliegensvlug', mega:'Bliksemsnel', speed:1.3, hp:100,
     look:{ robe:'#e8f6f3', trim:'#16a085', skin:'#f1c9a0', hair:'#c9a227', head:'wing', prop:'staff' } },
   { id:'hyperion', name:'Hyperion', group:'titanen', desc:'Titaan van het licht, vader van de zon', realm:'zon', spc:'Zonnestraal', mega:'Zonsopgang', base:1.15, hp:130,
-    look:{ robe:'#f1c40f', trim:'#fff3b0', skin:'#e0ac69', hair:'#f39c12', beard:'#e67e22', head:'crown', prop:'staff' } },
+    look:{ robe:'#f1c40f', trim:'#fff3b0', skin:'#e0ac69', hair:'#f39c12', beard:'#e67e22', head:'crown', prop:'sun' } },
   { id:'paard', name:'Vleesetend paard', group:'goed', desc:'Wild paard van koning Diomedes. Eet vlees en trapt hard!', realm:'stallen', spc:'Trap en hap', mega:'Wilde kudde', base:1.1, hp:135, mount:true,
-    look:{ body:'horse', coat:'#5b2c1f', mane:'#151515', eye:'#ff2a2a', fangs:true, card:0.6, top:1.35 } },
-  { id:'hydra', name:'Hydra', group:'slecht', desc:'Slang met veel koppen. Hak er één af en er groeien er twee terug', realm:'moeras', spc:'Gifadem', mega:'Nieuwe koppen', team:'monster', base:1.2, hp:150,
+    look:{ body:'horse', coat:'#5b2c1f', mane:'#151515', eye:'#ff2a2a', fangs:true, card:0.72, top:1.35 } },
+  { id:'hydra', name:'Hydra', group:'slecht', desc:'Slang met veel koppen. Hak er één af en er groeien er twee terug', realm:'moeras', spc:'Gifadem', mega:'Nieuwe koppen', team:'monster', base:1.35, hp:150,
     look:{ body:'hydra', coat:'#2e8b57', card:1.1, top:1.0 } },
 ];
 const GROUPS = [
@@ -364,6 +364,10 @@ function drawProp(c, k, x, y, ang) {
     c.moveTo(xs[0], -58); c.lineTo(xs[xs.length - 1], -58);
     for (const px of xs) { c.moveTo(px, -58); c.lineTo(px, -76); }
     c.stroke();
+  } else if (k === 'sun') {
+    c.strokeStyle = '#b9770e'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 32); c.lineTo(0, -52); c.stroke();
+    c.strokeStyle = '#ffd34d'; c.lineWidth = 3; for (let i = 0; i < 10; i++) { const an = i * Math.PI / 5; c.beginPath(); c.moveTo(Math.cos(an) * 12, -64 + Math.sin(an) * 12); c.lineTo(Math.cos(an) * 20, -64 + Math.sin(an) * 20); c.stroke(); }
+    c.fillStyle = '#ffe14d'; c.beginPath(); c.arc(0, -64, 11, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff7c2'; c.beginPath(); c.arc(-3, -67, 4, 0, Math.PI * 2); c.fill();
   } else if (k === 'spear') {
     c.strokeStyle = '#8e5b2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 35); c.lineTo(0, -60); c.stroke();
     c.fillStyle = '#d5dbdb'; c.beginPath(); c.moveTo(-6, -58); c.lineTo(0, -80); c.lineTo(6, -58); c.closePath(); c.fill();
@@ -1421,10 +1425,10 @@ function update(dt) {
     if (!guest) {
       G.spawnT -= dt;
       const diff = 1 + G.kills / 25, live = G.enemies.filter(e => !e.dead), alive = live.length;
-      // Together: up to 10 monsters. Alone: fewer (2 at the start, at most 4).
-      const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(4, 2 + Math.floor(G.kills / 30));
+      // Together: up to 10 monsters. Alone: 4 at the start, growing to at most 7.
+      const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(7, 4 + Math.floor(G.kills / 15));
       if (G.spawnT <= 0 && G.timeStop <= 0) {
-        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.8, 3.6 / Math.sqrt(diff));
+        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.2, 2.6 / Math.sqrt(diff));
         if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(char.team === 'monster' ? 'bosszeus' : 'typhon');
         else if (alive < cap) spawnEnemy(live.some(e => e.d.giant) ? pick(enemyPool()) : giantType());
       }

@@ -1367,10 +1367,10 @@ function update(dt) {
     if (!guest) {
       G.spawnT -= dt;
       const diff = 1 + G.kills / 25, live = G.enemies.filter(e => !e.dead), alive = live.length;
-      // Together: up to 10 monsters. Alone: fewer (2 at the start, at most 4).
-      const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(4, 2 + Math.floor(G.kills / 30));
+      // Together: up to 10 monsters. Alone: 4 at the start, growing to at most 7.
+      const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(7, 4 + Math.floor(G.kills / 15));
       if (G.spawnT <= 0 && G.timeStop <= 0) {
-        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.8, 3.6 / Math.sqrt(diff));
+        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.2, 2.6 / Math.sqrt(diff));
         if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(char.team === 'monster' ? 'bosszeus' : 'typhon');
         else if (alive < cap) spawnEnemy(live.some(e => e.d.giant) ? pick(enemyPool()) : giantType());
       }

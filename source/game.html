@@ -93,6 +93,12 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
   .hero-btn{font-size:13px}
 }
 @media (max-width:620px) and (pointer:coarse){.keys{display:none}}
+.team-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--panel);border:2px solid #4a4390;border-radius:14px;padding:10px 12px}
+.team-bar b{margin-right:4px}
+.team-bar button{font:900 15px var(--body);border:2px solid #4a4390;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink);background:transparent}
+.team-bar button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1f00}
+.team-bar button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.team-bar small{flex-basis:100%;color:var(--muted);font-size:13px}
 .coop-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--panel);border:2px solid #4a4390;border-radius:14px;padding:10px 12px}
 .coop-bar span{color:var(--muted);flex:1 1 220px;min-width:0}
 .big-btn.coop{background:var(--sea);color:#fff}
@@ -157,7 +163,14 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
       <button class="big-btn" id="coopBtn" type="button">Samen spelen</button>
       <span>Speel samen met iemand anders. Ieder kiest een eigen held en jullie vechten als team.</span>
     </div>
-    <p class="intro">Kies wie je wilt zijn. Er komen steeds monsters op je af, waar je ook bent. Versla ze met je aanval, je speciale aanval en je mega-aanval. Word groot of klein, roep hulp van andere goden, en ga naar je eigen rijk.</p>
+    <div class="team-bar" role="group" aria-label="Tegen wie vecht je?">
+      <b>Tegen wie vecht je?</b>
+      <button type="button" data-vs="auto">Hoort bij je held</button>
+      <button type="button" data-vs="monsters">Tegen monsters</button>
+      <button type="button" data-vs="goden">Tegen goden</button>
+      <small>Team goden: goden en goede monsters. Team titanen: titanen en slechte monsters. Normaal vecht team goden tegen monsters en team titanen tegen goden.</small>
+    </div>
+    <p class="intro">Kies wie je wilt zijn. Er komen steeds vijanden op je af, waar je ook bent. Versla ze met je aanval, je speciale aanval en je mega-aanval. Word groot of klein, roep hulp van andere goden, en ga naar je eigen rijk.</p>
     <div id="groups"></div>
   </section>
 
@@ -285,10 +298,10 @@ const CHARS = [
     look:{ body:'hydra', coat:'#2e8b57', card:1.1, top:1.0 } },
 ];
 const GROUPS = [
-  { id:'goden', title:'Goden', text:'Vechten tegen de slechte monsters.' },
-  { id:'titanen', title:'Titanen', text:'Groot en heel sterk. Ook zij vechten tegen de monsters.' },
-  { id:'goed', title:'Goede monsters', text:'Niet alle monsters zijn slecht! Deze helpen de goden.' },
-  { id:'slecht', title:'Slechte monsters', text:'Speel als monster. Dan moet jij de goden verslaan!', bad:true },
+  { id:'goden', title:'Goden', text:'Team goden. Ze vechten tegen de monsters.' },
+  { id:'titanen', title:'Titanen', text:'Team titanen. Groot en heel sterk. Ze vechten tegen de goden.', bad:true },
+  { id:'goed', title:'Goede monsters', text:'Team goden. Niet alle monsters zijn slecht! Deze helpen de goden.' },
+  { id:'slecht', title:'Slechte monsters', text:'Team titanen. Speel als monster en versla de goden!', bad:true },
 ];
 
 /* ---------- drawing figures ---------- */
@@ -885,14 +898,14 @@ function newGame(ch) {
   const oldMate = G && coop() ? G.mate : null;
   G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
-    realm: 'wereld', p: makeActor(ch), mate: oldMate };
+    realm: 'wereld', p: makeActor(ch), mate: oldMate, vs: foeOf(ch) };
   if (oldMate) { oldMate.dead = false; oldMate.dash = 0; }
   G.p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35;
-  banner(REALMS.wereld, coop() ? 'Samen met ' + NET.mateNick + '!' : 'Er komen monsters aan!');
+  banner(REALMS.wereld, coop() ? 'Samen met ' + NET.mateNick + '!' : (G.vs === 'goden' ? 'Er komen goden aan!' : 'Er komen monsters aan!'));
   $('#over').hidden = true; paused = false;
   $('#spcName').textContent = ch.spc;
   $('#megaName').textContent = 'MEGA: ' + ch.mega;
-  $('.c-help').firstChild.textContent = ch.team === 'monster' ? 'Monsters roepen' : 'Hulp roepen';
+  $('.c-help').firstChild.textContent = vsGods() ? 'Monsters roepen' : 'Hulp roepen';
   $('#againBtn').textContent = coop() ? 'Nog een keer samen' : 'Nog een keer';
   $('#overCoop').hidden = coop();
 }
@@ -914,11 +927,16 @@ function spawnEnemy(type, side) {
   if (d.boss) { G.bossOut = true; banner(d.name, 'Een baas komt eraan!'); G.shake = 0.5; }
   G.enemies.push(e); return e;
 }
-// The giant (middle strong): Reus against gods, a Cycloop against monsters.
-const giantType = () => char.team === 'monster' ? 'cycloop' : 'reus';
+// Who you fight. Team goden (goden, goede monsters) fights monsters; team titanen (titanen, slechte monsters) fights gods.
+// The button on the start screen can change that.
+let VS = 'auto'; try { VS = localStorage.getItem('gvt-vs') || 'auto'; } catch (_) {}
+const foeOf = ch => VS !== 'auto' ? VS : (ch.group === 'titanen' || ch.group === 'slecht') ? 'goden' : 'monsters';
+const vsGods = () => G && G.vs === 'goden';
+// The giant (middle strong): a Cycloop when you fight gods, Reus when you fight monsters.
+const giantType = () => vsGods() ? 'cycloop' : 'reus';
 function enemyPool() {
   const k = G.kills;
-  if (char.team === 'monster') return k < 6 ? ['hermes', 'hermes', 'apollo'] : ['hermes', 'apollo', 'ares', 'ares'];
+  if (vsGods()) return k < 6 ? ['hermes', 'hermes', 'apollo'] : ['hermes', 'apollo', 'ares', 'ares'];
   return k < 6 ? ['harpij', 'harpij', 'hydra'] : ['harpij', 'hydra', 'minotaurus', 'hydra'];
 }
 const eBox = e => ({ x: e.x - e.w / 2, y: e.y - e.h, w: e.w, h: e.h });
@@ -963,7 +981,7 @@ function hurtPlayer(dmg) {
 function gameOver() {
   if (G.over) return;
   G.over = true;
-  const who = char.team === 'monster' ? 'goden' : 'monsters';
+  const who = vsGods() ? 'goden' : 'monsters';
   $('#overTitle').textContent = 'Verslagen!';
   $('#overText').textContent = coop()
     ? `Jullie hebben samen ${G.kills} ${who} verslagen. Score: ${G.score}`
@@ -1281,7 +1299,7 @@ function callHelp(a = G.p, rep = false, name = null) {
   if (!rep) { if (paused || a.cdH > 0) return; a.cdH = 18; }
   let h = name && HELPDEF[name];
   if (!h) {
-    const list = (a.c.team === 'monster' ? HELPERS_BAD : HELPERS_GOOD).filter(x => x.name.toLowerCase() !== a.c.id && !(x.name === 'Cycloop' && a.c.id === 'brontes'));
+    const list = (vsGods() ? HELPERS_BAD : HELPERS_GOOD).filter(x => x.name.toLowerCase() !== a.c.id && !(x.name === 'Cycloop' && a.c.id === 'brontes'));
     h = pick(list);
   }
   if (!rep) sendAct('help', h.name);
@@ -1371,7 +1389,7 @@ function update(dt) {
       const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(7, 4 + Math.floor(G.kills / 15));
       if (G.spawnT <= 0 && G.timeStop <= 0) {
         G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.2, 2.6 / Math.sqrt(diff));
-        if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(char.team === 'monster' ? 'bosszeus' : 'typhon');
+        if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(vsGods() ? 'bosszeus' : 'typhon');
         else if (alive < cap) {
           // Normal monsters most of the time; now and then a giant (about every 8 monsters); the boss about every 30.
           if (!G.bossOut && G.kills >= G.nextGiant && !live.some(e => e.d.giant)) { spawnEnemy(giantType()); G.nextGiant = G.kills + 7 + Math.floor(Math.random() * 4); }
@@ -1597,7 +1615,7 @@ function drawHUD(c) {
   }
   c.fillStyle = 'rgba(15,12,35,.7)'; roundRect(c, W - 200, 12, 188, 50, 12); c.fill();
   c.textAlign = 'right'; c.fillStyle = '#ffe9a8'; c.font = '900 20px Nunito, sans-serif'; c.fillText('Score ' + G.score, W - 26, 36);
-  c.fillStyle = '#c9c2ee'; c.font = '700 12px Nunito, sans-serif'; c.fillText(G.kills + (char.team === 'monster' ? ' goden' : ' monsters') + ' verslagen', W - 26, 54);
+  c.fillStyle = '#c9c2ee'; c.font = '700 12px Nunito, sans-serif'; c.fillText(G.kills + (vsGods() ? ' goden' : ' monsters') + ' verslagen', W - 26, 54);
   c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '700 13px Cinzel, Georgia, serif'; c.fillText(REALMS[G.realm], W / 2, 26);
   if (p.dead && !G.over) {
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, H / 2 - 40, W, 70);
@@ -1647,6 +1665,7 @@ function updateButtons() {
   $('#megaLeft').textContent = 'toets L · nog ' + p.mega;
   $('#sizeName').textContent = 'Nu: ' + SIZE_NAMES[p.size];
   $('#realmName').textContent = G.realm === 'wereld' ? 'Naar mijn rijk' : 'Terug naar aarde';
+  $('.c-help').firstChild.textContent = vsGods() ? 'Monsters roepen' : 'Hulp roepen';
   const m = coop() ? G.mate : null, canRide = !!(m && m.c.mount && !p.c.mount);
   $('.c-ride').hidden = !canRide;
   if (canRide) $('#rideName').textContent = p.ride ? 'Afstappen' : 'Rijden op ' + m.c.name;
@@ -1656,7 +1675,7 @@ function updateButtons() {
 const r0 = v => Math.round(v);
 function snapshot() {
   return {
-    r: G.realm, sc: G.score, k: G.kills, bk: G.bossKills, g: NET.gen, ov: G.over ? 1 : 0, ts: Math.round(G.timeStop * 10) / 10,
+    r: G.realm, vs: G.vs, sc: G.score, k: G.kills, bk: G.bossKills, g: NET.gen, ov: G.over ? 1 : 0, ts: Math.round(G.timeStop * 10) / 10,
     en: G.enemies.filter(e => !e.dead).slice(0, 16).map(e => [e.id, ENAMES.indexOf(e.type), r0(e.x), r0(e.y), r0(e.hp), r0(e.max), e.frozen > 0 ? 1 : 0, e.atk > 0.6 ? 1 : 0, e.face]),
     pj: G.proj.filter(q => q.origin === 'enemy' || q.origin === 'help').slice(0, 20).map(q => [q.kind, r0(q.x), r0(q.y), r0(q.vx), r0(q.vy), r0(q.r), q.from === 'e' ? 1 : 0, q.dmg | 0]),
     hl: G.helpers.slice(0, 6).map(h => [h.name, r0(h.x), r0(h.y), h.face, Math.round(h.life * 10) / 10, h.atk > 0.5 ? 1 : 0]),
@@ -1716,6 +1735,7 @@ function replay(a) {
 }
 function applyWorld(w) {
   if (typeof w.g === 'number' && w.g !== NET.gen) { NET.gen = w.g; NET.bk = 0; newGame(char); }
+  if (w.vs === 'goden' || w.vs === 'monsters') G.vs = w.vs;
   if (typeof w.r === 'string' && REALMS[w.r] && w.r !== G.realm) arriveRealm(w.r, G.mate);
   G.score = num(w.sc, G.score); G.kills = num(w.k, G.kills); G.timeStop = num(w.ts, 0);
   const bk = num(w.bk, NET.bk);
@@ -1923,6 +1943,9 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 /* ---------- select screen ---------- */
+function showVS() { document.querySelectorAll('[data-vs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vs === VS ? 'true' : 'false')); }
+document.querySelectorAll('[data-vs]').forEach(b => b.addEventListener('click', () => { VS = b.dataset.vs; try { localStorage.setItem('gvt-vs', VS); } catch (_) {} showVS(); }));
+showVS();
 function buildSelect() {
   const root = $('#groups');
   for (const g of GROUPS) {

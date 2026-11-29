@@ -72,6 +72,8 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
 .c-size{background:#239b56}
 .c-realm{background:#7d3cc2}
 .c-help{background:#b9770e}
+.c-ride{grid-column:1/-1;background:#16a085}
+.ctl[hidden]{display:none}
 .keys{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
 .keys kbd{font:800 12px var(--body);background:var(--panel2);border:1px solid #4a4390;border-radius:5px;padding:1px 6px;color:var(--ink)}
 /* Computer: make the game small enough that the buttons fit on screen without scrolling. */
@@ -189,9 +191,10 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
         <button class="ctl c-size" data-act="size"><span id="sizeName">Groot / klein</span><small>toets G</small></button>
         <button class="ctl c-realm" data-act="realm"><span id="realmName">Naar mijn rijk</span><small>toets R</small></button>
         <button class="ctl c-help" data-act="help">Hulp roepen<small>toets H</small></button>
+        <button class="ctl c-ride" data-act="ride" hidden><span id="rideName">Rijden</span><small>toets E</small></button>
       </div>
     </div>
-    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
+    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus, Pegasus of het vleesetende paard? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
   </section>
 </div>
 
@@ -264,14 +267,22 @@ const CHARS = [
     look:{ robe:'#117a65', trim:'#76d7c4', skin:'#c9a27e', hair:'#48c9b0', beard:'#48c9b0', head:'crab', prop:'oar', longBeard:true } },
   { id:'prometheus', name:'Prometheus', group:'titanen', desc:'Titaan die het vuur aan de mensen gaf', realm:'othrys', spc:'Vuurfakkel', mega:'Vuurzee', base:1.15, hp:125,
     look:{ robe:'#b9461b', trim:'#f5b041', skin:'#e0ac69', hair:'#e67e22', beard:'#c0571b', head:'none', prop:'torch' } },
-  { id:'cerberus', name:'Cerberus', group:'goed', desc:'Driekoppige hond, bewaakt de onderwereld', realm:'onderwereld', spc:'Drie beten', mega:'Hellevuur', base:1.1, hp:140,
+  { id:'cerberus', name:'Cerberus', group:'goed', desc:'Driekoppige hond, bewaakt de onderwereld', realm:'onderwereld', spc:'Drie beten', mega:'Hellevuur', base:1.1, hp:140, mount:true,
     look:{ body:'dog', fur:'#3b3438', eye:'#ff2a2a', collar:'#f2c14e', card:0.62, top:1.2 } },
-  { id:'pegasus', name:'Pegasus', group:'goed', desc:'Vliegend paard. Houd springen ingedrukt om te vliegen!', realm:'olympus', spc:'Vleugelwind', mega:'Sterrenregen', base:1.05, hp:115, fly:true,
+  { id:'pegasus', name:'Pegasus', group:'goed', desc:'Vliegend paard. Spring en hij zweeft, springen = hoger, omlaag = landen', realm:'olympus', spc:'Vleugelwind', mega:'Sterrenregen', base:1.05, hp:115, fly:true, mount:true,
     look:{ body:'horse', coat:'#fbfcfc', mane:'#f4d03f', wing:'#eaf2f8', card:0.6, top:1.35 } },
   { id:'reus', name:'Reus', group:'slecht', desc:'Gigant, zoon van Gaia. Gooit met bergen', realm:'phlegra', spc:'Knotsklap', mega:'Bergworp', team:'monster', base:1.35, hp:170,
     look:{ robe:'#6d4c41', trim:'#a1887f', skin:'#b08968', hair:'#3e2723', beard:'#3e2723', head:'none', prop:'club', muscles:true, fur:true } },
   { id:'echidna', name:'Echidna', group:'slecht', desc:'Half vrouw, half slang. Moeder van de monsters', realm:'grot', spc:'Gifspuug', mega:'Monsterkinderen', team:'monster', hp:120,
     look:{ robe:'#6c3483', trim:'#2ecc71', skin:'#d7b9a0', hair:'#1b2631', head:'snakecrown', prop:'none', tail:'#239b56', belly:'#c7e9b0' } },
+  { id:'hermes', name:'Hermes', group:'goden', desc:'Boodschapper van de goden, met vleugelschoenen. Supersnel!', realm:'olympus', spc:'Vliegensvlug', mega:'Bliksemsnel', speed:1.3, hp:100,
+    look:{ robe:'#e8f6f3', trim:'#16a085', skin:'#f1c9a0', hair:'#c9a227', head:'wing', prop:'staff' } },
+  { id:'hyperion', name:'Hyperion', group:'titanen', desc:'Titaan van het licht, vader van de zon', realm:'zon', spc:'Zonnestraal', mega:'Zonsopgang', base:1.15, hp:130,
+    look:{ robe:'#f1c40f', trim:'#fff3b0', skin:'#e0ac69', hair:'#f39c12', beard:'#e67e22', head:'crown', prop:'sun' } },
+  { id:'paard', name:'Vleesetend paard', group:'goed', desc:'Wild paard van koning Diomedes. Eet vlees en trapt hard!', realm:'stallen', spc:'Trap en hap', mega:'Wilde kudde', base:1.1, hp:135, mount:true,
+    look:{ body:'horse', coat:'#5b2c1f', mane:'#151515', eye:'#ff2a2a', fangs:true, card:0.72, top:1.35 } },
+  { id:'hydra', name:'Hydra', group:'slecht', desc:'Slang met veel koppen. Hak er één af en er groeien er twee terug', realm:'moeras', spc:'Gifadem', mega:'Nieuwe koppen', team:'monster', base:1.35, hp:150,
+    look:{ body:'hydra', coat:'#2e8b57', card:1.1, top:1.0 } },
 ];
 const GROUPS = [
   { id:'goden', title:'Goden', text:'Vechten tegen de slechte monsters.' },
@@ -295,6 +306,10 @@ function drawProp(c, k, x, y, ang) {
     c.moveTo(xs[0], -58); c.lineTo(xs[xs.length - 1], -58);
     for (const px of xs) { c.moveTo(px, -58); c.lineTo(px, -76); }
     c.stroke();
+  } else if (k === 'sun') {
+    c.strokeStyle = '#b9770e'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 32); c.lineTo(0, -52); c.stroke();
+    c.strokeStyle = '#ffd34d'; c.lineWidth = 3; for (let i = 0; i < 10; i++) { const an = i * Math.PI / 5; c.beginPath(); c.moveTo(Math.cos(an) * 12, -64 + Math.sin(an) * 12); c.lineTo(Math.cos(an) * 20, -64 + Math.sin(an) * 20); c.stroke(); }
+    c.fillStyle = '#ffe14d'; c.beginPath(); c.arc(0, -64, 11, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff7c2'; c.beginPath(); c.arc(-3, -67, 4, 0, Math.PI * 2); c.fill();
   } else if (k === 'spear') {
     c.strokeStyle = '#8e5b2c'; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 35); c.lineTo(0, -60); c.stroke();
     c.fillStyle = '#d5dbdb'; c.beginPath(); c.moveTo(-6, -58); c.lineTo(0, -80); c.lineTo(6, -58); c.closePath(); c.fill();
@@ -336,6 +351,7 @@ function drawProp(c, k, x, y, ang) {
 function drawFigure(c, L, o = {}) {
   if (L.body === 'dog') return drawDogHero(c, L, o);
   if (L.body === 'horse') return drawHorseHero(c, L, o);
+  if (L.body === 'hydra') return drawHydra(c, o.t || 0, L.coat, o.atk >= 0 ? Math.sin(o.atk * Math.PI) : 0);
   const t = o.t || 0, sw = Math.sin(o.walk || 0) * 0.55, atk = o.atk == null ? -1 : o.atk;
   const skin = L.skin, dark = shade(skin, -0.22);
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -541,7 +557,7 @@ function drawHorseHero(c, L, o) {
     c.strokeStyle = shade(col, -0.15); c.lineWidth = 1.5; c.beginPath(); c.moveTo(-8, -6); c.lineTo(-46, -60); c.moveTo(-8, 0); c.lineTo(-40, -34); c.stroke();
     c.restore();
   };
-  wing(shade(L.wing, -0.2), 0.25);
+  if (L.wing) wing(shade(L.wing, -0.2), 0.25);
   c.strokeStyle = L.mane; c.lineWidth = 7; c.beginPath(); c.moveTo(-38, -62); c.quadraticCurveTo(-62, -58 + Math.sin(t * 6) * 6, -56, -26); c.stroke();
   for (const [x, ph, col] of [[-28, 1, dark], [24, 0, dark], [-18, 0, coat], [34, 1, coat]]) {
     const [ex, ey] = limb(c, x, -48, ph ? sw : -sw, 44, 8, col);
@@ -552,12 +568,13 @@ function drawHorseHero(c, L, o) {
   c.save(); c.translate(52, -102); c.rotate(0.45);
   c.fillStyle = coat; c.beginPath(); c.ellipse(0, 0, 17, 10, 0, 0, Math.PI * 2); c.fill();
   c.fillStyle = shade(coat, -0.08); c.beginPath(); c.ellipse(13, 2, 7, 7, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#111'; circle(c, 15, 0, 1.4); c.fillStyle = '#1b4f72'; circle(c, 0, -3, 2.6);
+  c.fillStyle = '#111'; circle(c, 15, 0, 1.4); c.fillStyle = L.eye || '#1b4f72'; circle(c, 0, -3, 2.6);
+  if (L.fangs) { c.fillStyle = '#fff'; for (const fx of [8, 13]) { c.beginPath(); c.moveTo(fx, 6); c.lineTo(fx + 2, 12); c.lineTo(fx + 4, 6); c.fill(); } }
   c.fillStyle = coat; c.beginPath(); c.moveTo(-8, -6); c.lineTo(-10, -20); c.lineTo(-2, -8); c.fill();
   c.restore();
   c.strokeStyle = L.mane; c.lineWidth = 5;
   for (let i = 0; i < 5; i++) { const y = -70 - i * 7, x = 26 + i * 3; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - 10, y + 2 + Math.sin(t * 6 + i) * 3, x - 14, y + 10); c.stroke(); }
-  wing(L.wing, 0);
+  if (L.wing) wing(L.wing, 0);
   c.restore();
 }
 function drawHarpy(c, t, col = '#7b5233') {
@@ -636,6 +653,7 @@ const REALMS = {
   athene: 'De stad Athene', othrys: 'De berg Othrys', smidse: 'De smidse van de Cyclopen', tartarus: 'De poort van Tartarus',
   eiland: 'Het eiland van Medusa', labyrint: 'Het Labyrint',
   oceaan: 'De wereldzee van Oceanus', phlegra: 'Phlegra, het land van de reuzen', grot: 'De grot van Echidna',
+  zon: 'Het zonnepaleis van Hyperion', stallen: 'De stallen van koning Diomedes', moeras: 'Het moeras van Lerna',
 };
 function seeded(s) { return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 function grad(c, y0, y1, cols) { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col)); return g; }
@@ -772,6 +790,29 @@ function makeBG(id) {
     for (let i = 0; i < 6; i++) { c.save(); c.translate(80 + R() * 800, 180 + R() * 180); c.scale(1.4, 1.4); drawSnake(c, R() * 5); c.restore(); }
     for (let i = 0; i < 30; i++) { c.fillStyle = 'rgba(160,255,140,' + R() * 0.6 + ')'; circle(c, R() * W, R() * GY, R() * 2); }
     ground('#2c3a28', '#141c12', '#4a6b3a');
+  } else if (id === 'zon') {
+    c.fillStyle = grad(c, 0, GY, ['#ff9a1f', '#ffd36b', '#fff2c4']); c.fillRect(0, 0, W, H);
+    c.save(); c.translate(480, 170);
+    for (let i = 0; i < 16; i++) { c.rotate(Math.PI / 8); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, -600); c.lineTo(30, -600); c.fill(); }
+    c.restore();
+    c.fillStyle = '#fff7d6'; circle(c, 480, 170, 90); c.fillStyle = '#ffe14d'; circle(c, 480, 170, 74);
+    columns(c, 90, 220, 5, 280, GY - 10, '#fff1c1'); columns(c, 650, 220, 5, 280, GY - 10, '#fff1c1');
+    ground('#f5c542', '#b8860b', '#fff1a8');
+  } else if (id === 'stallen') {
+    c.fillStyle = grad(c, 0, GY, ['#2c1a3a', '#8e3b46', '#e8875a']); c.fillRect(0, 0, W, H);
+    c.fillStyle = '#ffd1a0'; circle(c, 800, 120, 40);
+    c.fillStyle = '#4a2c1d'; c.fillRect(260, 240, 440, GY - 240); c.beginPath(); c.moveTo(230, 250); c.lineTo(480, 140); c.lineTo(730, 250); c.fill();
+    c.fillStyle = '#1c0f08'; for (let i = 0; i < 3; i++) { c.fillRect(300 + i * 140, 320, 90, GY - 320); }
+    c.strokeStyle = '#d4a373'; c.lineWidth = 6; for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(300 + i * 140, 320); c.lineTo(390 + i * 140, GY); c.moveTo(390 + i * 140, 320); c.lineTo(300 + i * 140, GY); c.stroke(); }
+    c.fillStyle = '#6e4b2a'; for (let x = 0; x < W; x += 70) c.fillRect(x, GY - 60, 10, 60); c.fillRect(0, GY - 52, W, 8); c.fillRect(0, GY - 28, W, 8);
+    ground('#7a5a3a', '#3b2a1a', '#a07850');
+  } else if (id === 'moeras') {
+    c.fillStyle = grad(c, 0, GY, ['#0f2a24', '#2f5a3e', '#7fa36b']); c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(220,255,220,.18)'; for (let i = 0; i < 5; i++) c.fillRect(0, 200 + i * 50, W, 18);
+    for (let i = 0; i < 9; i++) { const x = 40 + R() * (W - 80), h = 120 + R() * 140; c.fillStyle = '#1e3a2a'; c.fillRect(x, GY - h, 14, h); c.beginPath(); c.ellipse(x + 7, GY - h, 60, 34, 0, 0, Math.PI * 2); c.fill(); }
+    ground('#3d5a34', '#1a2a18', '#5f8a4a');
+    c.fillStyle = 'rgba(60,140,110,.8)'; for (let i = 0; i < 4; i++) { c.beginPath(); c.ellipse(120 + i * 240, GY + 40, 90, 14, 0, 0, Math.PI * 2); c.fill(); }
+    c.strokeStyle = '#6b8e3a'; c.lineWidth = 3; for (let i = 0; i < 30; i++) { const x = R() * W; c.beginPath(); c.moveTo(x, GY + 4); c.lineTo(x + rnd(-6, 6), GY - 30 - R() * 30); c.stroke(); }
   }
   return b;
 }
@@ -800,6 +841,8 @@ const ETYPES = {
   hermes: { name:'Hermes', hp:26, spd:200, dmg:7, w:40, h:110, kind:'fig', look:'hermes', s:0.95, pts:10 },
   ares: { name:'Ares', hp:70, spd:90, dmg:14, w:44, h:115, kind:'fig', look:'ares', s:1.05, pts:25 },
   apollo: { name:'Apollo', hp:36, spd:85, dmg:9, w:40, h:110, kind:'fig', look:'apollo', ranged:true, shot:'arrow', pts:15 },
+  reus: { name:'Reus', hp:120, spd:55, dmg:16, w:72, h:180, kind:'fig', look:'reus', s:1.6, giant:true, pts:40 },
+  cycloop: { name:'Cycloop', hp:120, spd:55, dmg:16, w:72, h:180, kind:'fig', look:'cycloop', s:1.6, giant:true, pts:40 },
   bosszeus: { name:'Zeus, koning van de goden', hp:650, spd:55, dmg:22, w:96, h:250, kind:'fig', look:'zeus', s:2.25, boss:true, ranged:true, shot:'bolt', pts:250 },
 };
 
@@ -825,7 +868,17 @@ const pH = () => aH(G.p);
 function makeActor(ch) {
   const maxhp = ch.hp || 110;
   return { c: ch, x: W / 2, y: GY, tx: W / 2, ty: GY, vy: 0, face: 1, hp: maxhp, max: maxhp, size: 1, s: ch.base || 1, onG: true, walk: 0,
-    atk: -1, atkDur: 0.25, cdA: 0, cdS: 0, cdH: 0, cdR: 0, mega: 3, inv: 0, dash: 0, dashHit: null, dead: false, respawn: 0 };
+    atk: -1, atkDur: 0.25, cdA: 0, cdS: 0, cdH: 0, cdR: 0, mega: 3, inv: 0, dash: 0, dashHit: null, dead: false, respawn: 0, ride: false };
+}
+// Playing together: a normal hero can ride on a friend who is a Cerberus, Pegasus or Vleesetend paard.
+const saddle = m => 74 * m.s;
+function toggleRide() {
+  if (!G || G.over || !coop()) return;
+  const p = G.p, m = G.mate;
+  if (p.ride) { p.ride = false; p.vy = -420; p.onG = false; float(p.x, p.y - aH(p), 'Afgestapt', '#9cff9c', 20); return; }
+  if (!m || m.dead || p.dead || !m.c.mount || p.c.mount) return;
+  p.ride = true; burst(m.x, m.y - saddle(m), '#ffd27a', 16, 200, 0);
+  banner('Je rijdt op ' + NET.mateNick + '!', 'Springen = afstappen');
 }
 function newGame(ch) {
   char = ch;
@@ -834,7 +887,7 @@ function newGame(ch) {
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
     realm: 'wereld', p: makeActor(ch), mate: oldMate };
   if (oldMate) { oldMate.dead = false; oldMate.dash = 0; }
-  if (coop()) G.p.x = isGuest() ? W / 2 + 70 : W / 2 - 70;
+  G.p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35;
   banner(REALMS.wereld, coop() ? 'Samen met ' + NET.mateNick + '!' : 'Er komen monsters aan!');
   $('#over').hidden = true; paused = false;
   $('#spcName').textContent = ch.spc;
@@ -856,11 +909,13 @@ function makeEnemy(type, x, y, face) {
   e.max = e.hp; return e;
 }
 function spawnEnemy(type, side) {
-  const d = ETYPES[type]; side = side || (Math.random() < 0.5 ? -1 : 1);
+  const d = ETYPES[type]; side = side || (coop() ? (Math.random() < 0.5 ? -1 : 1) : 1); // alone: monsters only come from the right
   const e = makeEnemy(type, side < 0 ? -70 : W + 70, d.fly ? rnd(220, 320) : GY, -side);
   if (d.boss) { G.bossOut = true; banner(d.name, 'Een baas komt eraan!'); G.shake = 0.5; }
   G.enemies.push(e); return e;
 }
+// There is always one giant among the monsters: Reus against gods, a Cycloop against monsters.
+const giantType = () => char.team === 'monster' ? 'cycloop' : 'reus';
 function enemyPool() {
   const k = G.kills;
   if (char.team === 'monster') return k < 6 ? ['hermes', 'hermes', 'apollo'] : ['hermes', 'apollo', 'ares', 'ares'];
@@ -944,7 +999,7 @@ function doAttack(a = G.p, rep = false) {
   });
 }
 const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5, atlas: 1.3, brontes: 1.3, briareus: 1.2, medusa: 2.4, minotaurus: 1.4,
-  oceanus: 1.6, prometheus: 1.0, cerberus: 0.9, pegasus: 1.0, reus: 1.2, echidna: 1.1 };
+  oceanus: 1.6, prometheus: 1.0, cerberus: 0.9, pegasus: 1.0, reus: 1.2, echidna: 1.1, hermes: 1.2, hyperion: 1.2, paard: 1.0, hydra: 1.0 };
 function doSpecial(a = G.p, rep = false) {
   if (!ready(a, rep, 'cdS')) return;
   const id = a.c.id;
@@ -1000,6 +1055,24 @@ function doSpecial(a = G.p, rep = false) {
         const r = 170 * a.s; areaHit(a.x - a.face * 20, a.x + a.face * r, a.y - aH(a), a.y + 4, 34 * aMul(a), { knock: a.face * 520 });
         G.shake = Math.max(G.shake, 0.22); burst(a.x + a.face * r * 0.6, GY, '#a1887f', 18, 260);
       });
+      break;
+    case 'hermes': a.dash = 0.3; a.dashHit = new Set(); float(a.x, a.y - aH(a) - 10, 'ZOEF!', '#c8fff0', 20); break;
+    case 'hyperion': {
+      const len = 560, ox = a.x;
+      for (const e of G.enemies) if (!e.dead && (e.x - ox) * f > 0 && Math.abs(e.x - ox) < len && Math.abs((e.y - e.h / 2) - cy) < 90) hurtEnemy(e, 26 * m, { col: '#ffe14d' });
+      G.fx.push({ t: 0, dur: 0.35, draw(c, k) { c.fillStyle = `rgba(255,230,90,${0.85 * (1 - k)})`; c.fillRect(Math.min(ox, ox + f * len), cy - 22 * s, len, 44 * s); c.fillStyle = `rgba(255,255,255,${1 - k})`; c.fillRect(Math.min(ox, ox + f * len), cy - 7 * s, len, 14 * s); } });
+      break;
+    }
+    case 'paard':
+      later(0.08, () => {
+        const r = 95 * a.s;
+        areaHit(a.x, a.x + a.face * r, a.y - aH(a), a.y, 18 * aMul(a), { knock: a.face * 200 });
+        areaHit(a.x - a.face * r, a.x, a.y - aH(a) * 0.6, a.y, 18 * aMul(a), { knock: -a.face * 420 });
+        float(a.x + a.face * r * 0.7, a.y - aH(a) * 0.8, 'HAP', '#ff9a9a', 16); float(a.x - a.face * r * 0.7, a.y - aH(a) * 0.4, 'TRAP', '#ffd27a', 16);
+      });
+      break;
+    case 'hydra':
+      for (const vy of [-140, 0, 140]) proj({ x: cx, y: cy, vx: f * 600, vy, r: 12 * s, dmg: 14 * m, kind: 'poison', life: 0.9 });
       break;
     case 'echidna':
       for (let i = 0; i < 3; i++) proj({ x: cx, y: cy, vx: f * (360 + i * 150), vy: -380 - i * 40, grav: 1100, r: 11 * s, dmg: 20 * m, kind: 'poison', explode: 60 * s, life: 2.5 });
@@ -1138,10 +1211,27 @@ function doMega(a = G.p, rep = false) {
       banner((rep ? NET.mateNick + ': ' : '') + 'Monsterkinderen!', 'De kinderen van Echidna komen helpen');
       if (!isGuest()) {
         const kids = [HELPDEF.Hydra, HELPDEF.Harpijen, HELPDEF.Harpijen, HELPDEF.Hydra];
-        kids.forEach((h, i) => G.helpers.push(Object.assign({ x: a.x - a.face * (60 + i * 40), y: h.fly ? GY - 200 - i * 30 : GY, t: rnd(0, 3), life: 14, cd: 0.4 + i * 0.2, face: a.face, off: (i + 1) * 60, owner: a }, h)));
+        kids.forEach((h, i) => G.helpers.push(Object.assign({ x: a.x - a.face * (60 + i * 40), y: h.fly ? GY - 200 - i * 30 : GY, t: rnd(0, 3), life: 25, cd: 0.4 + i * 0.2, face: a.face, off: (i + 1) * 60, owner: a }, h)));
       }
       break;
     }
+    case 'hermes':
+      for (let i = 0; i < 3; i++) later(i * 0.7, () => { const d = i % 2 ? -f : f; moverFx({ x: d > 0 ? -80 : W + 80, dir: d, spd: 1400, dmg: 55 * m, width: 50, knock: d * 300, draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.globalAlpha = 0.35; c.scale(me.dir * 1.1, 1.1); c.translate(-40, 0); drawFigure(c, MONSTER_LOOKS.hermes, { walk: me.t * 30 }); c.restore(); c.save(); c.translate(me.x, me.y); c.scale(me.dir * 1.1, 1.1); drawFigure(c, MONSTER_LOOKS.hermes, { walk: me.t * 30 }); c.restore(); } }); });
+      break;
+    case 'hyperion':
+      G.flash = 0.9;
+      for (const e of G.enemies) if (!e.dead) hurtEnemy(e, 70 * m, { col: '#ffe14d' });
+      if (a === G.p) { a.hp = Math.min(a.max, a.hp + 25); float(a.x, a.y - aH(a) - 20, '+25', '#7dff9a', 22); }
+      G.fx.push({ t: 0, dur: 1.6, draw(c, k) { const y = GY + 60 - k * 360; c.globalAlpha = k > 0.7 ? (1 - k) / 0.3 : 1; c.fillStyle = 'rgba(255,230,120,.35)'; circle(c, W / 2, y, 220); c.fillStyle = '#ffe14d'; circle(c, W / 2, y, 120); c.fillStyle = '#fff7d6'; circle(c, W / 2, y, 80); c.globalAlpha = 1; } });
+      break;
+    case 'paard':
+      for (let i = 0; i < 5; i++) later(i * 0.2, () => moverFx({ x: f > 0 ? -100 : W + 100, dir: f, spd: rnd(640, 780), dmg: 55 * m, width: 60, knock: f * 500, draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.scale(me.dir * 0.95, 0.95); drawHorseHero(c, a.c.look, { t: me.t, walk: me.t * 14 }); c.restore(); } }));
+      break;
+    case 'hydra':
+      if (a === G.p) { a.hp = Math.min(a.max, a.hp + 40); float(a.x, a.y - aH(a) - 20, '+40', '#7dff9a', 22); }
+      for (let i = 0; i < 9; i++) later(i * 0.08, () => { const d = i % 2 ? 1 : -1; proj({ x: a.x, y: a.y - aH(a) * 0.8, vx: d * rnd(250, 650), vy: rnd(-650, -420), grav: 1100, r: 13, dmg: 40 * m, kind: 'poison', explode: 70, life: 3 }); });
+      banner((rep ? NET.mateNick + ': ' : '') + 'Nieuwe koppen!', 'Hak er één af, er groeien er twee terug');
+      break;
     case 'minotaurus':
       for (let i = 0; i < 6; i++) later(i * 0.22, () => moverFx({ x: f > 0 ? -100 : W + 100, dir: f, spd: rnd(620, 760), dmg: 60 * m, width: 60, knock: f * 500, y: GY - rnd(0, 20), draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.scale(me.dir * 1.2, 1.2); drawBull(c, me.t); c.restore(); } }));
       break;
@@ -1182,7 +1272,7 @@ function goRealm(a = G.p, rep = false) {
 function arriveRealm(dest, who) {
   G.realm = dest;
   G.fx.push({ t: 0, dur: 0.6, draw(c, k) { c.fillStyle = `rgba(255,255,255,${1 - k})`; c.fillRect(0, 0, W, H); } });
-  const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W / 2; p.y = GY - 200; p.vy = 0;
+  const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35; p.face = 1; p.y = GY - 200; p.vy = 0;
   const whose = who && who !== G.p ? NET.mateNick + ' neemt je mee. ' : '';
   banner(REALMS[dest], dest === 'wereld' ? whose + 'Terug op aarde' : whose + 'Hier word je langzaam beter');
 }
@@ -1199,13 +1289,13 @@ function callHelp(a = G.p, rep = false, name = null) {
   burst(a.x, a.y - 60, '#ffd27a', 20, 260, 0);
   if (isGuest()) return; // helpers live in the partner's game and show up from there
   const n = h.n || 1;
-  for (let i = 0; i < n; i++) G.helpers.push(Object.assign({ x: a.x - a.face * (60 + i * 40), y: h.fly ? GY - 200 - i * 30 : GY, t: rnd(0, 3), life: 12, cd: 0.4 + i * 0.2, face: a.face, off: (i + 1) * 70, owner: a }, h));
+  for (let i = 0; i < n; i++) G.helpers.push(Object.assign({ x: a.x - a.face * (60 + i * 40), y: h.fly ? GY - 200 - i * 30 : GY, t: rnd(0, 3), life: 25, cd: 0.4 + i * 0.2, face: a.face, off: (i + 1) * 70, owner: a }, h));
 }
 
 /* ---------- input ---------- */
 const KEYMAP = { arrowleft:'left', a:'left', arrowright:'right', d:'right', arrowup:'jump', w:'jump', ' ':'jump', arrowdown:'down', s:'down' };
-const ACTS = { atk: () => doAttack(), spc: () => doSpecial(), mega: () => doMega(), size: () => cycleSize(), realm: () => goRealm(), help: () => callHelp() };
-const ACTKEY = { j: ACTS.atk, k: ACTS.spc, l: ACTS.mega, g: ACTS.size, r: ACTS.realm, h: ACTS.help };
+const ACTS = { atk: () => doAttack(), spc: () => doSpecial(), mega: () => doMega(), size: () => cycleSize(), realm: () => goRealm(), help: () => callHelp(), ride: () => toggleRide() };
+const ACTKEY = { j: ACTS.atk, k: ACTS.spc, l: ACTS.mega, g: ACTS.size, r: ACTS.realm, h: ACTS.help, e: ACTS.ride };
 addEventListener('keydown', e => {
   if (!G || $('#play').hidden || e.target.closest('input,select,textarea')) return;
   const k = e.key.toLowerCase();
@@ -1245,9 +1335,14 @@ function update(dt) {
     if (p.dead) {
       p.respawn -= dt;
       if (p.respawn <= 0) { p.dead = false; p.hp = Math.round(p.max * 0.6); p.inv = 2; p.y = GY - 150; float(p.x, p.y - aH(p), 'Terug!', '#9cff9c', 26); }
+    } else if (p.ride) {
+      const J = keys.jump || hold.jump;
+      if (!m || m.dead || !m.c.mount || (J && !p.rideJ)) toggleRide();
+      else { p.x = clamp(m.x - m.face * 6 * m.s, 30, W - 30); p.y = m.y - saddle(m); p.vy = 0; p.onG = true; p.face = m.face; p.walk *= 0.8; }
+      p.rideJ = J;
     } else {
       const L = keys.left || hold.left, Rr = keys.right || hold.right, J = keys.jump || hold.jump;
-      const spd = 290 * [1.35, 1, 0.82][p.size];
+      const spd = 290 * [1.35, 1, 0.82][p.size] * (p.c.speed || 1);
       let vx = 0; if (L) vx -= spd; if (Rr) vx += spd;
       if (vx) { p.face = sign(vx); p.walk += dt * 11; } else p.walk *= 0.8;
       if (p.dash > 0) {
@@ -1259,22 +1354,30 @@ function update(dt) {
       if (J && p.onG) { p.vy = -640 * [0.9, 1, 1.12][p.size]; p.onG = false; }
       else if (J && p.c.fly && p.vy > -120) { p.vy = Math.max(p.vy - 2900 * dt, -260); if (p.y < 150) p.vy = Math.max(p.vy, 0); }
       if ((keys.down || hold.down) && !p.onG) p.vy = Math.max(p.vy, 900); // fall fast
+      // Flying heroes float in the air by themselves, so your thumb is free to steer left and right.
+      p.glide = p.c.fly && !p.onG && !(keys.down || hold.down);
     }
-    p.vy += 1700 * dt; p.y += p.vy * dt;
-    if (p.y >= GY) { p.y = GY; p.vy = 0; p.onG = true; }
+    if (!p.ride) {
+      p.vy += 1700 * dt; if (p.glide && !p.dead) p.vy = Math.min(p.vy, 45);
+      p.y += p.vy * dt;
+      if (p.y >= GY) { p.y = GY; p.vy = 0; p.onG = true; }
+    }
     if (p.atk >= 0) { p.atk += dt / p.atkDur; if (p.atk >= 1) p.atk = -1; }
     if (G.realm !== 'wereld' && !p.dead && p.hp < p.max) p.hp = Math.min(p.max, p.hp + 3 * dt);
     if (!guest) {
       G.spawnT -= dt;
-      const diff = 1 + G.kills / 25, alive = G.enemies.filter(e => !e.dead).length, extra = coop() ? 3 : 0;
+      const diff = 1 + G.kills / 25, live = G.enemies.filter(e => !e.dead), alive = live.length;
+      // Together: up to 10 monsters. Alone: fewer (2 at the start, at most 4).
+      const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(4, 2 + Math.floor(G.kills / 30));
       if (G.spawnT <= 0 && G.timeStop <= 0) {
-        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.3, 3.4 / Math.sqrt(diff));
+        G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.8, 3.6 / Math.sqrt(diff));
         if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(char.team === 'monster' ? 'bosszeus' : 'typhon');
-        else if (alive < Math.min(coop() ? 10 : 7, 2 + extra + Math.floor(diff))) spawnEnemy(pick(enemyPool()));
+        else if (alive < cap) spawnEnemy(live.some(e => e.d.giant) ? pick(enemyPool()) : giantType());
       }
       if (coop() && p.dead && m && m.dead) gameOver();
     }
   }
+  if (m && m.ride && p.c.mount && !p.dead) { m.x = m.tx = p.x - p.face * 6 * p.s; m.y = m.ty = p.y - saddle(p); m.face = p.face; }
   if (guest) updateEnemiesGuest(dt); else updateEnemiesHost(dt);
   // helpers
   for (const h of G.helpers) {
@@ -1509,8 +1612,10 @@ function render() {
   for (const k of G.pickups) { c.save(); c.translate(k.x, k.y + Math.sin(k.t * 5) * 3); c.fillStyle = '#ffd27a'; circle(c, 0, 0, 11); c.fillStyle = '#fff6d0'; circle(c, -3, -3, 4); c.restore(); }
   for (const e of G.enemies) drawEnemy(c, e);
   for (const h of G.helpers) drawHelper(c, h);
-  if (coop() && G.mate) drawActor(c, G.mate, NET.mateNick, '#9fe0ff', false);
+  const drawMate = () => { if (coop() && G.mate) drawActor(c, G.mate, NET.mateNick, '#9fe0ff', false); };
+  if (!(G.mate && G.mate.ride)) drawMate();
   if (!G.over || Math.floor(G.t * 4) % 2) drawActor(c, G.p, '▼ ' + (coop() ? (NET.my.n || 'Jij') : char.name), '#ffe9a8', true);
+  if (G.mate && G.mate.ride) drawMate();
   for (const q of G.proj) drawProj(c, q);
   for (const q of G.netProj) drawProj(c, q);
   for (const f of G.fx) f.draw(c, f.t / f.dur);
@@ -1538,6 +1643,9 @@ function updateButtons() {
   $('#megaLeft').textContent = 'toets L · nog ' + p.mega;
   $('#sizeName').textContent = 'Nu: ' + SIZE_NAMES[p.size];
   $('#realmName').textContent = G.realm === 'wereld' ? 'Naar mijn rijk' : 'Terug naar aarde';
+  const m = coop() ? G.mate : null, canRide = !!(m && m.c.mount && !p.c.mount);
+  $('.c-ride').hidden = !canRide;
+  if (canRide) $('#rideName').textContent = p.ride ? 'Afstappen' : 'Rijden op ' + m.c.name;
 }
 
 /* ---------- playing together ---------- */
@@ -1555,7 +1663,7 @@ function publish(dt) {
   if (!NET.room || !G) return;
   NET.pubT -= dt; if (NET.pubT > 0) return; NET.pubT = 0.05;
   const p = G.p;
-  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, acts: NET.acts } };
+  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, rd: p.ride ? 1 : 0, acts: NET.acts } };
   if (NET.role === 'host') {
     out.w = snapshot();
     while (JSON.stringify(out).length > 3800 && (out.w.pj.length || out.w.en.length)) { if (out.w.pj.length) out.w.pj.pop(); else out.w.en.pop(); }
@@ -1580,7 +1688,7 @@ function applyRemote(pr) {
   const m = G.mate;
   m.tx = clamp(num(pl.x, m.tx), 0, W); m.ty = clamp(num(pl.y, m.ty), -500, GY);
   m.face = num(pl.f, 1) < 0 ? -1 : 1; m.size = clamp(num(pl.sz, 1) | 0, 0, 2);
-  m.max = clamp(num(pl.mx, m.max), 1, 999); m.hp = clamp(num(pl.hp, m.hp), 0, m.max); m.dead = !!pl.dd;
+  m.max = clamp(num(pl.mx, m.max), 1, 999); m.hp = clamp(num(pl.hp, m.hp), 0, m.max); m.dead = !!pl.dd; m.ride = !!pl.rd;
   if (typeof pl.n === 'string' && pl.n.trim()) NET.mateNick = pl.n.trim().slice(0, 14);
   if (Array.isArray(pl.acts)) for (const a of pl.acts) {
     if (!a || typeof a !== 'object' || !(num(a.i, 0) > NET.lastSeq)) continue;

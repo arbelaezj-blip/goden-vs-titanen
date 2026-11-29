@@ -196,6 +196,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
           <button class="ctl c-move p-right" data-hold="right" aria-label="Naar rechts">▶</button>
         </div>
         <button class="small-btn hero-btn" id="backBtn" type="button" hidden>Andere held kiezen</button>
+        <button class="small-btn hero-btn" id="soundBtn" type="button" aria-pressed="true">Geluid: aan (M)</button>
       </div>
       <div class="acts">
         <button class="ctl c-atk" data-act="atk">Aanval<small>toets J</small></button>
@@ -894,7 +895,7 @@ function toggleRide() {
   banner('Je rijdt op ' + NET.mateNick + '!', 'Springen = afstappen');
 }
 function newGame(ch) {
-  char = ch;
+  char = ch; Music.start();
   const oldMate = G && coop() ? G.mate : null;
   G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
@@ -980,6 +981,7 @@ function hurtPlayer(dmg) {
 }
 function gameOver() {
   if (G.over) return;
+  Music.stop();
   G.over = true;
   const who = vsGods() ? 'goden' : 'monsters';
   $('#overTitle').textContent = 'Verslagen!';
@@ -1032,7 +1034,8 @@ const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5,
 function doSpecial(a = G.p, rep = false) {
   if (!ready(a, rep, 'cdS')) return;
   const id = a.c.id;
-  if (!rep) { a.cdS = SPC_CD[id] || 1; sendAct('spc'); }
+  if (!rep) { a.cdS = SPC_CD[id] || 1; sendAct('spc'); say(a.c.spc); }
+  float(a.x, a.y - aH(a) - 34, a.c.spc + '!', '#ffe9a8', 22);
   const s = a.s, f = a.face, m = aMul(a), cx = a.x + f * 30 * s, cy = a.y - aH(a) * 0.66;
   a.atk = 0; a.atkDur = 0.3;
   switch (id) {
@@ -1138,6 +1141,7 @@ function doMega(a = G.p, rep = false) {
   a.atk = 0; a.atkDur = 0.4; G.flash = 0.25;
   const f = a.face, m = aMul(a);
   banner((rep ? NET.mateNick + ': ' : '') + a.c.mega + '!', '');
+  if (!rep) say(a.c.mega + '!', true);
   switch (a.c.id) {
     case 'zeus':
       for (let i = 0; i < 16; i++) later(i * 0.09, () => {
@@ -1333,7 +1337,8 @@ addEventListener('keydown', e => {
   if (!G || $('#play').hidden || e.target.closest('input,select,textarea')) return;
   const k = e.key.toLowerCase();
   if (KEYMAP[k]) { keys[KEYMAP[k]] = true; e.preventDefault(); }
-  if (k === 'p' && !G.over && !coop()) { paused = !paused; e.preventDefault(); }
+  if (k === 'p' && !G.over && !coop()) { paused = !paused; if (paused) Music.stop(); else Music.start(); e.preventDefault(); }
+  if (k === 'm') toggleSound();
   if (ACTKEY[k] && !e.repeat) { ACTKEY[k](); e.preventDefault(); }
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); if (KEYMAP[k]) keys[KEYMAP[k]] = false; });
@@ -1965,6 +1970,65 @@ function loop(now) {
 requestAnimationFrame(loop);
 
 /* ---------- select screen ---------- */
+/* ---------- sound: an own little battle song (made with Web Audio) and the attack names spoken out loud ---------- */
+let soundOn = true; try { soundOn = localStorage.getItem('gvt-sound') !== 'off'; } catch (_) {}
+const Music = (() => {
+  let ac = null, master = null, timer = null, step = 0, next = 0, noise = null;
+  const BPM = 132, ST = 60 / BPM / 2; // eighth notes
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // A minor, F, C, G — two times, the second time with a higher tune
+  const CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]];
+  const TUNE = [76, -1, 74, 72, 74, -1, 76, -1, 72, -1, 69, 72, 71, -1, 67, -1,
+                69, 72, 76, -1, 77, 76, 74, -1, 72, 74, 76, 79, 76, -1, -1, -1];
+  function tone(type, f, t, dur, vol, cut) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = o; if (cut) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); node = fl; }
+    node.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+  }
+  function drum(t, kick) {
+    if (kick) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.15); g.gain.setValueAtTime(0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.2); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.25); return; }
+    const src = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter(); src.buffer = noise; fl.type = 'highpass'; fl.frequency.value = 1500;
+    g.gain.setValueAtTime(0.35, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12); src.connect(fl); fl.connect(g); g.connect(master); src.start(t); src.stop(t + 0.15);
+  }
+  function play(i, t) {
+    const bar = Math.floor(i / 8) % 8, s8 = i % 8, ch = CH[bar % 4];
+    if (s8 % 2 === 0) tone('triangle', hz(ch[0] - 12), t, ST * 1.8, 0.5);
+    tone('square', hz(ch[s8 % 3] + (s8 >= 4 ? 12 : 0)), t, ST * 0.8, 0.06, 2200);
+    if (s8 === 0 || s8 === 4) drum(t, true); if (s8 === 2 || s8 === 6) drum(t, false);
+    const n = TUNE[i % 32]; if (bar >= 4 && n > 0) tone('sawtooth', hz(n), t, ST * 1.7, 0.12, 1800);
+  }
+  function tick() { while (next < ac.currentTime + 0.25) { play(step++, next); next += ST; } }
+  return {
+    start() {
+      if (!soundOn) return;
+      try {
+        if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = 0.16; master.connect(ac.destination);
+          noise = ac.createBuffer(1, ac.sampleRate * 0.2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+        ac.resume(); if (!timer) { step = 0; next = ac.currentTime + 0.05; timer = setInterval(tick, 60); }
+      } catch (_) {}
+    },
+    stop() { if (timer) { clearInterval(timer); timer = null; } },
+  };
+})();
+function say(text, important) {
+  if (!soundOn || !window.speechSynthesis) return;
+  try {
+    const ss = window.speechSynthesis;
+    if (ss.speaking) { if (!important) return; ss.cancel(); }
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'nl-NL'; u.rate = 1.1; u.pitch = 0.8; u.volume = 1;
+    const v = ss.getVoices().find(x => /^nl/i.test(x.lang)); if (v) u.voice = v;
+    ss.speak(u);
+  } catch (_) {}
+}
+function showSound() { const b = $('#soundBtn'); b.textContent = 'Geluid: ' + (soundOn ? 'aan' : 'uit') + ' (M)'; b.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
+function toggleSound() {
+  soundOn = !soundOn; try { localStorage.setItem('gvt-sound', soundOn ? 'on' : 'off'); } catch (_) {}
+  if (soundOn && G && !G.over) Music.start(); else { Music.stop(); try { window.speechSynthesis && speechSynthesis.cancel(); } catch (_) {} }
+  showSound();
+}
+$('#soundBtn').addEventListener('click', toggleSound);
+showSound();
 function showVS() { document.querySelectorAll('[data-vs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vs === VS ? 'true' : 'false')); }
 document.querySelectorAll('[data-vs]').forEach(b => b.addEventListener('click', () => { VS = b.dataset.vs; try { localStorage.setItem('gvt-vs', VS); } catch (_) {} showVS(); }));
 showVS();
@@ -1989,11 +2053,12 @@ function buildSelect() {
   }
 }
 function start(ch) {
+  Music.start();
   $('#select').hidden = true; $('#play').hidden = false; $('#backBtn').hidden = false; document.body.classList.add('playing');
   newGame(ch); last = performance.now();
   $('.stage').scrollIntoView({ block: 'nearest' });
 }
-function toSelect() { leaveCoop(); $('#select').hidden = false; $('#play').hidden = true; $('#backBtn').hidden = true; document.body.classList.remove('playing'); G = null; }
+function toSelect() { Music.stop(); leaveCoop(); $('#select').hidden = false; $('#play').hidden = true; $('#backBtn').hidden = true; document.body.classList.remove('playing'); G = null; }
 $('#backBtn').addEventListener('click', toSelect);
 $('#otherBtn').addEventListener('click', toSelect);
 $('#againBtn').addEventListener('click', () => {

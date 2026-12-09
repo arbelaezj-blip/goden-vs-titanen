@@ -2318,17 +2318,22 @@ const Music = (() => {
     swish: () => nz('bandpass', 3500, 700, 0, 0.03, 0.02, 0.12, 0.9, 1.5),
     // one bite that sounds like "HAP": a short growly "ha" from the open mouth, then the jaws slam shut with a click of teeth.
     // i = which head (each of Cerberus' three heads sounds a little different), t0 = when
+    // one bite of a real dog: a short rough bark ("haf!") that snaps shut with the teeth clacking together.
+    // i = which head (each of Cerberus' three heads sounds a little different), t0 = when
     hap: (i = 0, t0 = 0) => {
-      const p = [1, 1.2, 0.86][i % 3], t = ac.currentTime + t0;
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth';
-      const v = t + 0.035; // first the breathy "h", then the open "aa"
-      o.frequency.setValueAtTime(190 * p, v); o.frequency.linearRampToValueAtTime(150 * p, v + 0.12);
-      for (const [fq, q, gn] of [[850, 6, 1], [1300, 7, 0.7], [2700, 8, 0.35]]) { const b = ac.createBiquadFilter(), bg = ac.createGain(); b.type = 'bandpass'; b.frequency.value = fq * p; b.Q.value = q; bg.gain.value = gn; o.connect(b); b.connect(bg); bg.connect(g); }
-      g.gain.setValueAtTime(0.0001, t); g.gain.setValueAtTime(0.0001, v); g.gain.linearRampToValueAtTime(3.2, v + 0.015); g.gain.setValueAtTime(3.2, v + 0.1); g.gain.linearRampToValueAtTime(0.0001, v + 0.115);
-      g.connect(dry); o.start(t); o.stop(v + 0.13);
-      nz('bandpass', 1300 * p, 1000 * p, t0, 0.01, 0.025, 0.02, 1.2, 1.2, dry); // the breath of the "h"
-      nz('highpass', 3800, 2500, t0 + 0.15, 0.001, 0.008, 0.04, 1.8, 0.7, dry); // teeth clack together
-      osc('sine', 300 * p, 60, t0 + 0.15, 0.09, 1.3, dry); // jaws shut hard: "p"
+      const p = [1, 1.18, 0.85][i % 3], t = ac.currentTime + t0;
+      // the bark: a growly voice that jumps up and drops fast, made rough by distortion
+      const o = ac.createOscillator(), o2 = ac.createOscillator(), sh = ac.createWaveShaper(), bp = ac.createBiquadFilter(), g = ac.createGain();
+      const cv = new Float32Array(512); for (let k = 0; k < 512; k++) { const x = k / 255.5 - 1; cv[k] = Math.tanh(5 * x); } sh.curve = cv;
+      o.type = 'sawtooth'; o2.type = 'square';
+      for (const [os, m] of [[o, 1], [o2, 1.51]]) { os.frequency.setValueAtTime(380 * p * m, t); os.frequency.linearRampToValueAtTime(520 * p * m, t + 0.02); os.frequency.exponentialRampToValueAtTime(210 * p * m, t + 0.11); os.connect(sh); }
+      bp.type = 'bandpass'; bp.frequency.value = 1100 * p; bp.Q.value = 1.1; sh.connect(bp); bp.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + 0.008); g.gain.exponentialRampToValueAtTime(0.25, t + 0.07); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      g.connect(dry); o.start(t); o2.start(t); o.stop(t + 0.14); o2.stop(t + 0.14);
+      nz('bandpass', 1800 * p, 700 * p, t0, 0.004, 0.03, 0.06, 1.0, 0.9, dry); // the rough breath in the bark
+      nz('highpass', 4200, 3000, t0 + 0.12, 0.001, 0.006, 0.03, 2.0, 0.8, dry); // teeth clack together: HAP
+      nz('bandpass', 1600, 900, t0 + 0.12, 0.001, 0.01, 0.03, 1.2, 2, dry);
+      osc('sine', 260 * p, 70, t0 + 0.12, 0.07, 1.1, dry); // jaws shut hard
     },
     hap3: () => { const n = ac.currentTime; if (n - (SFX.lastHap3 || 0) < 0.7) return; SFX.lastHap3 = n; for (let i = 0; i < 3; i++) SFX.hap(i, i * 0.26); },
     // the giant's club: a heavy BOEM on the ground

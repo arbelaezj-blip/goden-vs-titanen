@@ -170,16 +170,6 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
       <button type="button" data-vs="goden">Tegen goden</button>
       <small>Team goden: goden en goede monsters. Team titanen: titanen en slechte monsters. Normaal vecht team goden tegen monsters en team titanen tegen goden.</small>
     </div>
-    <div class="team-bar" role="group" aria-label="In welke wereld vecht je?">
-      <b>In welke wereld?</b>
-      <button type="button" data-world="reis">Op reis door alle werelden</button>
-      <button type="button" data-world="wereld">Griekenland</button>
-      <button type="button" data-world="ijs">IJsland</button>
-      <button type="button" data-world="woestijn">Woestijn</button>
-      <button type="button" data-world="vulkaan">Vulkaan</button>
-      <button type="button" data-world="sterren">Sterrenhemel</button>
-      <small>Op reis: na elke 15 verslagen vijanden ga je naar een nieuwe wereld. Samen spelen: de wereld van wie uitnodigt telt.</small>
-    </div>
     <p class="intro">Kies wie je wilt zijn. Er komen steeds vijanden op je af, waar je ook bent. Versla ze met je aanval, je speciale aanval en je mega-aanval. Word groot of klein, roep hulp van andere goden, en ga naar je eigen rijk.</p>
     <div id="groups"></div>
   </section>
@@ -218,7 +208,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
         <button class="ctl c-ride" data-act="ride" hidden><span id="rideName">Rijden</span><small>toets E</small></button>
       </div>
     </div>
-    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus, Pegasus of het vleesetende paard? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
+    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus of Pegasus? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
   </section>
 </div>
 
@@ -299,18 +289,10 @@ const CHARS = [
     look:{ robe:'#6d4c41', trim:'#a1887f', skin:'#b08968', hair:'#3e2723', beard:'#3e2723', head:'none', prop:'club', muscles:true, fur:true } },
   { id:'echidna', name:'Echidna', group:'slecht', desc:'Half vrouw, half slang. Moeder van de monsters', realm:'grot', spc:'Gifspuug', mega:'Monsterkinderen', team:'monster', hp:120,
     look:{ robe:'#6c3483', trim:'#2ecc71', skin:'#d7b9a0', hair:'#1b2631', head:'snakecrown', prop:'none', tail:'#239b56', belly:'#c7e9b0' } },
-  { id:'hermes', name:'Hermes', group:'goden', desc:'Boodschapper van de goden, met vleugelschoenen. Supersnel!', realm:'olympus', spc:'Vliegensvlug', mega:'Bliksemsnel', speed:1.3, hp:100,
-    look:{ robe:'#e8f6f3', trim:'#16a085', skin:'#f1c9a0', hair:'#c9a227', head:'wing', prop:'staff' } },
   { id:'hyperion', name:'Hyperion', group:'titanen', desc:'Titaan van het licht, vader van de zon', realm:'zon', spc:'Zonnestraal', mega:'Zonsopgang', base:1.15, hp:130,
     look:{ robe:'#f1c40f', trim:'#fff3b0', skin:'#e0ac69', hair:'#f39c12', beard:'#e67e22', head:'crown', prop:'sun' } },
-  { id:'paard', name:'Vleesetend paard', group:'goed', desc:'Wild paard van koning Diomedes. Eet vlees en trapt hard!', realm:'stallen', spc:'Trap en hap', mega:'Wilde kudde', base:1.1, hp:135, mount:true,
-    look:{ body:'horse', coat:'#5b2c1f', mane:'#151515', eye:'#ff2a2a', fangs:true, card:0.72, top:1.35 } },
-  { id:'hydra', name:'Hydra', group:'slecht', desc:'Slang met veel koppen. Hak er één af en er groeien er twee terug', realm:'moeras', spc:'Gifadem', mega:'Nieuwe koppen', team:'monster', base:1.35, hp:150,
-    look:{ body:'hydra', coat:'#2e8b57', card:1.1, top:1.0 } },
-  { id:'artemis', name:'Artemis', group:'goden', desc:'Godin van de jacht en de maan. Haar zilveren pijlen missen nooit', realm:'bos', spc:'Zilveren pijlen', mega:'Maanjacht', speed:1.1, hp:105,
-    look:{ robe:'#e3ecf2', trim:'#8e7cc3', skin:'#f1c9a0', hair:'#5d4037', longHair:true, lips:true, head:'moon', prop:'bow', quiver:true } },
-  { id:'persephone', name:'Persephone', group:'goden', desc:'Koningin van de onderwereld, de vrouw van Hades. Zij brengt de lente', realm:'lentetuin', spc:'Doornranken', mega:'Lentebloei', hp:110,
-    look:{ robe:'#5b2c6f', trim:'#f8a5c2', skin:'#f3d2b3', hair:'#2b1a12', longHair:true, lips:true, head:'flowers', prop:'flowerstaff' } },
+  { id:'harpijen', name:'Harpijen', group:'slecht', desc:'Drie vliegende vogelvrouwen. Ze schieten scherpe veren! Spring en ze zweven', realm:'eiland', spc:'Verenregen', mega:'Harpijenstorm', team:'monster', base:1.05, hp:120, fly:true,
+    look:{ body:'harpies', coat:'#7b5233', card:0.8, top:1.15 } },
   { id:'hera', name:'Hera', group:'goden', desc:'Koningin van de goden, de vrouw van Zeus. Haar dier is de pauw', realm:'olympus', spc:'Pauwenveren', mega:'Pauwenstaart', hp:115,
     look:{ robe:'#f5eef8', trim:'#2471a3', skin:'#f1c9a0', hair:'#3b2412', longHair:true, lips:true, head:'diadem', prop:'scepter' } },
 ];
@@ -391,6 +373,13 @@ function drawProp(c, k, x, y, ang) {
 function drawFigure(c, L, o = {}) {
   if (L.body === 'dog') return drawDogHero(c, L, o);
   if (L.body === 'horse') return drawHorseHero(c, L, o);
+  if (L.body === 'harpies') { // three harpies flying together
+    const t = o.t || 0, atk = o.atk >= 0 ? Math.sin(o.atk * Math.PI) : 0;
+    for (const [hx, hy, ph] of [[-30, -6, 0], [30, -12, 2.1], [0, -46, 4.2]]) {
+      c.save(); c.translate(hx + atk * 8, hy + Math.sin(t * 4 + ph) * 5); c.scale(0.82, 0.82); drawHarpy(c, t + ph, L.coat); c.restore();
+    }
+    return;
+  }
   if (L.body === 'hydra') return drawHydra(c, o.t || 0, L.coat, o.atk >= 0 ? Math.sin(o.atk * Math.PI) : 0);
   const t = o.t || 0, sw = Math.sin(o.walk || 0) * 0.55, atk = o.atk == null ? -1 : o.atk;
   const skin = L.skin, dark = shade(skin, -0.22);
@@ -718,8 +707,8 @@ const REALMS = {
 // The worlds you can fight in. 'reis' = on a journey: every 15 enemies you travel to the next world.
 const WORLDS = ['wereld', 'ijs', 'woestijn', 'vulkaan', 'sterren'];
 const WORLD_EVERY = 15;
-let WORLD = 'reis'; try { WORLD = localStorage.getItem('gvt-world') || 'reis'; } catch (_) {}
-if (WORLD !== 'reis' && !WORLDS.includes(WORLD)) WORLD = 'reis';
+// No world picker any more: you always fight in Griekenland.
+const WORLD = 'wereld';
 function seeded(s) { return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
 function grad(c, y0, y1, cols) { const g = c.createLinearGradient(0, y0, 0, y1); cols.forEach((col, i) => g.addColorStop(i / (cols.length - 1), col)); return g; }
 function columns(c, x, w, n, top, bottom, col) {
@@ -727,6 +716,31 @@ function columns(c, x, w, n, top, bottom, col) {
   for (let i = 0; i < n; i++) c.fillRect(x + i * gap + gap * 0.2, top, gap * 0.45, bottom - top);
   c.fillRect(x - 6, top - 14, w + 6, 14); c.beginPath(); c.moveTo(x - 10, top - 14); c.lineTo(x + w / 2, top - 50); c.lineTo(x + w + 4, top - 14); c.fill();
   c.fillRect(x - 10, bottom, w + 14, 10);
+}
+// 3D pieces: a round column with light on the left and shade on the right, and a stone block with a top and a side
+function column3d(c, x, top, bot, w, col) {
+  const g = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  g.addColorStop(0, shade(col, -0.18)); g.addColorStop(0.3, shade(col, 0.35)); g.addColorStop(0.65, col); g.addColorStop(1, shade(col, -0.45));
+  c.fillStyle = g; c.fillRect(x - w / 2, top, w, bot - top);
+  c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 1.5; for (const dx of [-0.25, 0, 0.25]) { c.beginPath(); c.moveTo(x + dx * w, top + 4); c.lineTo(x + dx * w, bot - 4); c.stroke(); }
+  c.fillStyle = shade(col, -0.1); c.fillRect(x - w / 2 - 5, top - 8, w + 10, 8); c.fillRect(x - w / 2 - 5, bot, w + 10, 8);
+  c.fillStyle = shade(col, 0.4); c.fillRect(x - w / 2 - 5, top - 8, w + 10, 2);
+}
+function block3d(c, x, y, w, h, d, col) { // front face at (x,y) w*h, with depth d going up-right
+  c.fillStyle = col; c.fillRect(x, y, w, h);
+  c.fillStyle = shade(col, 0.3); c.beginPath(); c.moveTo(x, y); c.lineTo(x + d, y - d * 0.6); c.lineTo(x + w + d, y - d * 0.6); c.lineTo(x + w, y); c.fill();
+  c.fillStyle = shade(col, -0.3); c.beginPath(); c.moveTo(x + w, y); c.lineTo(x + w + d, y - d * 0.6); c.lineTo(x + w + d, y + h - d * 0.6); c.lineTo(x + w, y + h); c.fill();
+}
+function temple3d(c, x, w, top, bot, col) {
+  const d = 34, n = 5, roof = top - 16;
+  // side of the temple, going back into the distance
+  c.fillStyle = shade(col, -0.35); c.beginPath(); c.moveTo(x + w, roof); c.lineTo(x + w + d, roof - d * 0.6); c.lineTo(x + w + d, bot - d * 0.6); c.lineTo(x + w, bot); c.fill();
+  c.fillStyle = shade(col, -0.55); c.fillRect(x, top, w, bot - top);
+  for (let i = 0; i < n; i++) column3d(c, x + 14 + i * (w - 28) / (n - 1), top, bot, 20, col);
+  block3d(c, x - 10, roof, w + 20, 16, d, shade(col, -0.05));
+  c.fillStyle = shade(col, 0.15); c.beginPath(); c.moveTo(x - 10, roof); c.lineTo(x + w / 2, roof - 42); c.lineTo(x + w + 10, roof); c.fill();
+  c.fillStyle = shade(col, -0.25); c.beginPath(); c.moveTo(x + w / 2, roof - 42); c.lineTo(x + w / 2 + d, roof - 42 - d * 0.6); c.lineTo(x + w + 10 + d, roof - d * 0.6); c.lineTo(x + w + 10, roof); c.fill();
+  block3d(c, x - 14, bot, w + 28, 10, d, shade(col, -0.12));
 }
 function cloud(c, x, y, s, col) { c.fillStyle = col; circle(c, x, y, 26 * s); circle(c, x + 28 * s, y - 10 * s, 30 * s); circle(c, x + 58 * s, y, 24 * s); c.fillRect(x, y - 2, 58 * s, 26 * s); }
 
@@ -741,10 +755,20 @@ function makeBG(id) {
     for (let i = 0; i < 5; i++) cloud(c, R() * W, 50 + R() * 120, 0.6 + R() * 0.5, 'rgba(255,255,255,.9)');
     c.fillStyle = '#8fa9c7'; c.beginPath(); c.moveTo(0, 380); for (let x = 0; x <= W; x += 80) c.lineTo(x, 280 + R() * 80); c.lineTo(W, GY); c.lineTo(0, GY); c.fill();
     c.fillStyle = '#7cbf5a'; c.beginPath(); c.moveTo(0, 420); for (let x = 0; x <= W; x += 60) c.lineTo(x, 400 + Math.sin(x / 90) * 20); c.lineTo(W, GY); c.lineTo(0, GY); c.fill();
-    columns(c, 120, 170, 5, 330, 420, '#f3ead7');
-    c.fillStyle = '#e0d5bb'; c.fillRect(700, 390, 26, 30); c.fillRect(740, 360, 26, 60); c.fillRect(690, 418, 90, 8);
-    for (let i = 0; i < 6; i++) { const x = 400 + i * 50 + R() * 20; c.fillStyle = '#5e7d3a'; circle(c, x, 412, 14); c.fillStyle = '#6b4a2b'; c.fillRect(x - 2, 412, 4, 12); }
+    temple3d(c, 110, 180, 330, 412, '#f3ead7');
+    column3d(c, 712, 384, 420, 22, '#e0d5bb'); column3d(c, 752, 352, 420, 22, '#e0d5bb'); block3d(c, 686, 420, 92, 8, 14, '#d6caae');
+    for (let i = 0; i < 6; i++) { // round 3D bushes: light on top, dark below
+      const x = 400 + i * 50 + R() * 20, g = c.createRadialGradient(x - 5, 406, 2, x, 412, 16); g.addColorStop(0, '#93c56a'); g.addColorStop(1, '#3f5f27');
+      c.fillStyle = '#6b4a2b'; c.fillRect(x - 2, 412, 4, 12); c.fillStyle = g; circle(c, x, 412, 14);
+    }
     ground('#6ab04c', '#3d7a2a', '#8ed16b');
+    // the ground goes back into the distance: lines that meet far away, and stone tiles
+    c.save(); c.beginPath(); c.rect(0, GY + 6, W, H - GY); c.clip();
+    c.strokeStyle = 'rgba(30,70,20,.28)'; c.lineWidth = 1.5;
+    for (let i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(W / 2 + i * 40, GY + 6); c.lineTo(W / 2 + i * 150, H); c.stroke(); }
+    for (const y of [GY + 16, GY + 32, GY + 54]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.restore();
+    for (const [x, w, h, d] of [[40, 34, 22, 14], [860, 40, 26, 16], [300, 24, 16, 10]]) block3d(c, x, GY - h + 4, w, h, d, '#cfc6b0');
   } else if (id === 'olympus') {
     c.fillStyle = grad(c, 0, GY, ['#2a5aa8', '#86b8f0', '#ffe9b0']); c.fillRect(0, 0, W, H);
     for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + R() * 0.6) + ')'; circle(c, R() * W, R() * 200, R() * 1.6); }
@@ -1001,7 +1025,8 @@ const MONSTER_LOOKS = {
   briareus: CHARS[7].look,
 };
 MONSTER_LOOKS.zeus = CHARS[0].look;
-for (const id of ['cerberus', 'pegasus', 'reus', 'echidna', 'artemis']) MONSTER_LOOKS[id] = CHARS.find(ch => ch.id === id).look;
+for (const id of ['cerberus', 'pegasus', 'reus', 'echidna']) MONSTER_LOOKS[id] = CHARS.find(ch => ch.id === id).look;
+MONSTER_LOOKS.artemis = { robe:'#e3ecf2', trim:'#8e7cc3', skin:'#f1c9a0', hair:'#5d4037', longHair:true, lips:true, head:'moon', prop:'bow', quiver:true };
 const ETYPES = {
   harpij: { name:'Harpij', hp:22, spd:130, fly:true, dmg:7, w:40, h:62, kind:'harpy', pts:10 },
   hydra: { name:'Hydra', hp:42, spd:70, dmg:10, w:76, h:96, kind:'hydra', pts:15 },
@@ -1040,7 +1065,7 @@ function makeActor(ch) {
   return { c: ch, x: W / 2, y: GY, tx: W / 2, ty: GY, vy: 0, face: 1, hp: maxhp, max: maxhp, size: 1, s: ch.base || 1, onG: true, walk: 0,
     atk: -1, atkDur: 0.25, cdA: 0, cdS: 0, cdH: 0, cdR: 0, mega: 3, inv: 0, dash: 0, dashHit: null, dead: false, respawn: 0, ride: false };
 }
-// Playing together: a normal hero can ride on a friend who is a Cerberus, Pegasus or Vleesetend paard.
+// Playing together: a normal hero can ride on a friend who is a Cerberus or Pegasus.
 const saddle = m => 74 * m.s;
 function toggleRide() {
   if (!G || G.over || !coop()) return;
@@ -1182,7 +1207,12 @@ function doAttack(a = G.p, rep = false) {
   if (!rep) { a.cdA = 0.32; sendAct('atk'); }
   a.atk = 0; a.atkDur = 0.25;
   later(0.08, () => {
-    sfx('swish'); if (a.c.id === 'reus') sfx('klap');
+    if (a.c.id === 'harpijen') { // harpies shoot a feather instead of hitting
+      sfx('swish'); proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * 0.55, vx: a.face * 760, r: 9 * a.s, dmg: 11 * aMul(a), kind: 'feather', life: 1.1 });
+      return;
+    }
+    if (a.c.id === 'cerberus') sfx('hap', Math.floor(Math.random() * 3)); else sfx('swish');
+    if (a.c.id === 'reus') sfx('klap');
     const s = a.s, reach = (a.c.id === 'briareus' ? 110 : 70) * s;
     areaHit(a.x - a.face * 10 * s, a.x + a.face * reach, a.y - aH(a), a.y, 13 * aMul(a), { knock: a.face * 260 });
     const f = a.face, cx = a.x + f * 20 * s, cy = a.y - aH(a) * 0.6;
@@ -1191,7 +1221,7 @@ function doAttack(a = G.p, rep = false) {
 }
 const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5, atlas: 1.3, brontes: 1.3, briareus: 1.2, medusa: 2.4, minotaurus: 1.4,
   oceanus: 1.6, prometheus: 1.0, cerberus: 0.9, pegasus: 1.0, reus: 1.2, echidna: 1.1, hermes: 1.2, hyperion: 1.2, paard: 1.0, hydra: 1.0,
-  artemis: 1.0, persephone: 1.3, hera: 1.0 };
+  artemis: 1.0, persephone: 1.3, hera: 1.0, harpijen: 0.8 };
 function doSpecial(a = G.p, rep = false) {
   if (!ready(a, rep, 'cdS')) return;
   const id = a.c.id;
@@ -1268,8 +1298,8 @@ function doSpecial(a = G.p, rep = false) {
         float(a.x + a.face * r * 0.7, a.y - aH(a) * 0.8, 'HAP', '#ff9a9a', 16); float(a.x - a.face * r * 0.7, a.y - aH(a) * 0.4, 'TRAP', '#ffd27a', 16);
       });
       break;
-    case 'hydra':
-      for (const vy of [-140, 0, 140]) proj({ x: cx, y: cy, vx: f * 600, vy, r: 12 * s, dmg: 14 * m, kind: 'poison', life: 0.9 });
+    case 'harpijen': // each of the three harpies shoots a sharp feather
+      for (let i = 0; i < 3; i++) later(i * 0.08, () => proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * (0.35 + i * 0.25), vx: a.face * 820, vy: (1 - i) * 60, r: 10 * a.s, dmg: 13 * aMul(a), kind: 'feather', home: true, homeStr: 4, life: 1.4 }));
       break;
     case 'echidna':
       for (let i = 0; i < 3; i++) proj({ x: cx, y: cy, vx: f * (360 + i * 150), vy: -380 - i * 40, grav: 1100, r: 11 * s, dmg: 20 * m, kind: 'poison', explode: 60 * s, life: 2.5 });
@@ -1341,7 +1371,7 @@ function doMega(a = G.p, rep = false) {
       });
       break;
     case 'poseidon': moverFx({ x: a.x - f * 120, dir: f, spd: 620, dmg: 85 * m, knock: f * 900, width: 90, draw: drawWave }); break;
-    case 'hades': moverFx({ x: f > 0 ? -150 : W + 150, dir: f, spd: 650, dmg: 95 * m, width: 80, draw: (c, me) => { c.save(); c.translate(me.x, GY); c.scale(me.dir * 1.5, 1.5); drawCerberus(c, me.t); c.restore(); }, onHit: e => float(e.x, e.y - e.h - 30, 'HAP!', '#ff4d4d', 28) }); break;
+    case 'hades': moverFx({ x: f > 0 ? -150 : W + 150, dir: f, spd: 650, dmg: 95 * m, width: 80, draw: (c, me) => { c.save(); c.translate(me.x, GY); c.scale(me.dir * 1.5, 1.5); drawCerberus(c, me.t); c.restore(); }, quiet: true, onHit: e => { float(e.x, e.y - e.h - 30, 'HAP!', '#ff4d4d', 28); sfx('hap3'); } }); break;
     case 'athena': {
       const live = G.enemies.filter(e => !e.dead); const n = Math.max(8, Math.min(16, live.length * 2));
       for (let i = 0; i < n; i++) later(i * 0.05, () => proj({ x: a.x, y: a.y - aH(a), vx: rnd(-300, 300), vy: rnd(-400, -200), r: 14, dmg: 45 * m, kind: 'owl', home: true, homeStr: 9, life: 3 }));
@@ -1452,10 +1482,10 @@ function doMega(a = G.p, rep = false) {
     case 'paard':
       for (let i = 0; i < 5; i++) later(i * 0.2, () => moverFx({ x: f > 0 ? -100 : W + 100, dir: f, spd: rnd(640, 780), dmg: 55 * m, width: 60, knock: f * 500, draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.scale(me.dir * 0.95, 0.95); drawHorseHero(c, a.c.look, { t: me.t, walk: me.t * 14 }); c.restore(); } }));
       break;
-    case 'hydra':
-      if (a === G.p) { a.hp = Math.min(a.max, a.hp + 40); float(a.x, a.y - aH(a) - 20, '+40', '#7dff9a', 22); }
-      for (let i = 0; i < 9; i++) later(i * 0.08, () => { const d = i % 2 ? 1 : -1; proj({ x: a.x, y: a.y - aH(a) * 0.8, vx: d * rnd(250, 650), vy: rnd(-650, -420), grav: 1100, r: 13, dmg: 40 * m, kind: 'poison', explode: 70, life: 3 }); });
-      banner((rep ? NET.mateNick + ': ' : '') + 'Nieuwe koppen!', 'Hak er één af, er groeien er twee terug');
+    case 'harpijen': // a storm of feathers rains down from the sky onto all enemies
+      G.fx.push({ t: 0, dur: 2.4, draw(c, k) { c.globalAlpha = k < 0.1 ? k / 0.1 : k > 0.8 ? (1 - k) / 0.2 : 1; c.fillStyle = 'rgba(60,40,20,.22)'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } });
+      for (let i = 0; i < 30; i++) later(0.15 + i * 0.06, () => { proj({ x: rnd(40, W - 40), y: -20, vx: rnd(-120, 120), vy: rnd(380, 520), r: 11, dmg: 30 * m, kind: 'feather', home: true, homeStr: 5, life: 2.5 }); if (i % 5 === 0) sfx('whoosh'); });
+      banner((rep ? NET.mateNick + ': ' : '') + 'Harpijenstorm!', 'Een regen van scherpe veren');
       break;
     case 'artemis': {
       G.fx.push({ t: 0, dur: 2.6, draw(c, k) {
@@ -1505,7 +1535,7 @@ function moverFx(o) {
   const me = Object.assign({ t: 0, hit: new Set(), y: GY }, o);
   G.fx.push({ t: 0, dur: 99, update(dt) {
     me.t += dt; me.x += me.dir * me.spd * dt;
-    for (const e of G.enemies) if (!e.dead && !me.hit.has(e) && Math.abs(e.x - me.x) < me.width + e.w / 2) { me.hit.add(e); hurtEnemy(e, me.dmg, { knock: me.knock }); me.onHit && me.onHit(e); }
+    for (const e of G.enemies) if (!e.dead && !me.hit.has(e) && Math.abs(e.x - me.x) < me.width + e.w / 2) { me.hit.add(e); hurtEnemy(e, me.dmg, { knock: me.knock, quiet: me.quiet }); me.onHit && me.onHit(e); }
     return me.x > -300 && me.x < W + 300;
   }, draw(c) { me.draw(c, me); } });
 }
@@ -1538,7 +1568,7 @@ function arriveRealm(dest, who) {
   G.fx.push({ t: 0, dur: 0.6, draw(c, k) { c.fillStyle = `rgba(255,255,255,${1 - k})`; c.fillRect(0, 0, W, H); } });
   const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35; p.face = 1; p.y = GY - 200; p.vy = 0;
   const whose = who && who !== G.p ? NET.mateNick + ' neemt je mee. ' : '';
-  banner(REALMS[dest], dest === G.home ? whose + 'Terug op aarde' : whose + 'Hier word je langzaam beter');
+  banner(REALMS[dest], dest === G.home ? whose + 'Terug in Griekenland' : whose + 'Hier word je langzaam beter');
 }
 // On a journey: after every 15 enemies you travel to the next world. The enemies come along.
 function nextWorld() {
@@ -1795,6 +1825,7 @@ function updateEnemiesGuest(dt) {
 
 /* ---------- render ---------- */
 function drawEnemy(c, e) {
+  { const up = Math.max(0, GY - e.y), k = Math.max(0.35, 1 - up / 400); c.fillStyle = `rgba(0,0,0,${0.25 * k})`; c.beginPath(); c.ellipse(e.x, GY + 2, e.w * 0.55 * k * (e.s || 1), 6 * k, 0, 0, Math.PI * 2); c.fill(); }
   c.save(); c.translate(e.x, e.y);
   const fr = e.frozen > 0;
   if (fr) c.filter = 'grayscale(1) brightness(1.15)';
@@ -1933,7 +1964,7 @@ function updateButtons() {
   $('.c-mega').classList.toggle('off', p.mega <= 0);
   $('#megaLeft').textContent = 'toets L · nog ' + p.mega;
   $('#sizeName').textContent = 'Nu: ' + SIZE_NAMES[p.size];
-  $('#realmName').textContent = G.realm === G.home ? 'Naar mijn rijk' : 'Terug naar aarde';
+  $('#realmName').textContent = G.realm === G.home ? 'Naar mijn rijk' : 'Terug naar Griekenland';
   $('.c-help').firstChild.textContent = vsGods() ? 'Monsters roepen' : 'Hulp roepen';
   const m = coop() ? G.mate : null, canRide = !!(m && m.c.mount && !p.c.mount);
   $('.c-ride').hidden = !canRide;
@@ -2287,18 +2318,24 @@ const Music = (() => {
     swish: () => nz('bandpass', 3500, 700, 0, 0.03, 0.02, 0.12, 0.9, 1.5),
     // one bite that sounds like "HAP": a short growly "ha" from the open mouth, then the jaws slam shut with a click of teeth.
     // i = which head (each of Cerberus' three heads sounds a little different), t0 = when
+    // one bite of a real dog: a short rough bark ("haf!") that snaps shut with the teeth clacking together.
+    // i = which head (each of Cerberus' three heads sounds a little different), t0 = when
     hap: (i = 0, t0 = 0) => {
-      const p = [1, 1.2, 0.86][i % 3], t = ac.currentTime + t0;
-      const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(170 * p, t); o.frequency.linearRampToValueAtTime(130 * p, t + 0.09);
-      for (const [fq, q] of [[780, 4], [1250, 5], [2600, 6]]) { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.frequency.value = fq * p; b.Q.value = q; o.connect(b); b.connect(g); }
-      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(2.4, t + 0.012); g.gain.setValueAtTime(2.4, t + 0.07); g.gain.linearRampToValueAtTime(0.0001, t + 0.085);
-      g.connect(dry); o.start(t); o.stop(t + 0.1);
-      nz('bandpass', 1200 * p, 900 * p, t0, 0.004, 0.02, 0.03, 0.9, 1.5, dry); // the breath of the "h"
-      nz('highpass', 3500, 2500, t0 + 0.085, 0.001, 0.006, 0.035, 1.5, 0.7, dry); // teeth click
-      osc('sine', 260 * p, 70, t0 + 0.085, 0.08, 1.1, dry); // jaws shut: "p"
+      const p = [1, 1.18, 0.85][i % 3], t = ac.currentTime + t0;
+      // the bark: a growly voice that jumps up and drops fast, made rough by distortion
+      const o = ac.createOscillator(), o2 = ac.createOscillator(), sh = ac.createWaveShaper(), bp = ac.createBiquadFilter(), g = ac.createGain();
+      const cv = new Float32Array(512); for (let k = 0; k < 512; k++) { const x = k / 255.5 - 1; cv[k] = Math.tanh(5 * x); } sh.curve = cv;
+      o.type = 'sawtooth'; o2.type = 'square';
+      for (const [os, m] of [[o, 1], [o2, 1.51]]) { os.frequency.setValueAtTime(380 * p * m, t); os.frequency.linearRampToValueAtTime(520 * p * m, t + 0.02); os.frequency.exponentialRampToValueAtTime(210 * p * m, t + 0.11); os.connect(sh); }
+      bp.type = 'bandpass'; bp.frequency.value = 1100 * p; bp.Q.value = 1.1; sh.connect(bp); bp.connect(g);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9, t + 0.008); g.gain.exponentialRampToValueAtTime(0.25, t + 0.07); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+      g.connect(dry); o.start(t); o2.start(t); o.stop(t + 0.14); o2.stop(t + 0.14);
+      nz('bandpass', 1800 * p, 700 * p, t0, 0.004, 0.03, 0.06, 1.0, 0.9, dry); // the rough breath in the bark
+      nz('highpass', 4200, 3000, t0 + 0.12, 0.001, 0.006, 0.03, 2.0, 0.8, dry); // teeth clack together: HAP
+      nz('bandpass', 1600, 900, t0 + 0.12, 0.001, 0.01, 0.03, 1.2, 2, dry);
+      osc('sine', 260 * p, 70, t0 + 0.12, 0.07, 1.1, dry); // jaws shut hard
     },
-    hap3: () => { for (let i = 0; i < 3; i++) SFX.hap(i, i * 0.26); },
+    hap3: () => { const n = ac.currentTime; if (n - (SFX.lastHap3 || 0) < 0.7) return; SFX.lastHap3 = n; for (let i = 0; i < 3; i++) SFX.hap(i, i * 0.26); },
     // the giant's club: a heavy BOEM on the ground
     boem: () => { osc('sine', 150, 40, 0, 0.5, 1, boomIn); osc('sine', 75, 34, 0, 0.6, 0.8, boomIn); nz('lowpass', 3000, 90, 0, 0.002, 0.03, 0.45, 1.4, 0.7); nz('bandpass', 260, 110, 0, 0.004, 0.07, 0.45, 1.8, 1.2); },
     // a normal club swing that hits: a smaller "boem"
@@ -2354,10 +2391,10 @@ const sfx = (k, arg) => Music.sfx(k, arg);
 // which sound each hero's special and mega makes
 const SPC_SFX = { zeus: 'zap', poseidon: 'splash', hades: 'magic', athena: 'whoosh', kronos: 'swish', atlas: 'whoosh', brontes: 'quake', briareus: null, medusa: 'stone',
   minotaurus: 'hooves', oceanus: 'whirl', prometheus: 'fire', cerberus: null, pegasus: 'wind', reus: 'swish', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: null, hydra: 'spit',
-  artemis: null, persephone: 'grow', hera: 'whoosh' };
+  artemis: null, persephone: 'grow', hera: 'whoosh', harpijen: 'whoosh' };
 const MEGA_SFX = { zeus: 'zap', poseidon: 'tsunami', hades: 'hap3', athena: 'wind', kronos: 'tick', atlas: 'boom', brontes: 'quake', briareus: 'rock', medusa: 'stone',
   minotaurus: 'hooves', oceanus: 'tsunami', prometheus: 'fire', cerberus: 'fire', pegasus: 'magic', reus: 'whoosh', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: 'hooves', hydra: 'spit',
-  artemis: 'magic', persephone: 'bloom', hera: 'magic' };
+  artemis: 'magic', persephone: 'bloom', hera: 'magic', harpijen: 'whoosh' };
 function showSound() { const b = $('#soundBtn'); b.textContent = 'Geluid: ' + (soundOn ? 'aan' : 'uit') + ' (M)'; b.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
 function toggleSound() {
   soundOn = !soundOn; try { localStorage.setItem('gvt-sound', soundOn ? 'on' : 'off'); } catch (_) {}
@@ -2369,9 +2406,6 @@ showSound();
 function showVS() { document.querySelectorAll('[data-vs]').forEach(b => b.setAttribute('aria-pressed', b.dataset.vs === VS ? 'true' : 'false')); }
 document.querySelectorAll('[data-vs]').forEach(b => b.addEventListener('click', () => { VS = b.dataset.vs; try { localStorage.setItem('gvt-vs', VS); } catch (_) {} showVS(); }));
 showVS();
-function showWorld() { document.querySelectorAll('[data-world]').forEach(b => b.setAttribute('aria-pressed', b.dataset.world === WORLD ? 'true' : 'false')); }
-document.querySelectorAll('[data-world]').forEach(b => b.addEventListener('click', () => { WORLD = b.dataset.world; try { localStorage.setItem('gvt-world', WORLD); } catch (_) {} showWorld(); }));
-showWorld();
 function buildSelect() {
   const root = $('#groups');
   for (const g of GROUPS) {

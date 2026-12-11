@@ -151,6 +151,43 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
   .hero-btn{font-size:11px}
 }
 @media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
+/* Under the bad monsters: your money, and the buttons for name/color, the oracle, the shop and your collection */
+.shop-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:12px}
+.wallet{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;flex:1 1 220px}
+.coin{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#f2c14e 45%,#b8860b);box-shadow:inset 0 0 0 2px #8a6508;vertical-align:-3px}
+.coin.dr{background:radial-gradient(circle at 35% 35%,#ffffff,#c9d6e3 45%,#7f8c9a);box-shadow:inset 0 0 0 2px #4d5a66;width:22px;height:22px}
+.shop-bar .big-btn{font-size:16px;padding:10px 14px}
+.big-btn.oracle{background:#8e44ad;color:#fff} .big-btn.shop{background:var(--green);color:#fff} .big-btn.coll{background:var(--sea);color:#fff} .big-btn.me{background:#e67e22;color:#fff}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(8,6,20,.85);display:flex;align-items:flex-start;justify-content:center;overflow:auto;
+  padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px))}
+.modal .lpanel{max-width:820px;margin-top:2vh}
+.mwallet{display:flex;gap:14px;flex-wrap:wrap;font-weight:900;font-size:16px;background:var(--bg);border-radius:10px;padding:8px 12px}
+.preview{display:flex;align-items:center;gap:10px;justify-content:center;background:var(--bg);border-radius:12px;padding:8px}
+.preview canvas{width:150px;height:170px}
+.preview .small-btn{font-size:20px;padding:6px 12px}
+.preview b{display:block;text-align:center}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid #4a4390;cursor:pointer;padding:0}
+.swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px var(--gold)}
+.swatch.none{background:conic-gradient(#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c);font:900 11px var(--body);color:#fff;text-shadow:0 1px 2px #000}
+.swatch:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.namein{font:800 18px var(--body);background:var(--bg);color:var(--ink);border:2px solid #4a4390;border-radius:10px;padding:9px 10px;width:100%;box-sizing:border-box}
+.mlabel{font-weight:900;color:var(--gold);margin:4px 0 0;font-size:16px}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.item{background:var(--bg);border:2px solid #3b3576;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.item.on{border-color:var(--gold)}
+.item canvas{width:100px;height:110px}
+.item b{font-size:14px;line-height:1.2}
+.item small{color:var(--muted);font-size:12px}
+.item .lbtn{width:100%;padding:8px 6px;font-size:14px}
+.item .lbtn:disabled{background:#4a4390;cursor:default;opacity:.8}
+.mtabs{display:flex;gap:6px;flex-wrap:wrap}
+.mtabs button{font:900 15px var(--body);border:2px solid #4a4390;border-radius:10px;padding:8px 12px;cursor:pointer;color:var(--ink);background:transparent}
+.mtabs button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1f00}
+#oracleCv{width:100%;max-width:640px;aspect-ratio:16/8;display:block;margin:0 auto;border-radius:12px;background:#120c22}
+.bubble{background:#fffbea;color:#2a1d00;border-radius:16px;padding:14px 16px;font-weight:800;font-size:18px;line-height:1.4;min-height:2.8em;position:relative}
+.bubble .punch{display:block;margin-top:8px;color:#8e44ad;font-size:20px}
+.orow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 </style>
 
 <div class="wrap">
@@ -172,6 +209,14 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
     </div>
     <p class="intro">Kies wie je wilt zijn. Er komen steeds vijanden op je af, waar je ook bent. Versla ze met je aanval, je speciale aanval en je mega-aanval. Word groot of klein, roep hulp van andere goden, en ga naar je eigen rijk.</p>
     <div id="groups"></div>
+    <div class="shop-bar">
+      <div class="wallet"><span class="coin" aria-hidden="true"></span><span><b id="wMunt">0</b> munten</span> <span class="coin dr" aria-hidden="true"></span><span><b id="wDr">0</b> drachmes</span></div>
+      <button class="big-btn me" id="meBtn" type="button">Naam en kleur</button>
+      <button class="big-btn oracle" id="oracleBtn" type="button">Het Orakel</button>
+      <button class="big-btn shop" id="shopBtn" type="button">Winkel</button>
+      <button class="big-btn coll" id="collBtn" type="button">Collectie</button>
+    </div>
+    <p class="intro">Voor elk monster dat je verslaat krijg je 1 munt. Elke 200 munten worden 1 drachme. Je munten blijven bewaard, ook als je opnieuw begint.</p>
   </section>
 
   <section id="play" hidden>
@@ -208,7 +253,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
         <button class="ctl c-ride" data-act="ride" hidden><span id="rideName">Rijden</span><small>toets E</small></button>
       </div>
     </div>
-    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus of Pegasus? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
+    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus, Pegasus of de Centaur? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
   </section>
 </div>
 
@@ -227,6 +272,47 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
     <p class="lintro" id="codeHelp" hidden>Alleen wie dezelfde speelcode heeft, ziet jou hier. Stuur je vriend de link, dan staat de code er al in.</p>
     <p id="lobbyNote" class="lnote" aria-live="polite"></p>
     <div id="lobbyList"></div>
+  </div>
+</section>
+
+<section id="mePanel" class="modal" hidden aria-label="Naam en kleur">
+  <div class="lpanel">
+    <div class="lhead"><h2>Naam en kleur</h2><button class="small-btn" data-close type="button">Klaar</button></div>
+    <label class="mlabel" for="meName">Jouw naam</label>
+    <input id="meName" class="namein" maxlength="14" autocomplete="nickname" placeholder="Typ hier je naam">
+    <p class="lintro">Je naam staat boven je held als je vecht.</p>
+    <p class="mlabel">Verander van kleur</p>
+    <div class="swatches" id="swatches"></div>
+    <div class="preview" data-preview></div>
+  </div>
+</section>
+
+<section id="oraclePanel" class="modal" hidden aria-label="Het Orakel">
+  <div class="lpanel">
+    <div class="lhead"><h2>De kamer van het Orakel</h2><button class="small-btn" data-close type="button">Weggaan</button></div>
+    <div class="mwallet"><span><span class="coin dr" aria-hidden="true"></span> <b class="wdr">0</b> drachmes</span><span><span class="coin" aria-hidden="true"></span> <b class="wmu">0</b> munten</span></div>
+    <canvas id="oracleCv" width="1280" height="640" aria-label="Het orakel zit in haar kamer"></canvas>
+    <div class="bubble" id="oracleSay" aria-live="polite"></div>
+    <div class="orow" id="oracleBtns"></div>
+  </div>
+</section>
+
+<section id="shopPanel" class="modal" hidden aria-label="Winkel">
+  <div class="lpanel">
+    <div class="lhead"><h2>Winkel</h2><button class="small-btn" data-close type="button">Sluiten</button></div>
+    <div class="mwallet"><span><span class="coin dr" aria-hidden="true"></span> <b class="wdr">0</b> drachmes</span><span><span class="coin" aria-hidden="true"></span> <b class="wmu">0</b> munten</span></div>
+    <div class="mtabs" id="shopTabs"></div>
+    <p class="lnote" id="shopNote" aria-live="polite"></p>
+    <div class="items" id="shopItems"></div>
+  </div>
+</section>
+
+<section id="collPanel" class="modal" hidden aria-label="Collectie">
+  <div class="lpanel">
+    <div class="lhead"><h2>Collectie</h2><button class="small-btn" data-close type="button">Sluiten</button></div>
+    <p class="lintro">Hier staat alles wat je hebt gekocht. Druk op Aandoen, dan draagt je held het als je gaat vechten. Cerberus, Pegasus, de Harpijen en de Hydra dragen geen spullen, die krijgen alleen jouw kleur.</p>
+    <div class="preview" data-preview></div>
+    <div class="items" id="collItems"></div>
   </div>
 </section>
 
@@ -295,6 +381,8 @@ const CHARS = [
     look:{ body:'harpies', coat:'#7b5233', card:0.8, top:1.15 } },
   { id:'ares', name:'Ares', group:'goden', desc:'God van de oorlog. Sterk harnas en een heel groot zwaard', realm:'olympus', spc:'Zwaardslag', mega:'Oorlogszwaard', hp:135,
     look:{ robe:'#7b1d1d', trim:'#f2c14e', skin:'#c68642', hair:'#1b1b1b', beard:'#1b1b1b', head:'areshelm', prop:'bigsword', armor:true, muscles:true } },
+  { id:'centaur', name:'Centaur', group:'goed', desc:'Half mens, half paard. Schiet met pijl en boog. Een vriend kan op zijn rug rijden', realm:'bos', spc:'Drie pijlen', mega:'Centaurenkudde', base:1.1, hp:135, mount:true,
+    look:{ body:'centaur', coat:'#9a6236', horseTail:'#3e2723', robe:'#2e7d32', trim:'#f2c14e', skin:'#d9a67a', hair:'#3e2723', beard:'#3e2723', head:'none', prop:'bow', quiver:true, card:0.72, top:1.45 } },
 ];
 const GROUPS = [
   { id:'goden', title:'Goden', text:'Team goden. Ze vechten tegen de monsters.' },
@@ -307,7 +395,8 @@ const GROUPS = [
 function drawProp(c, k, x, y, ang) {
   if (!k || k === 'none') return;
   c.save(); c.translate(x, y); c.rotate(ang); c.lineCap = 'round';
-  if (k === 'bolt') {
+  if (typeof k === 'object') drawSword(c, k);
+  else if (k === 'bolt') {
     c.fillStyle = '#ffe14d'; c.strokeStyle = '#fff7c2'; c.lineWidth = 2;
     c.beginPath(); c.moveTo(-3, 12); c.lineTo(5, -14); c.lineTo(-3, -14); c.lineTo(8, -48); c.lineTo(-8, -10); c.lineTo(0, -10); c.lineTo(-9, 12); c.closePath(); c.fill(); c.stroke();
   } else if (k === 'trident' || k === 'bident') {
@@ -379,6 +468,7 @@ function drawProp(c, k, x, y, ang) {
 function drawFigure(c, L, o = {}) {
   if (L.body === 'dog') return drawDogHero(c, L, o);
   if (L.body === 'horse') return drawHorseHero(c, L, o);
+  if (L.body === 'centaur') return drawCentaurHero(c, L, o);
   if (L.body === 'harpies') { // three harpies flying together
     const t = o.t || 0, atk = o.atk >= 0 ? Math.sin(o.atk * Math.PI) : 0;
     for (const [hx, hy, ph] of [[-30, -6, 0], [30, -12, 2.1], [0, -46, 4.2]]) {
@@ -398,6 +488,7 @@ function drawFigure(c, L, o = {}) {
       c.restore();
     }
   }
+  if (L.eq && L.eq.cape) drawCape(c, L.eq.cape, t, sw);
   if (L.arms === 'many') {
     const sp = atk >= 0 ? 22 : 6;
     for (let i = 0; i < 18; i++) {
@@ -407,7 +498,7 @@ function drawFigure(c, L, o = {}) {
     }
   }
   if (L.tail) drawSnakeTail(c, L, t, o.walk || 0);
-  else {
+  else if (!L.noLegs) {
     const legCol = L.legs || skin;
     let [lx, ly] = limb(c, -5, -46, -sw, 44, 10, shade(legCol, -0.18));
     c.fillStyle = '#5b3a1e'; c.fillRect(lx - 6, ly - 4, 14, 5);
@@ -422,7 +513,8 @@ function drawFigure(c, L, o = {}) {
   }
   // back arm
   const [bx, by] = limb(c, -10, -78, -0.25 - sw * 0.5, 34, 9, dark);
-  if (L.shield) {
+  if (L.shield && typeof L.shield === 'object') drawShield(c, L.shield, bx - 4, by - 4);
+  else if (L.shield) {
     c.fillStyle = '#c9a227'; circle(c, bx - 4, by - 4, 17);
     c.fillStyle = '#7d5a0b'; circle(c, bx - 4, by - 4, 11);
     c.fillStyle = '#f2c14e'; circle(c, bx - 4, by - 4, 4);
@@ -458,6 +550,7 @@ function drawFigure(c, L, o = {}) {
     c.fillStyle = '#b8901d'; for (const d of [-1, 1]) { c.beginPath(); c.ellipse(d * 17, -84, 11, 8, d * 0.3, 0, Math.PI * 2); c.fill(); }
     c.fillStyle = '#f5d76e'; for (const d of [-1, 1]) circle(c, d * 17, -85, 2.5);
   }
+  if (L.eq && L.eq.toga) drawToga(c, L.eq.toga);
   // head
   const hd = L.head;
   if (hd === 'many') {
@@ -550,6 +643,7 @@ function drawFigure(c, L, o = {}) {
       c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(-8, -106); c.quadraticCurveTo(-26, -124, -30, -110); c.quadraticCurveTo(-20, -108, -8, -100); c.fill();
     }
   }
+  if (L.eq && L.eq.helm) drawHelm(c, L.eq.helm, hd === 'bull' ? 3 : 1, hd === 'bull' ? -99 : -100);
   // front arm + prop
   const hasProp = L.prop && L.prop !== 'none';
   let a = atk >= 0 ? -0.6 + atk * 2.4 : (hasProp ? 0.75 : 0.25) - sw * 0.45;
@@ -716,9 +810,174 @@ function drawSnake(c, t) {
   c.fillStyle = '#ff3b3b'; circle(c, 7, -9, 1.6);
 }
 
+// The Centaur as a playable hero: horse body at the back, a human with a bow on the front. Hooves at (0,0), facing right.
+function drawCentaurHero(c, L, o) {
+  const t = o.t || 0, sw = Math.sin(o.walk || 0) * 0.5, coat = L.coat, dark = shade(coat, -0.2);
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = L.horseTail; c.lineWidth = 9; c.beginPath(); c.moveTo(-50, -66); c.quadraticCurveTo(-76, -60 + Math.sin(t * 5) * 6, -70, -24); c.stroke();
+  c.lineWidth = 5; c.beginPath(); c.moveTo(-52, -62); c.quadraticCurveTo(-68, -50, -62, -20); c.stroke();
+  for (const [x, ph, col] of [[-38, 1, dark], [14, 0, dark], [-28, 0, coat], [24, 1, coat]]) {
+    const [ex, ey] = limb(c, x, -50, ph ? sw : -sw, 46, 9, col);
+    c.fillStyle = '#3b2a1a'; c.fillRect(ex - 5, ey - 4, 11, 5);
+  }
+  c.fillStyle = coat; c.beginPath(); c.ellipse(-10, -62, 44, 19, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = shade(coat, 0.12); c.beginPath(); c.ellipse(-14, -70, 30, 7, 0, 0, Math.PI * 2); c.fill();
+  c.translate(24, -24);
+  drawFigure(c, Object.assign({}, L, { body: undefined, noLegs: true }), o);
+  c.restore();
+}
+
+/* ---------- things from the shop: helmets, capes, togas, trousers, swords and shields ---------- */
+function drawHelm(c, it, hx, hy) {
+  c.save(); c.translate(hx, hy); c.scale(it.size || 1, it.size || 1);
+  const col = it.col, c2 = it.col2 || '#c0392b', st = it.style;
+  if (st === 'veer') { // a bunch of big feathers on top, leaning back
+    for (let i = 0; i < 5; i++) { c.save(); c.translate(-2, -14); c.rotate(-0.9 + i * 0.3); c.fillStyle = i % 2 ? c2 : shade(c2, 0.3); c.beginPath(); c.ellipse(0, -18, 5, 18, 0, 0, Math.PI * 2); c.fill(); c.restore(); }
+  }
+  if (st === 'hoorn') {
+    c.fillStyle = c2;
+    for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * 10, -10); c.quadraticCurveTo(d * 34, -14, d * 30, -40); c.quadraticCurveTo(d * 26, -20, d * 16, -2); c.closePath(); c.fill(); }
+  }
+  if (st === 'vleugel') {
+    c.fillStyle = c2;
+    for (const d of [-1, 1]) { c.beginPath(); c.moveTo(d * 12, -6); c.quadraticCurveTo(d * 34, -30, d * 40, -20); c.quadraticCurveTo(d * 30, -16, d * 36, -8); c.quadraticCurveTo(d * 24, -6, d * 12, 2); c.fill(); }
+  }
+  if (st === 'kroon') {
+    c.fillStyle = col; c.beginPath(); c.moveTo(-16, 0); c.lineTo(-16, -22); c.lineTo(-9, -12); c.lineTo(-3, -28); c.lineTo(3, -12); c.lineTo(9, -28); c.lineTo(15, -12); c.lineTo(17, -22); c.lineTo(17, 0); c.closePath(); c.fill();
+    c.fillStyle = shade(col, -0.3); c.fillRect(-16, -6, 33, 6);
+    for (const [x, y, k] of [[-3, -28, 0], [9, -28, 1], [-16, -22, 2], [17, -22, 0]]) { c.fillStyle = [c2, '#3498db', '#2ecc71'][k]; circle(c, x, y, 3.2); }
+    c.restore(); return;
+  }
+  // the helmet itself: a round dome with a neck guard at the back and a nose guard in front
+  const g = c.createLinearGradient(-17, -17, 17, 10); g.addColorStop(0, shade(col, 0.35)); g.addColorStop(0.55, col); g.addColorStop(1, shade(col, -0.35));
+  c.fillStyle = g; c.beginPath(); c.arc(0, 0, 17, Math.PI * 0.95, Math.PI * 2.05);
+  c.lineTo(15, 4); c.lineTo(11, 4); c.lineTo(11, 12); c.lineTo(7, 12); c.lineTo(7, 2); c.lineTo(-6, 2); c.lineTo(-10, 14); c.lineTo(-18, 14); c.closePath(); c.fill();
+  c.fillStyle = shade(col, -0.25); c.fillRect(-17, -1, 33, 3);
+  if (st === 'spits') { c.fillStyle = col; c.beginPath(); c.moveTo(-9, -14); c.lineTo(0, -40); c.lineTo(9, -14); c.closePath(); c.fill(); c.fillStyle = c2; circle(c, 0, -41, 4.5); }
+  if (st === 'kam') {
+    c.fillStyle = c2; c.beginPath(); c.moveTo(-20, -6); c.quadraticCurveTo(-14, -42, 8, -38); c.quadraticCurveTo(24, -34, 20, -14); c.quadraticCurveTo(10, -26, -2, -24); c.quadraticCurveTo(-12, -20, -20, -6); c.fill();
+    c.fillStyle = shade(c2, 0.25); for (let i = 0; i < 5; i++) circle(c, -12 + i * 7, -32 + Math.abs(i - 2) * 3, 2.6);
+  }
+  if (it.dots) { c.fillStyle = it.dots; for (let i = 0; i < 5; i++) circle(c, -12 + i * 6, -10 + Math.abs(i - 2) * 2, 2); }
+  c.restore();
+}
+function drawCape(c, it, t, sw) {
+  const wv = Math.sin(t * 4) * 4 + sw * 8;
+  c.save();
+  const g = c.createLinearGradient(-40, -90, 0, -10); g.addColorStop(0, shade(it.col, 0.2)); g.addColorStop(1, shade(it.col, -0.3));
+  c.fillStyle = g; c.beginPath(); c.moveTo(-14, -90); c.lineTo(10, -90);
+  c.quadraticCurveTo(-6, -50, -14 + wv * 0.4, -10); c.lineTo(-28 + wv, -6); c.lineTo(-42 + wv * 1.4, -14); c.quadraticCurveTo(-36, -60, -14, -90); c.fill();
+  if (it.col2) { c.strokeStyle = it.col2; c.lineWidth = 3; c.beginPath(); c.moveTo(-14 + wv * 0.4, -10); c.lineTo(-28 + wv, -6); c.lineTo(-42 + wv * 1.4, -14); c.stroke(); }
+  if (it.stars) { c.fillStyle = it.stars; for (const [x, y] of [[-22, -64], [-30, -40], [-18, -30], [-34, -20], [-12, -50]]) star(c, x + wv * (y + 90) / 120, y, 3.5); }
+  c.fillStyle = '#f2c14e'; circle(c, 6, -88, 4);
+  c.restore();
+}
+function star(c, x, y, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? r * 0.45 : r, an = -Math.PI / 2 + i / 10 * Math.PI * 2; c.lineTo(x + Math.cos(an) * rr, y + Math.sin(an) * rr); } c.closePath(); c.fill(); }
+function drawToga(c, it) {
+  c.save();
+  c.fillStyle = it.col; c.beginPath(); c.moveTo(-18, -54); c.lineTo(18, -54); c.lineTo(25, -20); c.lineTo(-25, -20); c.closePath(); c.fill();
+  c.strokeStyle = shade(it.col, -0.25); c.lineWidth = 1.6; c.beginPath(); for (const x of [-10, 0, 10]) { c.moveTo(x, -50); c.lineTo(x * 1.35, -22); } c.stroke();
+  c.fillStyle = shade(it.col, 0.1); c.beginPath(); c.moveTo(-17, -90); c.lineTo(-5, -90); c.lineTo(20, -54); c.lineTo(12, -48); c.closePath(); c.fill();
+  c.fillStyle = it.col2 || '#f2c14e'; c.fillRect(-25, -24, 50, 4); c.beginPath(); c.moveTo(-5, -90); c.lineTo(-2, -90); c.lineTo(22, -55); c.lineTo(19, -53); c.closePath(); c.fill();
+  c.restore();
+}
+function drawShield(c, it, x, y) {
+  c.save(); c.translate(x, y);
+  const g = c.createRadialGradient(-5, -5, 2, 0, 0, 20); g.addColorStop(0, shade(it.col, 0.35)); g.addColorStop(1, shade(it.col, -0.2));
+  c.fillStyle = it.col2 || '#c9a227'; circle(c, 0, 0, 20);
+  if (it.rainbow) { ['#e74c3c', '#f39c12', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'].forEach((col, i) => { c.fillStyle = col; circle(c, 0, 0, 17 - i * 2.6); }); }
+  else { c.fillStyle = g; circle(c, 0, 0, 16.5); }
+  c.fillStyle = it.col2 || '#f2c14e'; c.strokeStyle = it.col2 || '#f2c14e'; c.lineWidth = 2.5;
+  const em = it.emblem;
+  if (em === 'bliksem') { c.beginPath(); c.moveTo(2, -12); c.lineTo(-5, 1); c.lineTo(0, 1); c.lineTo(-3, 12); c.lineTo(6, -2); c.lineTo(1, -2); c.closePath(); c.fill(); }
+  else if (em === 'golf') { c.beginPath(); for (let i = 0; i <= 12; i++) { const xx = -11 + i * 2; c.lineTo(xx, Math.sin(i * 0.9) * 4); } c.stroke(); c.beginPath(); for (let i = 0; i <= 10; i++) { const xx = -9 + i * 2; c.lineTo(xx, 7 + Math.sin(i * 0.9) * 3); } c.stroke(); }
+  else if (em === 'uil') { circle(c, -5, -2, 5); circle(c, 5, -2, 5); c.fillStyle = '#111'; circle(c, -5, -2, 2); circle(c, 5, -2, 2); c.fillStyle = it.col2; c.beginPath(); c.moveTo(-2, 4); c.lineTo(0, 9); c.lineTo(2, 4); c.fill(); }
+  else if (em === 'slang') { c.lineWidth = 3.5; c.beginPath(); c.moveTo(-8, -9); c.quadraticCurveTo(10, -9, 0, 0); c.quadraticCurveTo(-10, 9, 8, 9); c.stroke(); circle(c, -8, -9, 3); }
+  else if (em === 'ster') star(c, 0, 0, 11);
+  else if (em === 'zon') { circle(c, 0, 0, 6); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; c.beginPath(); c.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); c.lineTo(Math.cos(a) * 13, Math.sin(a) * 13); c.stroke(); } }
+  else if (em === 'drietand') { c.beginPath(); c.moveTo(0, 11); c.lineTo(0, -11); c.moveTo(-7, -11); c.lineTo(-7, -3); c.lineTo(7, -3); c.lineTo(7, -11); c.stroke(); }
+  else if (em === 'hart') { c.beginPath(); c.moveTo(0, 9); c.bezierCurveTo(-14, -2, -6, -13, 0, -5); c.bezierCurveTo(6, -13, 14, -2, 0, 9); c.fill(); }
+  c.restore();
+}
+function drawSword(c, it) { // a sword in the hand: handle down, blade up
+  const len = it.len || 66;
+  c.fillStyle = '#4e342e'; c.fillRect(-3, -2, 6, 20); c.fillStyle = it.col2 || '#d4ac0d'; circle(c, 0, 20, 4.5);
+  if (it.glow) { c.fillStyle = it.glow; c.beginPath(); c.moveTo(-10, -6); c.lineTo(0, -len - 16); c.lineTo(10, -6); c.closePath(); c.fill(); }
+  let g;
+  if (it.rainbow) { g = c.createLinearGradient(0, -len, 0, 0); ['#e74c3c', '#f39c12', '#f1c40f', '#2ecc71', '#3498db', '#9b59b6'].forEach((col, i) => g.addColorStop(i / 5, col)); }
+  else { g = c.createLinearGradient(-6, 0, 6, 0); g.addColorStop(0, shade(it.col, -0.25)); g.addColorStop(0.5, shade(it.col, 0.45)); g.addColorStop(1, shade(it.col, -0.35)); }
+  c.fillStyle = g; c.beginPath(); c.moveTo(-5.5, -6); c.lineTo(-5.5, -len); c.lineTo(0, -len - 12); c.lineTo(5.5, -len); c.lineTo(5.5, -6); c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,.55)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(0, -8); c.lineTo(0, -len); c.stroke();
+  c.fillStyle = it.col2 || '#d4ac0d'; c.fillRect(-14, -8, 28, 5); circle(c, -14, -5.5, 3); circle(c, 14, -5.5, 3);
+}
+// Everything you can buy. slot = where you wear it. Price in drachmes.
+const ITEMS = [
+  { id:'h1', slot:'helm', name:'Rode kamhelm', style:'kam', col:'#d4ac0d', col2:'#e74c3c' },
+  { id:'h2', slot:'helm', name:'Blauwe kamhelm', style:'kam', col:'#bdc3c7', col2:'#2e86de' },
+  { id:'h3', slot:'helm', name:'Zwarte ridderhelm', style:'kam', col:'#34495e', col2:'#111111' },
+  { id:'h4', slot:'helm', name:'Gouden hoornhelm', style:'hoorn', col:'#f1c40f', col2:'#fdfefe' },
+  { id:'h5', slot:'helm', name:'Zilveren hoornhelm', style:'hoorn', col:'#bdc3c7', col2:'#f5e6c8' },
+  { id:'h6', slot:'helm', name:'Groene verenhelm', style:'veer', col:'#1e8449', col2:'#2ecc71' },
+  { id:'h7', slot:'helm', name:'Paarse verenhelm', style:'veer', col:'#6c3483', col2:'#e056fd' },
+  { id:'h8', slot:'helm', name:'Roze glitterhelm', style:'spits', col:'#ff6fae', col2:'#ffffff', dots:'#ffffff' },
+  { id:'h9', slot:'helm', name:'IJshelm', style:'spits', col:'#aee6ff', col2:'#ffffff' },
+  { id:'h10', slot:'helm', name:'Vleugelhelm', style:'vleugel', col:'#f2c14e', col2:'#ffffff' },
+  { id:'h11', slot:'helm', name:'Koningskroon', style:'kroon', col:'#f1c40f', col2:'#e74c3c' },
+  { id:'h12', slot:'helm', name:'Reuzenhelm (extra groot)', style:'kam', col:'#a04000', col2:'#f39c12', size:1.35 },
+  { id:'h13', slot:'helm', name:'Mini helmpje', style:'spits', col:'#e67e22', col2:'#f1c40f', size:0.75 },
+  { id:'k1', slot:'cape', name:'Groene cape', col:'#1e8449', col2:'#f2c14e' },
+  { id:'k2', slot:'cape', name:'Rode cape', col:'#c0392b', col2:'#f2c14e' },
+  { id:'k3', slot:'cape', name:'Sterrencape', col:'#1b2a6b', col2:'#f2c14e', stars:'#fff3b0' },
+  { id:'k4', slot:'cape', name:'Gouden cape', col:'#f1c40f', col2:'#ffffff' },
+  { id:'k5', slot:'cape', name:'Paarse cape', col:'#7d3cc2', col2:'#e056fd', stars:'#e056fd' },
+  { id:'k6', slot:'cape', name:'Zwarte cape', col:'#1b1b1b', col2:'#c0392b' },
+  { id:'k7', slot:'toga', name:'Witte toga', col:'#f4f1ea', col2:'#f2c14e' },
+  { id:'k8', slot:'toga', name:'Groene toga', col:'#27ae60', col2:'#f2c14e' },
+  { id:'k9', slot:'toga', name:'Blauwe toga', col:'#2e86de', col2:'#ffffff' },
+  { id:'k10', slot:'toga', name:'Oranje toga', col:'#e67e22', col2:'#fff3b0' },
+  { id:'k11', slot:'broek', name:'Blauwe broek', col:'#2e86de' },
+  { id:'k12', slot:'broek', name:'Zwarte broek', col:'#2b2b2b' },
+  { id:'k13', slot:'broek', name:'Rode broek', col:'#c0392b' },
+  { id:'k14', slot:'broek', name:'Gouden broek', col:'#d4ac0d' },
+  { id:'z1', slot:'zwaard', name:'Gouden zwaard', col:'#f1c40f', col2:'#c0392b' },
+  { id:'z2', slot:'zwaard', name:'Vuurzwaard', col:'#ff6a00', col2:'#7b241c', glow:'rgba(255,120,0,.35)' },
+  { id:'z3', slot:'zwaard', name:'IJszwaard', col:'#aee6ff', col2:'#2e86de', glow:'rgba(170,230,255,.35)' },
+  { id:'z4', slot:'zwaard', name:'Gifzwaard', col:'#2ecc71', col2:'#145a32', glow:'rgba(46,204,113,.3)' },
+  { id:'z5', slot:'zwaard', name:'Toverzwaard', col:'#9b59b6', col2:'#f1c40f', glow:'rgba(200,120,255,.35)' },
+  { id:'z6', slot:'zwaard', name:'Schaduwzwaard', col:'#3a3a4a', col2:'#8e44ad' },
+  { id:'z7', slot:'zwaard', name:'Regenboogzwaard', col:'#ffffff', col2:'#f1c40f', rainbow:true, len:74 },
+  { id:'s1', slot:'schild', name:'Bliksemschild', col:'#2e86de', col2:'#f1c40f', emblem:'bliksem' },
+  { id:'s2', slot:'schild', name:'Golvenschild', col:'#1abc9c', col2:'#ffffff', emblem:'golf' },
+  { id:'s3', slot:'schild', name:'Uilenschild', col:'#c0392b', col2:'#f2c14e', emblem:'uil' },
+  { id:'s4', slot:'schild', name:'Slangenschild', col:'#145a32', col2:'#2ecc71', emblem:'slang' },
+  { id:'s5', slot:'schild', name:'Sterrenschild', col:'#1b2a6b', col2:'#fff3b0', emblem:'ster' },
+  { id:'s6', slot:'schild', name:'Zonneschild', col:'#e67e22', col2:'#fff3b0', emblem:'zon' },
+  { id:'s7', slot:'schild', name:'Drietandschild', col:'#2c3e50', col2:'#7fdbff', emblem:'drietand' },
+  { id:'s8', slot:'schild', name:'Roze hartjesschild', col:'#ff6fae', col2:'#ffffff', emblem:'hart' },
+  { id:'s9', slot:'schild', name:'Regenboogschild', col:'#ffffff', col2:'#f2c14e', rainbow:true, emblem:'ster' },
+];
+const SLOTS = { helm:{ name:'Helm', price:5 }, cape:{ name:'Cape', price:10 }, toga:{ name:'Toga', price:10 }, broek:{ name:'Broek', price:10 }, zwaard:{ name:'Zwaard', price:15 }, schild:{ name:'Schild', price:15 } };
+const ITEM = {}; ITEMS.forEach(it => { it.price = SLOTS[it.slot].price; ITEM[it.id] = it; });
+// A hero with your own color and the things you wear. eq = list of item ids.
+function dressLook(L, col, eq) {
+  if (!col && !(eq && eq.length)) return L;
+  const o = Object.assign({}, L);
+  if (col) { if (o.body === 'dog') o.fur = col; else if (o.body === 'horse' || o.body === 'harpies' || o.body === 'hydra') o.coat = col; else o.robe = col; }
+  if (eq && eq.length && !['dog', 'horse', 'harpies', 'hydra'].includes(o.body)) {
+    const e = {};
+    for (const id of eq) { const it = ITEM[id]; if (it) e[it.slot] = it; }
+    if (e.helm && !['many', 'bull', 'snakes'].includes(o.head)) o.head = 'none';
+    if (e.broek) o.legs = e.broek.col;
+    if (e.zwaard) o.prop = e.zwaard;
+    if (e.schild) o.shield = e.schild;
+    o.eq = e;
+  }
+  return o;
+}
+
 /* ---------- realms (backgrounds) ---------- */
 const REALMS = {
-  wereld: 'Griekenland', olympus: 'De Olympus', zee: 'Poseidons paleis onder de zee', onderwereld: 'De Onderwereld',
+  wereld: 'Griekenland', olympus: 'De Olympus', zee: 'Het kasteel van Poseidon', onderwereld: 'De Onderwereld',
   athene: 'De stad Athene', othrys: 'De berg Othrys', smidse: 'De smidse van de Cyclopen', tartarus: 'De poort van Tartarus',
   eiland: 'Het eiland van Medusa', labyrint: 'Het Labyrint',
   oceaan: 'De wereldzee van Oceanus', phlegra: 'Phlegra, het land van de reuzen', grot: 'De grot van Echidna',
@@ -801,15 +1060,38 @@ function makeBG(id) {
     for (let i = 0; i < 12; i++) cloud(c, i * 90 - 40, 430 + R() * 20, 0.9 + R() * 0.5, '#ffffff');
     for (let i = 0; i < 4; i++) cloud(c, R() * W, 80 + R() * 80, 0.5 + R() * 0.4, 'rgba(255,255,255,.75)');
     ground('#fdfdfd', '#d6e4f5', '#ffffff');
-  } else if (id === 'zee') {
-    c.fillStyle = grad(c, 0, H, ['#1a6fb0', '#0b3d6e', '#062447']); c.fillRect(0, 0, W, H);
-    for (let i = 0; i < 6; i++) { c.fillStyle = 'rgba(160,220,255,.08)'; c.beginPath(); const x = R() * W; c.moveTo(x, 0); c.lineTo(x + 60, 0); c.lineTo(x + 220, GY); c.lineTo(x + 120, GY); c.fill(); }
-    c.fillStyle = '#0e4a7a'; c.fillRect(330, 250, 300, 180); circle(c, 480, 250, 80); c.fillRect(300, 300, 40, 130); c.fillRect(620, 300, 40, 130); circle(c, 320, 300, 24); circle(c, 640, 300, 24);
-    c.fillStyle = '#7fdbff'; c.font = '900 26px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('Ψ', 480, 240);
-    for (let i = 0; i < 14; i++) { const x = R() * W; c.strokeStyle = R() > .5 ? '#1e8449' : '#27ae60'; c.lineWidth = 5; c.beginPath(); c.moveTo(x, GY); c.quadraticCurveTo(x + 20, GY - 50, x - 5, GY - 80 - R() * 60); c.stroke(); }
-    for (let i = 0; i < 7; i++) { c.fillStyle = pick(['#ff6f61', '#ff9f43', '#e056fd']); const x = R() * W; circle(c, x, GY - 10, 14); circle(c, x + 12, GY - 22, 10); }
-    for (let i = 0; i < 40; i++) { c.strokeStyle = 'rgba(200,240,255,.5)'; c.lineWidth = 1.2; c.beginPath(); c.arc(R() * W, R() * GY, 2 + R() * 5, 0, Math.PI * 2); c.stroke(); }
-    ground('#e8d49a', '#b79a5b', '#f3e2b3');
+  } else if (id === 'zee') { // inside Poseidon's castle under the sea: stone walls, a big round window, tables for the Cyclopes
+    c.fillStyle = grad(c, 0, GY, ['#0d3b5e', '#145a86', '#0f4a70']); c.fillRect(0, 0, W, H);
+    // stone bricks on the back wall
+    for (let row = 0; row < 12; row++) for (let col = 0; col < 14; col++) {
+      const x = col * 72 + (row % 2) * 36 - 36, y = row * 40;
+      c.fillStyle = `rgba(${150 + R() * 40 | 0},${200 + R() * 40 | 0},255,${0.06 + R() * 0.07})`; c.fillRect(x + 2, y + 2, 68, 36);
+    }
+    // the big round window with the sea outside
+    const wx = 480, wy = 190, wr = 100;
+    c.save(); c.beginPath(); c.arc(wx, wy, wr, 0, Math.PI * 2); c.clip();
+    c.fillStyle = grad(c, wy - wr, wy + wr, ['#4fc3f7', '#1a7fc0', '#0b4f80']); c.fillRect(wx - wr, wy - wr, wr * 2, wr * 2);
+    for (let i = 0; i < 5; i++) { c.fillStyle = 'rgba(255,255,255,.12)'; c.beginPath(); const x = wx - wr + R() * wr * 2; c.moveTo(x, wy - wr); c.lineTo(x + 18, wy - wr); c.lineTo(x + 60, wy + wr); c.lineTo(x + 30, wy + wr); c.fill(); }
+    for (let i = 0; i < 6; i++) { const x = wx - 90 + i * 34; c.strokeStyle = i % 2 ? '#27ae60' : '#1e8449'; c.lineWidth = 6; c.beginPath(); c.moveTo(x, wy + wr); c.quadraticCurveTo(x + 18, wy + 40, x - 4, wy + 10 - R() * 40); c.stroke(); }
+    c.fillStyle = '#e8d49a'; c.beginPath(); c.ellipse(wx, wy + wr, wr, 26, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+    c.strokeStyle = '#d4ac0d'; c.lineWidth = 14; c.beginPath(); c.arc(wx, wy, wr, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = '#f7dc6f'; c.lineWidth = 3; c.beginPath(); c.arc(wx, wy, wr + 6, 0, Math.PI * 2); c.stroke();
+    c.strokeStyle = 'rgba(212,172,13,.8)'; c.lineWidth = 5; c.beginPath(); c.moveTo(wx - wr, wy); c.lineTo(wx + wr, wy); c.moveTo(wx, wy - wr); c.lineTo(wx, wy + wr); c.stroke();
+    c.fillStyle = '#7fdbff'; c.font = '900 34px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('Ψ', wx, wy - wr - 18);
+    // shell lamps and columns
+    for (const x of [60, 900]) column3d(c, x, 120, GY - 8, 34, '#5dade2');
+    for (const x of [300, 660]) { c.fillStyle = '#f5b7b1'; c.beginPath(); c.arc(x, 120, 22, Math.PI, 0); c.fill(); c.strokeStyle = '#e59866'; c.lineWidth = 2; for (let i = 0; i < 5; i++) { c.beginPath(); c.moveTo(x, 120); c.lineTo(x + Math.cos(Math.PI + i * Math.PI / 4) * 22, 120 + Math.sin(Math.PI + i * Math.PI / 4) * 22); c.stroke(); } const lg = c.createRadialGradient(x, 115, 4, x, 115, 70); lg.addColorStop(0, 'rgba(255,230,170,.35)'); lg.addColorStop(1, 'rgba(255,230,170,0)'); c.fillStyle = lg; circle(c, x, 115, 70); }
+    // coral and shells along the wall
+    for (let i = 0; i < 6; i++) { c.fillStyle = pick(['#ff6f61', '#ff9f43', '#e056fd']); const x = 30 + R() * 900; circle(c, x, GY - 8, 10); circle(c, x + 9, GY - 18, 7); }
+    for (let i = 0; i < 30; i++) { c.strokeStyle = 'rgba(200,240,255,.45)'; c.lineWidth = 1.2; c.beginPath(); c.arc(R() * W, R() * (GY - 60), 2 + R() * 4, 0, Math.PI * 2); c.stroke(); }
+    // marble floor with tiles going back
+    ground('#7fb3d5', '#3c6e91', '#d4ac0d');
+    c.save(); c.beginPath(); c.rect(0, GY + 6, W, H - GY); c.clip();
+    c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1.5;
+    for (let i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(W / 2 + i * 40, GY + 6); c.lineTo(W / 2 + i * 150, H); c.stroke(); }
+    for (const y of [GY + 18, GY + 38, GY + 62]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+    c.restore();
   } else if (id === 'onderwereld') {
     c.fillStyle = grad(c, 0, H, ['#0d0614', '#2a0f2f', '#4a1020']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#1a0d1f'; for (let x = 0; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 20, 40 + R() * 70); c.lineTo(x + 40, 0); c.fill(); }
@@ -1031,6 +1313,79 @@ function drawWeather(c, id, t) {
   else if (id === 'bos') { for (let i = 0; i < 16; i++) { const a = 0.4 + 0.6 * Math.max(0, Math.sin(t * 2 + i * 1.7)); c.fillStyle = `rgba(220,255,120,${a})`; circle(c, (i * 131 + Math.sin(t * 0.7 + i) * 40) % W, 300 + Math.sin(t + i * 2.1) * 60 + (i % 4) * 25, 2.5); } }
   else if (id === 'lentetuin') { for (let i = 0; i < 22; i++) { const x = (i * 149 + Math.sin(t * 1.5 + i) * 30 + t * 20) % W, y = (i * 83 + t * (35 + (i % 4) * 10)) % GY; c.save(); c.translate(x, y); c.rotate(t * 2 + i); c.fillStyle = i % 3 ? '#ffb6d0' : '#ffffff'; c.beginPath(); c.ellipse(0, 0, 5, 2.6, 0, 0, Math.PI * 2); c.fill(); c.restore(); } }
 }
+/* ---------- Poseidon's castle: Cyclopes sitting at tables doing nothing, and now and then a fish swims in through the window ---------- */
+const CASTLE_WIN = { x: 480, y: 190 };
+const SITTER = { robe:'#7d6608', trim:'#4d3b02', skin:'#a9b388', hair:'#333333', head:'none', prop:'none', eyes:1, muscles:true, noLegs:true };
+function drawSitter(c, L, t, i) {
+  const s = 1 + Math.sin(t * 1.6 + i) * 0.012; // breathing
+  c.save(); c.scale(1, s);
+  limb(c, -2, -46, Math.PI / 2, 26, 11, shade(L.skin, -0.18)); limb(c, 24, -46, 0.05, 40, 10, shade(L.skin, -0.18));
+  limb(c, 4, -46, Math.PI / 2, 24, 11, L.skin); limb(c, 28, -46, -0.05, 40, 10, L.skin);
+  c.fillStyle = '#5b3a1e'; c.fillRect(22, -8, 16, 6); c.fillRect(26, -8, 16, 6);
+  drawFigure(c, L, { t, atk: -1 });
+  const blink = Math.sin(t * 0.9 + i * 2.3) > 0.96;
+  if (blink) { c.fillStyle = L.skin; circle(c, 5, -100, 6.5); c.strokeStyle = '#333'; c.lineWidth = 2; c.beginPath(); c.moveTo(-1, -100); c.lineTo(11, -100); c.stroke(); }
+  c.restore();
+}
+function drawChair(c, x, d) {
+  c.fillStyle = '#8e5b2c'; c.fillRect(x - 16, -48, 32, 6);
+  c.fillStyle = '#6e4b2a'; c.fillRect(x - 14, -42, 5, 42); c.fillRect(x + 9, -42, 5, 42);
+  c.fillRect(x - d * 16 - 3, -104, 6, 104); c.fillStyle = '#a0522d'; c.fillRect(x - d * 16 - 5, -106, 10, 8);
+}
+function drawCastle(c, t) {
+  const tables = [[175, 0.9], [785, 0.9]];
+  tables.forEach(([tx, s], k) => {
+    c.save(); c.translate(tx, GY - 12); c.scale(s, s);
+    drawChair(c, -70, 1); drawChair(c, 70, -1);
+    c.save(); c.translate(-80, 0); drawSitter(c, SITTER, t, k * 2); c.restore();
+    c.save(); c.translate(80, 0); c.scale(-1, 1); drawSitter(c, k ? Object.assign({}, SITTER, { robe:'#5d4037', skin:'#9fb08a' }) : Object.assign({}, SITTER, { robe:'#1f618d', skin:'#b5bf95' }), t, k * 2 + 1); c.restore();
+    // the table, in front of their legs
+    block3d(c, -62, -66, 124, 10, 12, '#a0522d');
+    c.fillStyle = '#6e4b2a'; c.fillRect(-8, -56, 16, 56); c.fillRect(-30, -4, 60, 6);
+    c.fillStyle = '#ecf0f1'; c.beginPath(); c.ellipse(-30, -70, 16, 4, 0, 0, Math.PI * 2); c.ellipse(30, -70, 16, 4, 0, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#d4ac0d'; c.fillRect(-6, -86, 12, 16); c.fillStyle = '#8e44ad'; for (const [gx, gy] of [[-24, -76], [-30, -76], [-27, -81]]) circle(c, gx, gy, 3.5);
+    c.fillStyle = '#e67e22'; c.beginPath(); c.ellipse(30, -74, 8, 3.5, 0, 0, Math.PI * 2); c.fill(); c.beginPath(); c.moveTo(38, -74); c.lineTo(44, -78); c.lineTo(44, -70); c.fill();
+    c.restore();
+  });
+  // one Cyclops is asleep
+  const z = (t * 0.6) % 1; c.globalAlpha = 1 - z; c.fillStyle = '#ffffff'; c.font = `900 ${14 + z * 10}px Nunito, sans-serif`; c.textAlign = 'center';
+  c.fillText('Z', 785 + 80 * 0.9 - 10 + z * 20, GY - 12 - 125 * 0.9 - z * 40); c.globalAlpha = 1;
+  for (const f of G.fish) drawFish(c, f);
+}
+const FISH_KINDS = [{ col:'#ff7f27', stripe:'#ffffff' }, { col:'#2e86de', stripe:'#f1c40f' }, { col:'#f1c40f', stripe:'#2c3e50' }, { col:'#e056fd', stripe:'#ffffff' }, { col:'#2ecc71', stripe:'#145a32' }];
+function updateFish(dt) {
+  if (G.realm !== 'zee') return;
+  G.fishNext -= dt;
+  if (G.fishNext <= 0 && !G.fish.length) {
+    G.fish.push(Object.assign({ x: CASTLE_WIN.x, y: CASTLE_WIN.y, vx: pick([-1, 1]) * rnd(90, 140), t: 0, ph: 'in', sc: 0.2, by: rnd(270, 400) }, pick(FISH_KINDS)));
+    float(CASTLE_WIN.x, CASTLE_WIN.y - 120, 'Blub!', '#aee6ff', 22);
+  }
+  for (let i = G.fish.length - 1; i >= 0; i--) {
+    const f = G.fish[i]; f.t += dt;
+    if (f.ph === 'in') { // comes in through the window and gets bigger
+      const k = Math.min(1, f.t / 2.2); f.sc = 0.2 + k * 0.8; f.x += f.vx * dt * 0.5; f.y = CASTLE_WIN.y + (f.by - CASTLE_WIN.y) * k;
+      if (k >= 1) { f.ph = 'swim'; f.t = 0; }
+    } else if (f.ph === 'swim') { // swims through the field. It doesn't hurt anyone.
+      f.x += f.vx * dt; if (f.x < 50 || f.x > W - 50) { f.vx = -f.vx; f.x = clamp(f.x, 50, W - 50); }
+      f.y = f.by + Math.sin(f.t * 1.3) * 40; f.by += Math.sin(f.t * 0.3) * dt * 20;
+      if (f.t > 28) { f.ph = 'out'; f.t = 0; f.ox = f.x; f.oy = f.y; }
+    } else { // swims back out of the window and gets smaller
+      const k = Math.min(1, f.t / 3); f.x = f.ox + (CASTLE_WIN.x - f.ox) * k; f.y = f.oy + (CASTLE_WIN.y - f.oy) * k; f.vx = (CASTLE_WIN.x - f.ox) || 1; f.sc = 1 - k * 0.85;
+      if (k >= 1) { G.fish.splice(i, 1); G.fishNext = rnd(120, 180); } // a new fish comes a few minutes later
+    }
+  }
+}
+function drawFish(c, f) {
+  c.save(); c.translate(f.x, f.y); c.scale(sign(f.vx) * f.sc * 1.3, f.sc * 1.3);
+  const wag = Math.sin(f.t * 9) * 6;
+  c.fillStyle = shade(f.col, -0.15); c.beginPath(); c.moveTo(-18, 0); c.lineTo(-34, -12 + wag); c.lineTo(-34, 12 + wag); c.closePath(); c.fill();
+  c.fillStyle = f.col; c.beginPath(); c.ellipse(0, 0, 22, 13, 0, 0, Math.PI * 2); c.fill();
+  c.fillStyle = shade(f.col, -0.2); c.beginPath(); c.moveTo(-4, -11); c.quadraticCurveTo(4, -24, 10, -10); c.fill();
+  c.fillStyle = f.stripe; c.fillRect(-6, -11, 4, 22); c.fillRect(6, -10, 3, 20);
+  c.fillStyle = '#fff'; circle(c, 13, -3, 4); c.fillStyle = '#111'; circle(c, 14, -3, 2);
+  c.strokeStyle = shade(f.col, -0.35); c.lineWidth = 1.5; c.beginPath(); c.arc(19, 3, 3, 0.2, 1.6); c.stroke();
+  c.restore();
+}
 const BG = {};
 const getBG = id => BG[id] || (BG[id] = makeBG(id));
 
@@ -1089,6 +1444,7 @@ function makeActor(ch) {
 }
 // Playing together: a normal hero can ride on a friend who is a Cerberus or Pegasus.
 const saddle = m => 74 * m.s;
+const saddleX = m => (m.c.id === 'centaur' ? 36 : 6) * m.s; // on the Centaur you sit behind the human part
 function toggleRide() {
   if (!G || G.over || !coop()) return;
   const p = G.p, m = G.mate;
@@ -1102,10 +1458,13 @@ function newGame(ch) {
   const oldMate = G && coop() ? G.mate : null;
   G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
-    realm: 'wereld', home: 'wereld', journey: false, nextWorld: WORLD_EVERY, p: makeActor(ch), mate: oldMate, vs: foeOf(ch) };
+    realm: 'wereld', home: 'wereld', journey: false, nextWorld: WORLD_EVERY, p: makeActor(ch), mate: oldMate, vs: foeOf(ch),
+    fish: [], fishNext: 4, coinK: 0, coinPop: 0 };
   if (!isGuest()) { G.journey = WORLD === 'reis'; G.home = G.realm = G.journey ? WORLDS[0] : WORLD; }
   if (oldMate) { oldMate.dead = false; oldMate.dash = 0; }
   G.p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35;
+  G.p.col = BANK.col; G.p.eq = BANK.eq.slice();
+  try { localStorage.setItem('gvt-last', ch.id); } catch (_) {}
   banner(REALMS[G.home], coop() ? 'Samen met ' + NET.mateNick + '!' : (G.vs === 'goden' ? 'Er komen goden aan!' : 'Er komen monsters aan!'));
   $('#over').hidden = true; paused = false;
   $('#spcName').textContent = ch.spc;
@@ -1115,6 +1474,24 @@ function newGame(ch) {
   $('#overCoop').hidden = coop();
 }
 
+/* ---------- coins: 1 munt per monster, 200 munten = 1 drachme. Kept in this browser, also after the game. ---------- */
+const BANK = { m: 0, d: 0, own: [], eq: [], col: '', jk: [] };
+try { const b = JSON.parse(localStorage.getItem('gvt-bank') || '{}'); if (b && typeof b === 'object') Object.assign(BANK, b); } catch (_) {}
+BANK.m = Math.max(0, BANK.m | 0); BANK.d = Math.max(0, BANK.d | 0);
+BANK.own = Array.isArray(BANK.own) ? BANK.own.filter(id => ITEM[id]) : [];
+BANK.eq = Array.isArray(BANK.eq) ? BANK.eq.filter(id => BANK.own.includes(id)) : [];
+const okCol = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v) ? v : '';
+BANK.col = okCol(BANK.col); if (!Array.isArray(BANK.jk)) BANK.jk = [];
+function saveBank() { try { localStorage.setItem('gvt-bank', JSON.stringify(BANK)); } catch (_) {} showWallet(); }
+function showWallet() { document.querySelectorAll('#wMunt,.wmu').forEach(e => { e.textContent = BANK.m; }); document.querySelectorAll('#wDr,.wdr').forEach(e => { e.textContent = BANK.d; }); }
+function earnCoins(dt) {
+  G.coinPop = Math.max(0, G.coinPop - dt);
+  if (G.kills < G.coinK) G.coinK = G.kills;
+  if (G.kills <= G.coinK) return;
+  BANK.m += G.kills - G.coinK; G.coinK = G.kills; G.coinPop = 0.7;
+  while (BANK.m >= 200) { BANK.m -= 200; BANK.d++; banner('+1 drachme!', '200 munten zijn 1 drachme geworden'); }
+  saveBank();
+}
 function banner(text, sub) { if (G) G.banner = { text, sub, t: 0, dur: 2.6 }; }
 function later(d, fn) { G.timers.push({ t: d, fn }); }
 function float(x, y, text, col = '#fff', size = 20) { G.floats.push({ x, y, text, col, size, t: 0 }); }
@@ -1243,7 +1620,7 @@ function doAttack(a = G.p, rep = false) {
 }
 const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5, atlas: 1.3, brontes: 1.3, briareus: 1.2, medusa: 2.4, minotaurus: 1.4,
   oceanus: 1.6, prometheus: 1.0, cerberus: 0.9, pegasus: 1.0, reus: 1.2, echidna: 1.1, hermes: 1.2, hyperion: 1.2, paard: 1.0, hydra: 1.0,
-  artemis: 1.0, persephone: 1.3, ares: 1.1, harpijen: 0.8 };
+  artemis: 1.0, persephone: 1.3, ares: 1.1, harpijen: 0.8, centaur: 1.0 };
 function doSpecial(a = G.p, rep = false) {
   if (!ready(a, rep, 'cdS')) return;
   const id = a.c.id;
@@ -1319,6 +1696,9 @@ function doSpecial(a = G.p, rep = false) {
         areaHit(a.x - a.face * r, a.x, a.y - aH(a) * 0.6, a.y, 18 * aMul(a), { knock: -a.face * 420 });
         float(a.x + a.face * r * 0.7, a.y - aH(a) * 0.8, 'HAP', '#ff9a9a', 16); float(a.x - a.face * r * 0.7, a.y - aH(a) * 0.4, 'TRAP', '#ffd27a', 16);
       });
+      break;
+    case 'centaur': // three arrows from his bow, they fly to the monsters
+      for (let i = 0; i < 3; i++) later(i * 0.12, () => { sfx('twang'); proj({ x: a.x + a.face * 50 * a.s, y: a.y - aH(a) * 0.95, vx: a.face * 880, vy: (i - 1) * 60, r: 8 * a.s, dmg: 15 * aMul(a), kind: 'arrow', home: true, homeStr: 6, life: 1.6 }); });
       break;
     case 'harpijen': // each of the three harpies shoots a sharp feather
       for (let i = 0; i < 3; i++) later(i * 0.08, () => proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * (0.35 + i * 0.25), vx: a.face * 820, vy: (1 - i) * 60, r: 10 * a.s, dmg: 13 * aMul(a), kind: 'feather', home: true, homeStr: 4, life: 1.4 }));
@@ -1535,6 +1915,10 @@ function doMega(a = G.p, rep = false) {
     case 'paard':
       for (let i = 0; i < 5; i++) later(i * 0.2, () => moverFx({ x: f > 0 ? -100 : W + 100, dir: f, spd: rnd(640, 780), dmg: 55 * m, width: 60, knock: f * 500, draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.scale(me.dir * 0.95, 0.95); drawHorseHero(c, a.c.look, { t: me.t, walk: me.t * 14 }); c.restore(); } }));
       break;
+    case 'centaur': // a whole herd of Centaurs gallops over the field
+      for (let i = 0; i < 5; i++) later(i * 0.22, () => moverFx({ x: f > 0 ? -110 : W + 110, dir: f, spd: rnd(620, 760), dmg: 55 * m, width: 60, knock: f * 500, draw: (c, me) => { c.save(); c.translate(me.x, me.y); c.scale(me.dir * 0.9, 0.9); drawCentaurHero(c, a.c.look, { t: me.t, walk: me.t * 14 }); c.restore(); } }));
+      banner((rep ? NET.mateNick + ': ' : '') + 'Centaurenkudde!', 'Daar komen ze aan galopperen');
+      break;
     case 'harpijen': // a storm of feathers rains down from the sky onto all enemies
       G.fx.push({ t: 0, dur: 2.4, draw(c, k) { c.globalAlpha = k < 0.1 ? k / 0.1 : k > 0.8 ? (1 - k) / 0.2 : 1; c.fillStyle = 'rgba(60,40,20,.22)'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; } });
       for (let i = 0; i < 30; i++) later(0.15 + i * 0.06, () => { proj({ x: rnd(40, W - 40), y: -20, vx: rnd(-120, 120), vy: rnd(380, 520), r: 11, dmg: 30 * m, kind: 'feather', home: true, homeStr: 5, life: 2.5 }); if (i % 5 === 0) sfx('whoosh'); });
@@ -1624,6 +2008,7 @@ function goRealm(a = G.p, rep = false) {
 }
 function arriveRealm(dest, who) {
   G.realm = dest;
+  if (dest === 'zee') { G.fish = []; G.fishNext = 4; }
   G.fx.push({ t: 0, dur: 0.6, draw(c, k) { c.fillStyle = `rgba(255,255,255,${1 - k})`; c.fillRect(0, 0, W, H); } });
   const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35; p.face = 1; p.y = GY - 200; p.vy = 0;
   const whose = who && who !== G.p ? NET.mateNick + ' neemt je mee. ' : '';
@@ -1703,7 +2088,7 @@ function update(dt) {
     } else if (p.ride) {
       const J = keys.jump || hold.jump;
       if (!m || m.dead || !m.c.mount || (J && !p.rideJ)) toggleRide();
-      else { p.x = clamp(m.x - m.face * 6 * m.s, 30, W - 30); p.y = m.y - saddle(m); p.vy = 0; p.onG = true; p.face = m.face; p.walk *= 0.8; }
+      else { p.x = clamp(m.x - m.face * saddleX(m), 30, W - 30); p.y = m.y - saddle(m); p.vy = 0; p.onG = true; p.face = m.face; p.walk *= 0.8; }
       p.rideJ = J;
     } else {
       const L = keys.left || hold.left, Rr = keys.right || hold.right, J = keys.jump || hold.jump;
@@ -1747,8 +2132,9 @@ function update(dt) {
       if (coop() && p.dead && m && m.dead) gameOver();
     }
   }
-  if (m && m.ride && p.c.mount && !p.dead) { m.x = m.tx = p.x - p.face * 6 * p.s; m.y = m.ty = p.y - saddle(p); m.face = p.face; }
+  if (m && m.ride && p.c.mount && !p.dead) { m.x = m.tx = p.x - p.face * saddleX(p); m.y = m.ty = p.y - saddle(p); m.face = p.face; }
   if (guest) updateEnemiesGuest(dt); else updateEnemiesHost(dt);
+  updateFish(dt); earnCoins(dt);
   // helpers
   for (const h of G.helpers) {
     h.t += dt; h.atk = Math.max(0, (h.atk || 0) - dt * 3);
@@ -1946,7 +2332,7 @@ function drawActor(c, a, label, col, blink) {
   else if (blink && a.inv > 0 && a.dash <= 0 && Math.floor(a.inv * 20) % 2) c.globalAlpha = 0.45;
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, GY - a.y + 2, 26 * a.s, 6 * a.s, 0, 0, Math.PI * 2); c.fill();
   c.scale(a.face * a.s, a.s);
-  drawFigure(c, a.c.look, { t: G.t, walk: a.walk, atk: a.atk });
+  drawFigure(c, dressLook(a.c.look, a.col, a.eq), { t: G.t, walk: a.walk, atk: a.atk });
   c.restore();
   c.fillStyle = col; c.font = '900 14px Nunito, sans-serif'; c.textAlign = 'center';
   const hd = a.c.look.head, top = a.c.look.top || (hd === 'many' || hd === 'crab' ? 1.3 : hd === 'bull' || hd === 'snakecrown' ? 1.25 : 1.15);
@@ -1971,15 +2357,26 @@ function drawHUD(c) {
     c.fillStyle = 'rgba(0,0,0,.5)'; roundRect(c, 196, 94, 104, 10, 5); c.fill();
     const mh = clamp(m.hp / m.max, 0, 1); if (mh > 0) { c.fillStyle = '#5cc8ff'; roundRect(c, 196, 94, Math.max(10, 104 * mh), 10, 5); c.fill(); }
   }
-  c.fillStyle = 'rgba(15,12,35,.7)'; roundRect(c, W - 200, 12, 188, 50, 12); c.fill();
+  c.fillStyle = 'rgba(15,12,35,.7)'; roundRect(c, W - 236, 12, 224, 78, 12); c.fill();
   c.textAlign = 'right'; c.fillStyle = '#ffe9a8'; c.font = '900 20px Nunito, sans-serif'; c.fillText('Score ' + G.score, W - 26, 36);
   c.fillStyle = '#c9c2ee'; c.font = '700 12px Nunito, sans-serif'; c.fillText(G.kills + (vsGods() ? ' goden' : ' monsters') + ' verslagen', W - 26, 54);
+  // your money: munten and drachmes, right under the monsters you beat
+  const pop = G.coinPop > 0 ? 1 + Math.sin(G.coinPop / 0.7 * Math.PI) * 0.35 : 1;
+  c.save(); c.translate(W - 220, 74); c.scale(pop, pop); drawCoin(c, 0, 0, 8, false); c.restore();
+  c.textAlign = 'left'; c.fillStyle = '#ffd27a'; c.font = '900 14px Nunito, sans-serif'; c.fillText(BANK.m + ' munten', W - 207, 79);
+  drawCoin(c, W - 112, 74, 8, true); c.fillStyle = '#e3ecf5'; c.fillText(BANK.d + ' drachmes', W - 99, 79);
+  if (G.coinPop > 0) { c.globalAlpha = Math.min(1, G.coinPop / 0.35); c.fillStyle = '#ffe14d'; c.font = '900 16px Nunito, sans-serif'; c.fillText('+1', W - 228, 64 - (0.7 - G.coinPop) * 30); c.globalAlpha = 1; }
   c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '700 13px Cinzel, Georgia, serif'; c.fillText(REALMS[G.realm], W / 2, 26);
   if (p.dead && !G.over) {
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, H / 2 - 40, W, 70);
     c.fillStyle = '#fff'; c.font = '900 30px Cinzel, Georgia, serif'; c.fillText('Je komt terug in ' + Math.ceil(p.respawn), W / 2, H / 2 + 6);
   }
   if (paused) { c.fillStyle = 'rgba(0,0,0,.5)'; c.fillRect(0, 0, W, H); c.fillStyle = '#fff'; c.font = '900 44px Cinzel, Georgia, serif'; c.fillText('Pauze', W / 2, H / 2); c.font = '700 16px Nunito, sans-serif'; c.fillText('Druk op P om verder te spelen', W / 2, H / 2 + 34); }
+}
+function drawCoin(c, x, y, r, dr) {
+  const g = c.createRadialGradient(x - r * 0.35, y - r * 0.35, 1, x, y, r);
+  g.addColorStop(0, dr ? '#ffffff' : '#fff3b0'); g.addColorStop(0.5, dr ? '#c9d6e3' : '#f2c14e'); g.addColorStop(1, dr ? '#7f8c9a' : '#b8860b');
+  c.fillStyle = g; circle(c, x, y, r); c.strokeStyle = dr ? '#4d5a66' : '#8a6508'; c.lineWidth = 1.5; c.beginPath(); c.arc(x, y, r * 0.65, 0, Math.PI * 2); c.stroke();
 }
 function roundRect(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 
@@ -1990,12 +2387,13 @@ function render() {
   if (G.shake > 0) c.translate(rnd(-8, 8) * Math.min(1, G.shake * 4), rnd(-6, 6) * Math.min(1, G.shake * 4));
   c.drawImage(getBG(G.realm), -10, -10, W + 20, H + 20);
   drawWeather(c, G.realm, G.t);
+  if (G.realm === 'zee') drawCastle(c, G.t);
   for (const k of G.pickups) { c.save(); c.translate(k.x, k.y + Math.sin(k.t * 5) * 3); c.fillStyle = '#ffd27a'; circle(c, 0, 0, 11); c.fillStyle = '#fff6d0'; circle(c, -3, -3, 4); c.restore(); }
   for (const e of G.enemies) drawEnemy(c, e);
   for (const h of G.helpers) drawHelper(c, h);
   const drawMate = () => { if (coop() && G.mate) drawActor(c, G.mate, NET.mateNick, '#9fe0ff', false); };
   if (!(G.mate && G.mate.ride)) drawMate();
-  if (!G.over || Math.floor(G.t * 4) % 2) drawActor(c, G.p, '▼ ' + (coop() ? (NET.my.n || 'Jij') : char.name), '#ffe9a8', true);
+  if (!G.over || Math.floor(G.t * 4) % 2) drawActor(c, G.p, '▼ ' + (NET.my.n || char.name), '#ffe9a8', true);
   if (G.mate && G.mate.ride) drawMate();
   for (const q of G.proj) drawProj(c, q);
   for (const q of G.netProj) drawProj(c, q);
@@ -2045,7 +2443,7 @@ function publish(dt) {
   if (!NET.room || !G) return;
   NET.pubT -= dt; if (NET.pubT > 0) return; NET.pubT = 0.05;
   const p = G.p;
-  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, rd: p.ride ? 1 : 0, acts: NET.acts } };
+  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, rd: p.ride ? 1 : 0, k: BANK.col, q: BANK.eq, acts: NET.acts } };
   if (NET.role === 'host') {
     out.w = snapshot();
     while (JSON.stringify(out).length > 3800 && (out.w.pj.length || out.w.en.length)) { if (out.w.pj.length) out.w.pj.pop(); else out.w.en.pop(); }
@@ -2071,6 +2469,7 @@ function applyRemote(pr) {
   m.tx = clamp(num(pl.x, m.tx), 0, W); m.ty = clamp(num(pl.y, m.ty), -500, GY);
   m.face = num(pl.f, 1) < 0 ? -1 : 1; m.size = clamp(num(pl.sz, 1) | 0, 0, 2);
   m.max = clamp(num(pl.mx, m.max), 1, 999); m.hp = clamp(num(pl.hp, m.hp), 0, m.max); m.dead = !!pl.dd; m.ride = !!pl.rd;
+  m.col = okCol(pl.k); m.eq = Array.isArray(pl.q) ? pl.q.filter(id => typeof id === 'string' && ITEM[id]).slice(0, 6) : [];
   if (typeof pl.n === 'string' && pl.n.trim()) NET.mateNick = pl.n.trim().slice(0, 14);
   if (Array.isArray(pl.acts)) for (const a of pl.acts) {
     if (!a || typeof a !== 'object' || !(num(a.i, 0) > NET.lastSeq)) continue;
@@ -2450,10 +2849,10 @@ const sfx = (k, arg) => Music.sfx(k, arg);
 // which sound each hero's special and mega makes
 const SPC_SFX = { zeus: 'zap', poseidon: 'splash', hades: 'magic', athena: 'whoosh', kronos: 'swish', atlas: 'whoosh', brontes: 'quake', briareus: null, medusa: 'stone',
   minotaurus: 'hooves', oceanus: 'whirl', prometheus: 'fire', cerberus: null, pegasus: 'wind', reus: 'swish', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: null, hydra: 'spit',
-  artemis: null, persephone: 'grow', ares: 'swish', harpijen: 'whoosh' };
+  artemis: null, persephone: 'grow', ares: 'swish', harpijen: 'whoosh', centaur: null };
 const MEGA_SFX = { zeus: 'zap', poseidon: 'tsunami', hades: 'hap3', athena: 'whoosh', kronos: 'tick', atlas: 'boom', brontes: 'quake', briareus: 'rock', medusa: 'stone',
   minotaurus: 'hooves', oceanus: 'tsunami', prometheus: 'fire', cerberus: 'fire', pegasus: 'magic', reus: 'whoosh', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: 'hooves', hydra: 'spit',
-  artemis: 'magic', persephone: 'bloom', ares: 'boom', harpijen: 'whoosh' };
+  artemis: 'magic', persephone: 'bloom', ares: 'boom', harpijen: 'whoosh', centaur: 'hooves' };
 function showSound() { const b = $('#soundBtn'); b.textContent = 'Geluid: ' + (soundOn ? 'aan' : 'uit') + ' (M)'; b.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
 function toggleSound() {
   soundOn = !soundOn; try { localStorage.setItem('gvt-sound', soundOn ? 'on' : 'off'); } catch (_) {}
@@ -2502,7 +2901,217 @@ $('#againBtn').addEventListener('click', () => {
 $('#coopBtn').addEventListener('click', openLobby);
 $('#overCoop').addEventListener('click', openLobby);
 $('#lobbyClose').addEventListener('click', closeLobby);
+/* ---------- name and color, the oracle, the shop and your collection ---------- */
+const COLORS = ['#e74c3c', '#e67e22', '#f1c40f', '#2ecc71', '#16a085', '#3498db', '#1b2a6b', '#9b59b6', '#ff6fae', '#ffffff', '#7f8c8d', '#1b1b1b', '#8d5a3b', '#d4ac0d'];
+const COLOR_NAMES = ['rood', 'oranje', 'geel', 'groen', 'zeegroen', 'blauw', 'donkerblauw', 'paars', 'roze', 'wit', 'grijs', 'zwart', 'bruin', 'goud'];
+let pvHero = null; // the hero you see in the previews
+try { pvHero = CHARS.find(ch => ch.id === localStorage.getItem('gvt-last')); } catch (_) {}
+if (!pvHero) pvHero = CHARS[0];
+function paintHero(cv, ch, col, eq, zoom = 1, fy = -62) { // zoom in on the part that matters: fy = which height is in the middle
+  const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  const k = cv.width / 120; c.scale(k, k);
+  const sc = (ch.look.card || (ch.look.head === 'many' ? 0.78 : 0.88)) * 0.88 * zoom;
+  c.translate(ch.look.body ? 66 : 60, 70); c.scale(sc, sc); c.translate(0, -fy); drawFigure(c, dressLook(ch.look, col, eq), { t: 0.5, atk: -1 });
+}
+const ZOOM = { helm: [2.1, -104], cape: [1.15, -55], toga: [1.5, -62], broek: [1.4, -38], zwaard: [1.1, -78], schild: [1.7, -70] };
+function refreshPreviews() {
+  document.querySelectorAll('[data-preview]').forEach(box => {
+    if (!box.firstChild) {
+      const mk = (txt, d, lab) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'small-btn'; b.textContent = txt; b.setAttribute('aria-label', lab); b.addEventListener('click', () => { const i = CHARS.indexOf(pvHero); pvHero = CHARS[(i + d + CHARS.length) % CHARS.length]; refreshPreviews(); if (!$('#collPanel').hidden) renderColl(); if (!$('#shopPanel').hidden) renderShop(); }); return b; };
+      const mid = document.createElement('div'); const cv = document.createElement('canvas'); cv.width = 300; cv.height = 340; const nm = document.createElement('b');
+      mid.append(cv, nm); box.append(mk('◀', -1, 'Vorige held'), mid, mk('▶', 1, 'Volgende held'));
+    }
+    paintHero(box.querySelector('canvas'), pvHero, BANK.col, BANK.eq);
+    box.querySelector('b').textContent = (NET.my.n ? NET.my.n + ' als ' : '') + pvHero.name;
+  });
+}
+const MODALS = ['#mePanel', '#oraclePanel', '#shopPanel', '#collPanel'];
+function openModal(sel) { MODALS.forEach(m => { $(m).hidden = m !== sel; }); showWallet(); refreshPreviews(); }
+function closeModals() { MODALS.forEach(m => { $(m).hidden = true; }); oracleStop(); }
+document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
+addEventListener('keydown', e => { if (e.key === 'Escape' && MODALS.some(m => !$(m).hidden)) closeModals(); });
+
+// Name and color
+const meName = $('#meName');
+function setNick(v) {
+  NET.my.n = [...v].filter(ch => { const c = ch.codePointAt(0); return c >= 32 && !(c >= 127 && c <= 159) && !(c >= 0x200b && c <= 0x200f) && !(c >= 0x2028 && c <= 0x202e) && !(c >= 0x2060 && c <= 0x206f); }).join('').trim().slice(0, 14);
+  try { localStorage.setItem('gvt-nick', NET.my.n); } catch (_) {}
+  nickInput.value = NET.my.n;
+}
+meName.addEventListener('input', () => { setNick(meName.value); refreshPreviews(); });
+function renderSwatches() {
+  const box = $('#swatches'); box.textContent = '';
+  const add = (col, label) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'swatch' + (col ? '' : ' none'); b.setAttribute('aria-label', label); b.title = label;
+    if (col) b.style.background = col; else b.textContent = 'Eigen';
+    b.setAttribute('aria-pressed', BANK.col === col ? 'true' : 'false');
+    b.addEventListener('click', () => { BANK.col = col; saveBank(); renderSwatches(); refreshPreviews(); });
+    box.appendChild(b);
+  };
+  add('', 'De eigen kleur van je held');
+  COLORS.forEach((col, i) => add(col, COLOR_NAMES[i]));
+}
+$('#meBtn').addEventListener('click', () => { meName.value = NET.my.n; renderSwatches(); openModal('#mePanel'); setTimeout(() => meName.focus(), 30); });
+
+// Shop
+const SHOP_TABS = [{ id:'helm', name:'Helmen', slots:['helm'] }, { id:'kleding', name:'Kleding', slots:['cape', 'toga', 'broek'] }, { id:'wapens', name:'Zwaarden en schilden', slots:['zwaard', 'schild'] }];
+let shopTab = 'helm';
+function equip(it) { BANK.eq = BANK.eq.filter(id => ITEM[id].slot !== it.slot).concat(it.id); }
+function itemCard(it, btnText, btnFn, on, dis) {
+  const d = document.createElement('div'); d.className = 'item' + (on ? ' on' : '');
+  const cv = document.createElement('canvas'); cv.width = 200; cv.height = 220;
+  const hero = pvHero.look.body && pvHero.look.body !== 'centaur' ? CHARS[0] : pvHero; // dogs, horses and harpies don't wear things, so show Zeus
+  paintHero(cv, hero, BANK.col, [it.id], ...ZOOM[it.slot]);
+  const b = document.createElement('b'); b.textContent = it.name;
+  const sm = document.createElement('small'); sm.textContent = on ? 'Je draagt dit' : SLOTS[it.slot].name + ' · ' + it.price + ' drachmes';
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'lbtn ' + (on ? 'no' : 'yes'); btn.textContent = btnText; btn.disabled = !!dis;
+  btn.addEventListener('click', btnFn);
+  d.append(cv, b, sm, btn); return d;
+}
+function renderShop() {
+  const tabs = $('#shopTabs'); tabs.textContent = '';
+  for (const t of SHOP_TABS) {
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = t.name + ' (' + SLOTS[t.slots[0]].price + ' drachmes)';
+    b.setAttribute('aria-pressed', shopTab === t.id ? 'true' : 'false');
+    b.addEventListener('click', () => { shopTab = t.id; $('#shopNote').textContent = ''; renderShop(); });
+    tabs.appendChild(b);
+  }
+  const box = $('#shopItems'); box.textContent = '';
+  const tab = SHOP_TABS.find(t => t.id === shopTab);
+  for (const it of ITEMS.filter(x => tab.slots.includes(x.slot))) {
+    const have = BANK.own.includes(it.id);
+    box.appendChild(itemCard(it, have ? 'Heb je al' : 'Kopen: ' + it.price + ' drachmes', () => buy(it), false, have));
+  }
+}
+function buy(it) {
+  if (BANK.own.includes(it.id)) return;
+  if (BANK.d < it.price) { $('#shopNote').textContent = 'Je hebt nog niet genoeg drachmes. Je hebt er ' + BANK.d + ' en dit kost ' + it.price + '. Versla meer monsters!'; return; }
+  BANK.d -= it.price; BANK.own.push(it.id); equip(it); saveBank();
+  $('#shopNote').textContent = 'Gekocht: ' + it.name + '! Je held draagt het meteen. Kijk ook in je Collectie.';
+  renderShop(); refreshPreviews();
+}
+$('#shopBtn').addEventListener('click', () => { $('#shopNote').textContent = ''; openModal('#shopPanel'); renderShop(); });
+
+// Collection
+function renderColl() {
+  const box = $('#collItems'); box.textContent = '';
+  const mine = ITEMS.filter(it => BANK.own.includes(it.id));
+  if (!mine.length) { const p = document.createElement('p'); p.className = 'lempty'; p.textContent = 'Je hebt nog niks. Verdien drachmes en koop iets moois in de Winkel!'; box.appendChild(p); return; }
+  for (const it of mine) {
+    const on = BANK.eq.includes(it.id);
+    box.appendChild(itemCard(it, on ? 'Uitdoen' : 'Aandoen', () => { if (on) BANK.eq = BANK.eq.filter(id => id !== it.id); else equip(it); saveBank(); renderColl(); refreshPreviews(); }, on));
+  }
+}
+$('#collBtn').addEventListener('click', () => { openModal('#collPanel'); renderColl(); });
+
+// The oracle: she says she will tell the future, but she tells a joke instead. Costs 1 drachme.
+const JOKES = [
+  ['Waarom gaat Medusa nooit naar de kapper?', 'Omdat haar haar terugbijt!'],
+  ['Waarom kan een cycloop niet knipogen?', 'Dan ziet hij helemaal niks meer!'],
+  ['Wat is het lievelingsspel van Poseidon?', 'Zeeslag!'],
+  ['Hoe roept Hades zijn hond Cerberus?', '"Hé, jullie drie, kom eens hier!"'],
+  ['Waarom heeft Pegasus vleugels?', 'Omdat een paard met een propeller er zo gek uitziet!'],
+  ['Waarom neemt Zeus nooit een paraplu mee?', 'Hij maakt het onweer zelf!'],
+  ['Waarom is Atlas altijd zo moe?', 'Hij draagt de hele dag de hemel en mag nooit even zitten!'],
+  ['Hoeveel koppen heeft de Hydra?', 'Even tellen... Oh nee, er is er net weer één bij gekomen!'],
+  ['Waarom wint Hermes altijd met tikkertje?', 'Ze zien hem wel, maar ze kunnen hem nooit pakken!'],
+  ['Waarom kijkt Kronos steeds op zijn horloge?', 'Hij is de titaan van de tijd, maar hij weet nooit hoe laat het is!'],
+  ['Wat zegt een Centaur als hij gaat slapen?', '"Welterusten, ik ga even op stal!"'],
+  ['Wat is het lievelingseten van een Harpij?', 'Veer-micelli!'],
+  ['Wat zegt een nul tegen een acht?', 'Mooie riem heb je!'],
+  ['Wat zei het ene stoplicht tegen het andere?', 'Niet kijken, ik ga me omkleden!'],
+  ['Wat is het langste woord?', 'Elastiek, want dat kun je uitrekken!'],
+  ['Wat zit er tussen een kikker en een slak?', 'En!'],
+  ['Wat is zwart-wit en gaat rond en rond?', 'Een zebra in een draaideur!'],
+  ['Wat zegt een grote kaars tegen een kleine kaars?', 'Ik ga vanavond uit!'],
+  ['Waarom zat de tomaat te blozen?', 'Hij zag de sla zonder dressing!'],
+  ['Hoe noem je een dinosaurus die slaapt?', 'Een dino-snurkus!'],
+  ['Hoe noem je een varken dat karate doet?', 'Een karbonade!'],
+  ['Waarom hebben olifanten rimpels?', 'Heb jij weleens geprobeerd een olifant te strijken?'],
+  ['Hoe krijg je vier olifanten in een kleine auto?', 'Twee voorin en twee achterin!'],
+  ['Wat zegt een slak die op een schildpad zit?', 'Joehoeee!'],
+  ['Twee vissen zitten in een tank. Zegt de ene vis tegen de andere...', '"Weet jij hoe je dit ding moet besturen?"'],
+  ['Waarom zijn vissen zo slim?', 'Omdat ze altijd in scholen zwemmen!'],
+  ['Wat zegt de ene muur tegen de andere muur?', 'Zie ik je op de hoek?'],
+  ['Hoe noem je een boemerang die niet terugkomt?', 'Een stok!'],
+  ['Wat zegt de maan tegen de zon?', 'Jij bent zo groot en je mag nog steeds niet opblijven!'],
+  ['Wat is een vampier zijn lievelingsfruit?', 'Een bloedsinaasappel!'],
+  ['Waarom kunnen spoken zo slecht liegen?', 'Je kijkt er dwars doorheen!'],
+  ['Wat eet een spook als ontbijt?', 'Boe-terhammen!'],
+  ['Wat zegt de ene sok tegen de andere sok?', 'Wij zijn een goed paar!'],
+  ['Wat is de lievelingsletter van een piraat?', 'De RRRRR!'],
+  ['Dokter, dokter, iedereen negeert mij!', '"Volgende!"'],
+  ['Dokter, ik zie overal vlekken! Heeft u al een bril geprobeerd?', '"Ja, en nu zie ik de vlekken veel scherper!"'],
+  ['Jantje vraagt: "Juf, word je gestraft voor iets wat je niet gedaan hebt?" "Nee hoor."', '"Gelukkig, want ik heb mijn huiswerk niet gemaakt!"'],
+  ['Jantje komt thuis: "Mam, ik heb een tien!" "Echt? Waarvoor?"', '"Een vier voor rekenen en een zes voor taal!"'],
+  ['Twee koeien staan in de wei. Zegt de ene: "Boe!"', 'Zegt de andere: "Dat wilde ik nou net zeggen!"'],
+  ['Wat is groen en springt van blad naar blad?', 'Een kikker. En wat is rood en springt van blad naar blad? Een kikker met zonnebrand!'],
+];
+function nextJoke() {
+  if (!BANK.jk.length || BANK.jk.some(i => !(i >= 0 && i < JOKES.length))) { BANK.jk = JOKES.map((_, i) => i); for (let i = BANK.jk.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [BANK.jk[i], BANK.jk[j]] = [BANK.jk[j], BANK.jk[i]]; } }
+  const j = JOKES[BANK.jk.pop()]; saveBank(); return j; // every joke once, then they get mixed up again
+}
+const OR = { raf: 0, timers: [], glow: 0, t: 0 };
+function oracleSay(text, punch) { const b = $('#oracleSay'); b.textContent = text; if (punch) { const s = document.createElement('span'); s.className = 'punch'; s.textContent = punch; b.appendChild(s); } }
+function oracleBtns(list) {
+  const box = $('#oracleBtns'); box.textContent = '';
+  for (const [txt, cls, fn] of list) { const b = document.createElement('button'); b.type = 'button'; b.className = 'big-btn ' + cls; b.textContent = txt; b.addEventListener('click', fn); box.appendChild(b); }
+}
+function oracleLater(d, fn) { OR.timers.push(setTimeout(fn, d)); }
+function oracleStop() { cancelAnimationFrame(OR.raf); OR.raf = 0; OR.timers.forEach(clearTimeout); OR.timers = []; }
+function oracleHello() {
+  OR.glow = 0;
+  oracleSay('Welkom in mijn kamer, ' + (NET.my.n || 'held') + '. Ik ben het Orakel van Delphi.');
+  oracleBtns([['Praat met het orakel', 'oracle', oracleAsk]]);
+}
+function oracleAsk() {
+  oracleSay('Wil je dat ik de toekomst voorspel? Dat kost 1 drachme.');
+  oracleBtns([['Ja', '', oracleYes], ['Nee', 'alt', () => { oracleSay('Goed hoor. Kom maar terug als je wilt!'); oracleBtns([['Praat met het orakel', 'oracle', oracleAsk]]); }]]);
+}
+function oracleYes() {
+  if (BANK.d < 1) {
+    oracleSay('Oei! Je hebt geen drachme. Versla monsters: voor elk monster krijg je 1 munt, en 200 munten zijn 1 drachme.');
+    oracleBtns([['Oké', 'alt', oracleHello]]); return;
+  }
+  BANK.d--; saveBank(); oracleBtns([]);
+  OR.glow = 1; oracleSay('Ik zie... ik zie... de toekomst...');
+  const [q, a] = nextJoke();
+  oracleLater(1800, () => { OR.glow = 0.4; oracleSay('Haha, nee hoor! Ik vertel je een mop: ' + q); });
+  oracleLater(4300, () => {
+    OR.glow = 0; oracleSay('Haha, nee hoor! Ik vertel je een mop: ' + q, a);
+    oracleBtns([['Nog een keer (1 drachme)', 'oracle', oracleAsk], ['Weggaan', 'alt', closeModals]]);
+  });
+}
+const ORACLE_LOOK = { robe:'#f4f1ea', trim:'#8e44ad', skin:'#e8c39e', hair:'#2b1a0e', longHair:true, lips:true, head:'laurel', prop:'none' };
+function drawOracleRoom(t) {
+  const cv = $('#oracleCv'), c = cv.getContext('2d'); c.setTransform(2, 0, 0, 2, 0, 0);
+  const w = 640, h = 320, fy = 292;
+  c.fillStyle = grad(c, 0, h, ['#1d1033', '#3a1f55', '#24143a']); c.fillRect(0, 0, w, h);
+  for (const x of [40, 600]) column3d(c, x, 30, fy - 8, 30, '#b9a7d6');
+  c.fillStyle = '#2a1840'; c.fillRect(0, 0, w, 24);
+  { const lg = c.createRadialGradient(430, 170, 10, 430, 170, 150); lg.addColorStop(0, 'rgba(255,200,120,.22)'); lg.addColorStop(1, 'rgba(255,200,120,0)'); c.fillStyle = lg; circle(c, 430, 170, 150); }
+  for (const x of [120, 540]) { c.fillStyle = '#5d4037'; c.fillRect(x - 3, 90, 6, 30); const fl = Math.sin(t * 20 + x) * 2; c.fillStyle = '#ff9f1a'; circle(c, x, 84 + fl * 0.3, 9); c.fillStyle = '#ffe14d'; circle(c, x, 86, 4.5); }
+  c.fillStyle = grad(c, fy, h, ['#5b4a72', '#2e2340']); c.fillRect(0, fy, w, h - fy);
+  c.fillStyle = '#d4ac0d'; c.fillRect(0, fy, w, 3);
+  // the oracle stands behind her tripod with smoke coming out of the bowl
+  c.save(); c.translate(470, fy - 6); c.scale(-1.15, 1.15); drawFigure(c, ORACLE_LOOK, { t, atk: -1 }); c.restore();
+  c.strokeStyle = '#b8860b'; c.lineWidth = 4; c.beginPath(); c.moveTo(400, fy); c.lineTo(420, 228); c.moveTo(440, fy); c.lineTo(420, 228); c.moveTo(420, fy); c.lineTo(420, 228); c.stroke();
+  c.fillStyle = '#d4ac0d'; c.beginPath(); c.ellipse(420, 226, 26, 8, 0, 0, Math.PI); c.fill(); c.fillRect(394, 220, 52, 6);
+  const glow = OR.glow;
+  for (let i = 0; i < 14; i++) {
+    const k = ((t * 0.35 + i / 14) % 1), x = 420 + Math.sin(t * 1.5 + i) * 14 * k + (k * 20 - 10), y = 216 - k * 170;
+    c.fillStyle = glow > 0 ? `rgba(${200 + glow * 55 | 0},${140 + glow * 60 | 0},255,${(1 - k) * (0.35 + glow * 0.4)})` : `rgba(190,170,230,${(1 - k) * 0.35})`;
+    circle(c, x, y, 8 + k * 26);
+  }
+  if (glow > 0.5) { c.fillStyle = `rgba(255,255,255,${0.25 + Math.sin(t * 8) * 0.1})`; circle(c, 420, 120, 50); }
+  // you, with your own color and your things
+  c.save(); c.translate(180, fy - 6); const sc = (pvHero.look.card || 0.88) * 1.15; c.scale(sc, sc); drawFigure(c, dressLook(pvHero.look, BANK.col, BANK.eq), { t, atk: -1, walk: 0 }); c.restore();
+  c.fillStyle = '#ffe9a8'; c.font = '900 15px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(NET.my.n || pvHero.name, 180, fy - 6 - 150 * sc);
+}
+function oracleLoop(now) { OR.t = now / 1000; drawOracleRoom(OR.t); OR.raf = requestAnimationFrame(oracleLoop); }
+$('#oracleBtn').addEventListener('click', () => { openModal('#oraclePanel'); oracleStop(); oracleHello(); OR.raf = requestAnimationFrame(oracleLoop); });
+showWallet();
 buildSelect();
-window.__game = { get G() { return G; }, get NET() { return NET; }, start: id => start(CHARS.find(c => c.id === id)), CHARS };
+window.__game = { get G() { return G; }, get NET() { return NET; }, start: id => start(CHARS.find(c => c.id === id)), CHARS, BANK, saveBank };
 })();
 </script>

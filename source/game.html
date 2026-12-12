@@ -73,6 +73,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
 .c-realm{background:#7d3cc2}
 .c-help{background:#b9770e}
 .c-ride{grid-column:1/-1;background:#16a085}
+.c-sit{grid-column:1/-1;background:#a0522d}
 .ctl[hidden]{display:none}
 .keys{color:var(--muted);font-size:13px;margin:0;line-height:1.5}
 .keys kbd{font:800 12px var(--body);background:var(--panel2);border:1px solid #4a4390;border-radius:5px;padding:1px 6px;color:var(--ink)}
@@ -216,7 +217,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
       <button class="big-btn shop" id="shopBtn" type="button">Winkel</button>
       <button class="big-btn coll" id="collBtn" type="button">Collectie</button>
     </div>
-    <p class="intro">Voor elk monster dat je verslaat krijg je 1 munt. Elke 200 munten worden 1 drachme. Je munten blijven bewaard, ook als je opnieuw begint.</p>
+    <p class="intro">Voor elk monster dat je verslaat krijg je 1 munt. Elke 100 munten worden 1 drachme. Je munten blijven bewaard, ook als je opnieuw begint.</p>
   </section>
 
   <section id="play" hidden>
@@ -250,10 +251,11 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
         <button class="ctl c-size" data-act="size"><span id="sizeName">Groot / klein</span><small>toets G</small></button>
         <button class="ctl c-realm" data-act="realm"><span id="realmName">Naar mijn rijk</span><small>toets R</small></button>
         <button class="ctl c-help" data-act="help">Hulp roepen<small>toets H</small></button>
+        <button class="ctl c-sit" data-act="sit" hidden><span id="sitName">Ga zitten</span><small>toets Z</small></button>
         <button class="ctl c-ride" data-act="ride" hidden><span id="rideName">Rijden</span><small>toets E</small></button>
       </div>
     </div>
-    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus, Pegasus of de Centaur? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval.</p>
+    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus, Pegasus of de Centaur? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval. Ben je Brontes de cycloop? Dan kun je in je rijk aan de eettafel van de Cyclopen gaan zitten met <kbd>Z</kbd>. Na ongeveer 20 vijanden komen er even geen, en dan komen ze van de andere kant.</p>
   </section>
 </div>
 
@@ -355,7 +357,7 @@ const CHARS = [
     look:{ robe:'#6c3483', trim:'#f2c14e', skin:'#d4a373', hair:'#555555', beard:'#7a7a7a', head:'crown', prop:'scythe' } },
   { id:'atlas', name:'Atlas', group:'titanen', desc:'Titaan die de hemel draagt', realm:'othrys', spc:'Rotsworp', mega:'De hemel valt', base:1.15, hp:140,
     look:{ robe:'#a04000', trim:'#f5b041', skin:'#c68642', hair:'#3b2412', beard:'#3b2412', head:'none', prop:'none', muscles:true } },
-  { id:'brontes', name:'Brontes', group:'goed', desc:'Goede cycloop, smeedt bliksems', realm:'smidse', spc:'Donderhamer', mega:'Aardbeving', base:1.2, hp:130,
+  { id:'brontes', name:'Brontes', group:'goed', desc:'Goede cycloop, smeedt bliksems', realm:'zee', spc:'Donderhamer', mega:'Aardbeving', base:1.2, hp:130,
     look:{ robe:'#7d6608', trim:'#4d3b02', skin:'#a9b388', hair:'#333333', head:'none', prop:'hammer', eyes:1, muscles:true } },
   { id:'briareus', name:'Briareus', group:'goed', desc:'Honderdhandige: 100 armen en 50 gezichten', realm:'tartarus', spc:'100 vuisten', mega:'Rotsenregen', base:1.25, hp:150,
     look:{ robe:'#5d6d7e', trim:'#aab7b8', skin:'#b07d62', hair:'#2e1d12', head:'many', prop:'none', arms:'many', muscles:true } },
@@ -1023,6 +1025,26 @@ function temple3d(c, x, w, top, bot, col) {
   c.fillStyle = shade(col, -0.25); c.beginPath(); c.moveTo(x + w / 2, roof - 42); c.lineTo(x + w / 2 + d, roof - 42 - d * 0.6); c.lineTo(x + w + 10 + d, roof - d * 0.6); c.lineTo(x + w + 10, roof); c.fill();
   block3d(c, x - 14, bot, w + 28, 10, d, shade(col, -0.12));
 }
+// More 3D pieces, the same blocky style as Griekenland: faceted mountains and rocks (light left, shade right)
+// and a floor that goes back into the distance.
+function mount3d(c, x, top, half, col, bot = GY) {
+  const px = x + half * 0.12;
+  c.fillStyle = shade(col, 0.22); c.beginPath(); c.moveTo(x - half, bot); c.lineTo(px, top); c.lineTo(x - half * 0.15, bot); c.fill();
+  c.fillStyle = col; c.beginPath(); c.moveTo(x - half * 0.15, bot); c.lineTo(px, top); c.lineTo(x + half * 0.45, bot); c.fill();
+  c.fillStyle = shade(col, -0.32); c.beginPath(); c.moveTo(x + half * 0.45, bot); c.lineTo(px, top); c.lineTo(x + half, bot); c.fill();
+}
+function rock3d(c, x, y, w, h, col) { // a cut stone with a top, a front and a side
+  c.fillStyle = shade(col, 0.3); c.beginPath(); c.moveTo(x, y - h * 0.55); c.lineTo(x + w * 0.3, y - h); c.lineTo(x + w * 0.8, y - h * 0.9); c.lineTo(x + w * 0.62, y - h * 0.5); c.fill();
+  c.fillStyle = col; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - h * 0.55); c.lineTo(x + w * 0.62, y - h * 0.5); c.lineTo(x + w * 0.66, y); c.fill();
+  c.fillStyle = shade(col, -0.35); c.beginPath(); c.moveTo(x + w * 0.62, y - h * 0.5); c.lineTo(x + w * 0.8, y - h * 0.9); c.lineTo(x + w, y - h * 0.35); c.lineTo(x + w, y); c.lineTo(x + w * 0.66, y); c.fill();
+}
+function floor3d(c, line) {
+  c.save(); c.beginPath(); c.rect(0, GY + 6, W, H - GY); c.clip();
+  c.strokeStyle = line; c.lineWidth = 1.5;
+  for (let i = -12; i <= 12; i++) { c.beginPath(); c.moveTo(W / 2 + i * 40, GY + 6); c.lineTo(W / 2 + i * 150, H); c.stroke(); }
+  for (const y of [GY + 16, GY + 34, GY + 58]) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
+  c.restore();
+}
 function cloud(c, x, y, s, col) { c.fillStyle = col; circle(c, x, y, 26 * s); circle(c, x + 28 * s, y - 10 * s, 30 * s); circle(c, x + 58 * s, y, 24 * s); c.fillRect(x, y - 2, 58 * s, 26 * s); }
 
 function makeBG(id) {
@@ -1054,12 +1076,12 @@ function makeBG(id) {
     c.fillStyle = grad(c, 0, GY, ['#2a5aa8', '#86b8f0', '#ffe9b0']); c.fillRect(0, 0, W, H);
     for (let i = 0; i < 60; i++) { c.fillStyle = 'rgba(255,255,255,' + (0.3 + R() * 0.6) + ')'; circle(c, R() * W, R() * 200, R() * 1.6); }
     c.fillStyle = 'rgba(255,240,200,.5)'; circle(c, 480, 180, 120);
-    columns(c, 330, 300, 8, 210, 410, '#ffe8a3');
-    c.fillStyle = '#f2c14e'; c.fillRect(324, 196, 312, 10);
-    c.fillStyle = '#fff'; c.font = '900 28px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('ΟΛΥΜΠΟΣ', 480, 186);
+    temple3d(c, 340, 280, 236, 412, '#ffe8a3');
+    c.fillStyle = '#fff'; c.font = '900 28px Cinzel, Georgia, serif'; c.textAlign = 'center'; c.fillText('ΟΛΥΜΠΟΣ', 480, 150);
     for (let i = 0; i < 12; i++) cloud(c, i * 90 - 40, 430 + R() * 20, 0.9 + R() * 0.5, '#ffffff');
     for (let i = 0; i < 4; i++) cloud(c, R() * W, 80 + R() * 80, 0.5 + R() * 0.4, 'rgba(255,255,255,.75)');
-    ground('#fdfdfd', '#d6e4f5', '#ffffff');
+    ground('#fdfdfd', '#d6e4f5', '#ffffff'); floor3d(c, 'rgba(120,150,200,.3)');
+    for (const [x, w, h, d] of [[60, 36, 22, 14], [850, 44, 26, 16]]) block3d(c, x, GY - h + 4, w, h, d, '#fff3c4');
   } else if (id === 'zee') { // inside Poseidon's castle under the sea: stone walls, a big round window, tables for the Cyclopes
     c.fillStyle = grad(c, 0, GY, ['#0d3b5e', '#145a86', '#0f4a70']); c.fillRect(0, 0, W, H);
     // stone bricks on the back wall
@@ -1095,62 +1117,65 @@ function makeBG(id) {
   } else if (id === 'onderwereld') {
     c.fillStyle = grad(c, 0, H, ['#0d0614', '#2a0f2f', '#4a1020']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#1a0d1f'; for (let x = 0; x < W; x += 40) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 20, 40 + R() * 70); c.lineTo(x + 40, 0); c.fill(); }
-    c.fillStyle = '#200c22'; c.beginPath(); c.moveTo(0, 420); for (let x = 0; x <= W; x += 70) c.lineTo(x, 330 + R() * 70); c.lineTo(W, GY); c.lineTo(0, GY); c.fill();
+    for (const [x, h, w] of [[60, 140, 150], [250, 100, 130], [720, 120, 150], [900, 150, 140]]) mount3d(c, x, GY - h - 30, w, '#2a1230', GY - 20);
     c.fillStyle = 'rgba(60,220,200,.35)'; c.fillRect(0, 440, W, 22); c.fillStyle = 'rgba(120,255,230,.5)'; for (let i = 0; i < 30; i++) c.fillRect(R() * W, 444 + R() * 14, 14, 2);
-    c.fillStyle = '#3b2346'; c.fillRect(420, 250, 120, 190); c.fillStyle = '#5b2c6f'; c.beginPath(); c.moveTo(400, 250); c.lineTo(480, 190); c.lineTo(560, 250); c.fill();
+    temple3d(c, 400, 160, 260, 440, '#5b3a6e');
     c.fillStyle = '#ff5e3a'; circle(c, 445, 300, 6); circle(c, 515, 300, 6);
     for (let i = 0; i < 8; i++) { c.fillStyle = 'rgba(220,220,255,.12)'; const x = R() * W, y = 150 + R() * 200; c.beginPath(); c.ellipse(x, y, 12, 20, 0, 0, Math.PI * 2); c.fill(); }
-    ground('#2b1a2f', '#140a17', '#4a2a50');
+    ground('#2b1a2f', '#140a17', '#4a2a50'); floor3d(c, 'rgba(160,90,190,.22)');
+    for (const [x, w, h] of [[30, 50, 34], [880, 56, 40]]) rock3d(c, x, GY + 4, w, h, '#4a2a50');
   } else if (id === 'athene') {
     c.fillStyle = grad(c, 0, GY, ['#f7b267', '#fde4c3']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#c9a27a'; c.beginPath(); c.moveTo(180, GY); c.quadraticCurveTo(480, 250, 800, GY); c.fill();
-    columns(c, 380, 200, 8, 300, 360, '#fff6e5');
-    for (let i = 0; i < 10; i++) { const x = R() * W; c.fillStyle = '#f2e6d0'; c.fillRect(x, 400 + R() * 30, 30 + R() * 30, 40); c.fillStyle = '#c0392b'; c.fillRect(x - 3, 396 + R() * 30, 40, 6); }
+    temple3d(c, 390, 180, 290, 360, '#fff6e5');
+    for (let i = 0; i < 9; i++) { const x = 20 + i * 105 + R() * 20, y = 408 + R() * 22, w = 34 + R() * 20; block3d(c, x, y, w, 36, 10, '#f2e6d0'); block3d(c, x - 3, y - 6, w + 6, 6, 10, '#c0392b'); c.fillStyle = '#7a5a3a'; c.fillRect(x + w / 2 - 4, y + 18, 8, 18); }
     for (let i = 0; i < 7; i++) { const x = R() * W; c.fillStyle = '#6b8e23'; circle(c, x, 420, 18); circle(c, x + 14, 412, 14); c.fillStyle = '#5d4037'; c.fillRect(x + 2, 424, 5, 20); }
-    ground('#d9c7a5', '#a8916a', '#eadcc0');
+    ground('#d9c7a5', '#a8916a', '#eadcc0'); floor3d(c, 'rgba(120,90,50,.25)');
   } else if (id === 'othrys') {
     c.fillStyle = grad(c, 0, GY, ['#140c2e', '#3d1f63', '#7b3f8a']); c.fillRect(0, 0, W, H);
     for (let i = 0; i < 90; i++) { c.fillStyle = 'rgba(255,255,255,' + R() + ')'; circle(c, R() * W, R() * 300, R() * 1.8); }
     c.fillStyle = '#f5e6ff'; circle(c, 160, 90, 34); c.fillStyle = '#3d1f63'; circle(c, 176, 82, 30);
-    c.fillStyle = '#1c1233'; c.beginPath(); c.moveTo(0, GY); for (let x = 0; x <= W; x += 60) c.lineTo(x, 200 + R() * 160); c.lineTo(W, GY); c.fill();
-    c.fillStyle = '#2d1d4a'; c.fillRect(420, 300, 120, 140); c.fillRect(400, 260, 20, 180); c.fillRect(540, 260, 20, 180); c.fillStyle = '#f2c14e'; c.fillRect(420, 300, 120, 8);
-    ground('#2d2340', '#15101f', '#4a3a66');
+    for (const [x, top, half] of [[90, 230, 200], [330, 260, 180], [640, 200, 220], [900, 250, 180]]) mount3d(c, x, top, half, '#2a1b48');
+    block3d(c, 420, 300, 120, 140, 26, '#3a2760'); block3d(c, 396, 256, 26, 184, 14, '#4a3378'); block3d(c, 540, 256, 26, 184, 14, '#4a3378');
+    c.fillStyle = '#f2c14e'; c.fillRect(420, 300, 120, 8); c.fillStyle = '#140c2e'; c.fillRect(460, 360, 40, 80);
+    ground('#2d2340', '#15101f', '#4a3a66'); floor3d(c, 'rgba(160,130,220,.22)');
   } else if (id === 'smidse') {
     c.fillStyle = grad(c, 0, H, ['#1e0e05', '#4a1d07', '#8a2f0a']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#2b1409'; for (let x = 0; x < W; x += 50) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 25, 30 + R() * 60); c.lineTo(x + 50, 0); c.fill(); }
     c.fillStyle = 'rgba(255,120,20,.35)'; circle(c, 480, 380, 200);
     c.fillStyle = '#ff7b00'; c.fillRect(0, 430, W, 12);
-    c.fillStyle = '#3b3b3b'; c.fillRect(200, 400, 90, 26); c.fillRect(225, 426, 40, 34); c.fillRect(650, 400, 90, 26); c.fillRect(675, 426, 40, 34);
+    for (const x of [200, 650]) { block3d(c, x + 25, 426, 40, 34, 10, '#333333'); block3d(c, x, 400, 90, 26, 12, '#4a4a4a'); }
     c.fillStyle = '#ffe14d'; c.beginPath(); c.moveTo(470, 300); c.lineTo(500, 300); c.lineTo(485, 330); c.lineTo(505, 330); c.lineTo(465, 390); c.lineTo(478, 345); c.lineTo(460, 345); c.fill();
     for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,' + (150 + R() * 100 | 0) + ',50,.8)'; circle(c, R() * W, R() * GY, R() * 2.2); }
-    ground('#3a2415', '#1d120a', '#ff8c1a');
+    ground('#3a2415', '#1d120a', '#ff8c1a'); floor3d(c, 'rgba(255,140,40,.2)');
   } else if (id === 'tartarus') {
     c.fillStyle = grad(c, 0, H, ['#05040a', '#141022', '#261a1a']); c.fillRect(0, 0, W, H);
-    c.fillStyle = '#5c4326'; c.fillRect(300, 130, 360, 340); c.fillStyle = '#8a6a3a';
-    for (let i = 0; i < 9; i++) c.fillRect(312 + i * 40, 140, 14, 330);
-    c.fillStyle = '#b8954f'; c.fillRect(290, 120, 380, 20); c.fillRect(290, 290, 380, 12);
+    c.fillStyle = '#1e1610'; c.fillRect(300, 130, 360, 340);
+    for (let i = 0; i < 9; i++) column3d(c, 319 + i * 40, 140, 470, 14, '#8a6a3a');
+    block3d(c, 286, 112, 388, 22, 20, '#b8954f'); block3d(c, 290, 290, 380, 12, 12, '#b8954f');
+    block3d(c, 270, 112, 26, 358, 18, '#6b5030'); block3d(c, 664, 112, 26, 358, 18, '#6b5030');
     c.strokeStyle = '#6d6d6d'; c.lineWidth = 6; c.setLineDash([12, 6]);
     c.beginPath(); c.moveTo(0, 160); c.quadraticCurveTo(150, 260, 300, 200); c.moveTo(W, 160); c.quadraticCurveTo(810, 260, 660, 200); c.stroke(); c.setLineDash([]);
     c.fillStyle = 'rgba(255,80,40,.25)'; c.fillRect(300, 440, 360, 30);
-    ground('#2a2222', '#0f0b0b', '#4a3a3a');
+    ground('#2a2222', '#0f0b0b', '#4a3a3a'); floor3d(c, 'rgba(255,90,60,.16)');
   } else if (id === 'eiland') {
     c.fillStyle = grad(c, 0, GY, ['#5b6670', '#a7b1b8']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#4b6b80'; c.fillRect(0, 360, W, 110);
-    c.fillStyle = '#6d7a72'; c.beginPath(); c.moveTo(250, GY); c.lineTo(380, 230); c.lineTo(500, 280); c.lineTo(620, 210); c.lineTo(760, GY); c.fill();
+    mount3d(c, 400, 230, 170, '#6d7a72'); mount3d(c, 620, 210, 170, '#66736b');
     c.fillStyle = '#2b2b2b'; c.beginPath(); c.ellipse(560, 380, 50, 60, 0, Math.PI, 0); c.fill();
     const stone = { robe:'#9a9a9a', trim:'#808080', skin:'#b0b0b0', hair:'#8a8a8a', head:'warhelm', prop:'spear' };
     for (const [x, s, f] of [[110, 0.9, 1], [200, 0.8, -1], [780, 0.95, -1], [880, 0.8, 1]]) { c.save(); c.translate(x, GY); c.scale(s * f, s); drawFigure(c, stone, { atk: 0.4 }); c.restore(); }
-    ground('#7d7466', '#4d473e', '#9c9282');
+    ground('#7d7466', '#4d473e', '#9c9282'); floor3d(c, 'rgba(40,40,30,.22)');
+    for (const [x, w, h] of [[310, 40, 26], [650, 50, 30]]) rock3d(c, x, GY + 4, w, h, '#8a8478');
   } else if (id === 'labyrint') {
     c.fillStyle = '#3a2f25'; c.fillRect(0, 0, W, H);
     for (let row = 0; row < 6; row++) for (let col = 0; col < 12; col++) {
       const x = col * 80 + (row % 2) * 40, y = row * 80 - 20;
-      c.fillStyle = R() > 0.35 ? '#7a6650' : '#5a4a3a'; c.fillRect(x + 2, y + 2, 76, 76);
-      c.fillStyle = '#8c7760'; c.fillRect(x + 2, y + 2, 76, 6);
+      block3d(c, x + 2, y + 10, 68, 68, 8, R() > 0.35 ? '#7a6650' : '#5a4a3a');
     }
-    c.fillStyle = '#1e1812'; c.fillRect(420, 260, 120, 210);
+    c.fillStyle = '#1e1812'; c.fillRect(420, 260, 120, 210); block3d(c, 408, 246, 144, 16, 12, '#8c7760'); block3d(c, 404, 246, 16, 224, 10, '#8c7760'); block3d(c, 540, 246, 16, 224, 10, '#8c7760');
     for (const x of [380, 580]) { c.fillStyle = '#5d4037'; c.fillRect(x - 3, 260, 6, 30); c.fillStyle = '#ff9f1a'; circle(c, x, 252, 10); c.fillStyle = '#ffe14d'; circle(c, x, 254, 5); }
-    ground('#6b5a47', '#3d3226', '#8c7760');
+    ground('#6b5a47', '#3d3226', '#8c7760'); floor3d(c, 'rgba(30,20,10,.25)');
   } else if (id === 'oceaan') {
     c.fillStyle = grad(c, 0, GY, ['#ff9a5a', '#ffd29a', '#9fe3ff']); c.fillRect(0, 0, W, H);
     c.fillStyle = 'rgba(255,240,180,.9)'; circle(c, 480, 300, 60);
@@ -1160,37 +1185,38 @@ function makeBG(id) {
       c.strokeStyle = 'rgba(255,255,255,.45)'; c.lineWidth = 2; c.beginPath();
       for (let x = 0; x <= W; x += 16) c.lineTo(x, y + Math.sin(x / 30 + row * 1.7) * 4); c.stroke();
     }
-    c.fillStyle = '#5d6d7e'; c.beginPath(); c.moveTo(60, GY); c.lineTo(110, 330); c.lineTo(170, 360); c.lineTo(210, GY); c.fill();
-    c.fillStyle = '#5d6d7e'; c.beginPath(); c.moveTo(760, GY); c.lineTo(820, 350); c.lineTo(900, 320); c.lineTo(940, GY); c.fill();
+    mount3d(c, 130, 320, 90, '#5d6d7e'); mount3d(c, 860, 310, 100, '#5d6d7e');
     c.fillStyle = '#76d7c4'; for (let i = 0; i < 8; i++) { const x = R() * W; c.beginPath(); c.moveTo(x, GY); c.quadraticCurveTo(x + 8, GY - 30, x + 2, GY - 44); c.lineTo(x + 6, GY); c.fill(); }
-    ground('#e8d49a', '#b79a5b', '#ffffff');
+    ground('#e8d49a', '#b79a5b', '#ffffff'); floor3d(c, 'rgba(140,110,50,.25)');
+    for (const [x, w, h] of [[260, 36, 22], [700, 44, 26]]) rock3d(c, x, GY + 4, w, h, '#8395a7');
   } else if (id === 'phlegra') {
     c.fillStyle = grad(c, 0, GY, ['#2b0f0a', '#6e2412', '#c0571b']); c.fillRect(0, 0, W, H);
     for (const [x, h] of [[150, 220], [480, 290], [800, 200]]) {
-      c.fillStyle = '#3b1d14'; c.beginPath(); c.moveTo(x - 180, GY); c.lineTo(x - 30, GY - h); c.lineTo(x + 30, GY - h); c.lineTo(x + 180, GY); c.fill();
+      mount3d(c, x, GY - h - 20, 180, '#3b1d14');
       c.fillStyle = '#ff7b00'; c.beginPath(); c.moveTo(x - 30, GY - h); c.lineTo(x, GY - h + 30); c.lineTo(x + 30, GY - h); c.fill();
       c.fillStyle = 'rgba(80,60,60,.5)'; circle(c, x, GY - h - 30, 26); circle(c, x + 24, GY - h - 60, 30); circle(c, x - 6, GY - h - 96, 34);
     }
-    for (let i = 0; i < 6; i++) { const x = 60 + R() * (W - 120); c.fillStyle = '#5d4037'; c.beginPath(); c.ellipse(x, GY - 8, 26 + R() * 20, 18, 0, Math.PI, 0); c.fill(); }
+    for (let i = 0; i < 6; i++) { const x = 40 + R() * (W - 120); rock3d(c, x, GY + 2, 40 + R() * 30, 26 + R() * 16, '#5d4037'); }
     for (let i = 0; i < 40; i++) { c.fillStyle = 'rgba(255,' + (120 + R() * 100 | 0) + ',40,.8)'; circle(c, R() * W, R() * GY, R() * 2); }
-    ground('#5a2e1e', '#2a140c', '#ff8c1a');
+    ground('#5a2e1e', '#2a140c', '#ff8c1a'); floor3d(c, 'rgba(255,120,40,.18)');
   } else if (id === 'grot') {
     c.fillStyle = grad(c, 0, H, ['#0b1a12', '#16301f', '#1f3b26']); c.fillRect(0, 0, W, H);
-    c.fillStyle = '#0a140e'; for (let x = 0; x < W; x += 46) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 23, 50 + R() * 90); c.lineTo(x + 46, 0); c.fill(); }
+    for (let x = 0; x < W; x += 46) { const d = 50 + R() * 90; c.fillStyle = '#16281c'; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + 23, d); c.lineTo(x + 23, 0); c.fill(); c.fillStyle = '#070f0a'; c.beginPath(); c.moveTo(x + 23, 0); c.lineTo(x + 23, d); c.lineTo(x + 46, 0); c.fill(); }
     c.fillStyle = '#102619'; c.beginPath(); c.ellipse(480, GY, 240, 230, 0, Math.PI, 0); c.fill();
     c.fillStyle = 'rgba(140,255,120,.12)'; circle(c, 480, 360, 160);
     for (let i = 0; i < 7; i++) { const x = 340 + i * 46; c.fillStyle = '#e8e0c8'; c.beginPath(); c.ellipse(x, GY - 14, 14, 18, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(0,0,0,.15)'; c.fillRect(x - 10, GY - 16, 20, 3); }
     for (let i = 0; i < 6; i++) { c.save(); c.translate(80 + R() * 800, 180 + R() * 180); c.scale(1.4, 1.4); drawSnake(c, R() * 5); c.restore(); }
     for (let i = 0; i < 30; i++) { c.fillStyle = 'rgba(160,255,140,' + R() * 0.6 + ')'; circle(c, R() * W, R() * GY, R() * 2); }
-    ground('#2c3a28', '#141c12', '#4a6b3a');
+    ground('#2c3a28', '#141c12', '#4a6b3a'); floor3d(c, 'rgba(140,255,120,.12)');
+    for (const [x, w, h] of [[40, 60, 40], [860, 64, 46]]) rock3d(c, x, GY + 4, w, h, '#2f4a33');
   } else if (id === 'zon') {
     c.fillStyle = grad(c, 0, GY, ['#ff9a1f', '#ffd36b', '#fff2c4']); c.fillRect(0, 0, W, H);
     c.save(); c.translate(480, 170);
     for (let i = 0; i < 16; i++) { c.rotate(Math.PI / 8); c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(-30, -600); c.lineTo(30, -600); c.fill(); }
     c.restore();
     c.fillStyle = '#fff7d6'; circle(c, 480, 170, 90); c.fillStyle = '#ffe14d'; circle(c, 480, 170, 74);
-    columns(c, 90, 220, 5, 280, GY - 10, '#fff1c1'); columns(c, 650, 220, 5, 280, GY - 10, '#fff1c1');
-    ground('#f5c542', '#b8860b', '#fff1a8');
+    temple3d(c, 80, 200, 290, GY - 10, '#fff1c1'); temple3d(c, 660, 200, 290, GY - 10, '#fff1c1');
+    ground('#f5c542', '#b8860b', '#fff1a8'); floor3d(c, 'rgba(150,100,0,.25)');
   } else if (id === 'stallen') {
     c.fillStyle = grad(c, 0, GY, ['#2c1a3a', '#8e3b46', '#e8875a']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#ffd1a0'; circle(c, 800, 120, 40);
@@ -1213,15 +1239,16 @@ function makeBG(id) {
     c.fillStyle = 'rgba(200,215,235,.35)'; circle(c, 685, 110, 9); circle(c, 715, 132, 6);
     for (let layer = 0; layer < 2; layer++) for (let i = 0; i < 9; i++) {
       const x = i * 115 + (layer ? 55 : 0) + R() * 30, top = 120 + R() * 100 + layer * 60, col = layer ? '#0f2418' : '#173322';
-      c.fillStyle = layer ? '#2a1d14' : '#3a2a1c'; c.fillRect(x - 9, top + 40, 18, GY - top - 40);
-      c.fillStyle = col; circle(c, x, top + 30, 50); circle(c, x - 36, top + 60, 40); circle(c, x + 36, top + 60, 40);
+      column3d(c, x, top + 40, GY - 8, 18, layer ? '#2a1d14' : '#3a2a1c');
+      const g = c.createRadialGradient(x - 20, top + 10, 6, x, top + 50, 90); g.addColorStop(0, shade(col, 0.45)); g.addColorStop(1, shade(col, -0.4));
+      c.fillStyle = g; circle(c, x, top + 30, 50); circle(c, x - 36, top + 60, 40); circle(c, x + 36, top + 60, 40);
     }
     c.fillStyle = '#0c1a12'; c.save(); c.translate(420, GY - 6);
     c.beginPath(); c.ellipse(0, -40, 34, 16, 0, 0, Math.PI * 2); c.fill(); c.fillRect(-28, -40, 5, 40); c.fillRect(-14, -40, 5, 40); c.fillRect(14, -40, 5, 40); c.fillRect(24, -40, 5, 40);
     c.beginPath(); c.moveTo(26, -48); c.lineTo(44, -78); c.lineTo(54, -72); c.lineTo(40, -44); c.fill(); c.beginPath(); c.ellipse(52, -78, 11, 7, 0.3, 0, Math.PI * 2); c.fill();
     c.strokeStyle = '#0c1a12'; c.lineWidth = 3; c.beginPath(); c.moveTo(48, -84); c.lineTo(42, -104); c.lineTo(34, -110); c.moveTo(42, -104); c.lineTo(48, -112); c.moveTo(54, -84); c.lineTo(60, -102); c.lineTo(68, -106); c.stroke();
     c.restore();
-    ground('#2f4a2a', '#16261a', '#4f7a45');
+    ground('#2f4a2a', '#16261a', '#4f7a45'); floor3d(c, 'rgba(0,0,0,.22)');
   } else if (id === 'lentetuin') {
     c.fillStyle = grad(c, 0, GY, ['#7ec8f5', '#c9ecff', '#fff4e0']); c.fillRect(0, 0, W, H);
     c.fillStyle = '#fff6b0'; circle(c, 140, 90, 44);
@@ -1315,6 +1342,18 @@ function drawWeather(c, id, t) {
 }
 /* ---------- Poseidon's castle: Cyclopes sitting at tables doing nothing, and now and then a fish swims in through the window ---------- */
 const CASTLE_WIN = { x: 480, y: 190 };
+const SEAT_X = 175 + 80 * 0.9; // the free chair at the left table
+const canSit = a => a.c.id === 'brontes'; // only Cyclopes may sit at the Cyclopes' table
+function toggleSit() {
+  if (!G || G.over || paused) return; const p = G.p;
+  if (p.sit) { standUp(p); return; }
+  if (!canSit(p) || G.realm !== 'zee' || p.dead) return;
+  if (coop() && G.mate && G.mate.sit) { float(p.x, p.y - aH(p) - 20, 'De stoel is bezet!', '#ffd27a', 22); return; }
+  if (p.ride) toggleRide();
+  p.sit = true; p.x = SEAT_X; p.y = GY; p.vy = 0; p.onG = true; p.face = -1; p.dash = 0;
+  burst(SEAT_X, GY - 60, '#ffd27a', 14, 160, 0); float(SEAT_X, GY - 150, 'Lekker zitten!', '#9cff9c', 22);
+}
+function standUp(p) { if (!p.sit) return; p.sit = false; p.y = GY; p.x = SEAT_X + 40; p.face = 1; float(p.x, p.y - aH(p) - 20, 'Opgestaan', '#9cff9c', 18); }
 const SITTER = { robe:'#7d6608', trim:'#4d3b02', skin:'#a9b388', hair:'#333333', head:'none', prop:'none', eyes:1, muscles:true, noLegs:true };
 function drawSitter(c, L, t, i) {
   const s = 1 + Math.sin(t * 1.6 + i) * 0.012; // breathing
@@ -1338,7 +1377,9 @@ function drawCastle(c, t) {
     c.save(); c.translate(tx, GY - 12); c.scale(s, s);
     drawChair(c, -70, 1); drawChair(c, 70, -1);
     c.save(); c.translate(-80, 0); drawSitter(c, SITTER, t, k * 2); c.restore();
-    c.save(); c.translate(80, 0); c.scale(-1, 1); drawSitter(c, k ? Object.assign({}, SITTER, { robe:'#5d4037', skin:'#9fb08a' }) : Object.assign({}, SITTER, { robe:'#1f618d', skin:'#b5bf95' }), t, k * 2 + 1); c.restore();
+    // left table: this chair is free. A Cyclops player can sit on it (button 'Ga zitten').
+    const sitter = k ? Object.assign({}, SITTER, { robe:'#5d4037', skin:'#9fb08a' }) : actors().find(a => a.sit && !a.dead);
+    if (sitter) { c.save(); c.translate(80, 0); c.scale(-1, 1); drawSitter(c, sitter.c ? Object.assign({}, dressLook(sitter.c.look, sitter.col, sitter.eq), { noLegs: true, prop: 'none' }) : sitter, t, k * 2 + 1); c.restore(); }
     // the table, in front of their legs
     block3d(c, -62, -66, 124, 10, 12, '#a0522d');
     c.fillStyle = '#6e4b2a'; c.fillRect(-8, -56, 16, 56); c.fillRect(-30, -4, 60, 6);
@@ -1456,7 +1497,7 @@ function toggleRide() {
 function newGame(ch) {
   char = ch; Music.start();
   const oldMate = G && coop() ? G.mate : null;
-  G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
+  G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, wave: 'on', waveK: 0, waveRest: 0, side: 1, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
     realm: 'wereld', home: 'wereld', journey: false, nextWorld: WORLD_EVERY, p: makeActor(ch), mate: oldMate, vs: foeOf(ch),
     fish: [], fishNext: 4, coinK: 0, coinPop: 0 };
@@ -1474,7 +1515,7 @@ function newGame(ch) {
   $('#overCoop').hidden = coop();
 }
 
-/* ---------- coins: 1 munt per monster, 200 munten = 1 drachme. Kept in this browser, also after the game. ---------- */
+/* ---------- coins: 1 munt per monster, 100 munten = 1 drachme. Kept in this browser, also after the game. ---------- */
 const BANK = { m: 0, d: 0, own: [], eq: [], col: '', jk: [] };
 try { const b = JSON.parse(localStorage.getItem('gvt-bank') || '{}'); if (b && typeof b === 'object') Object.assign(BANK, b); } catch (_) {}
 BANK.m = Math.max(0, BANK.m | 0); BANK.d = Math.max(0, BANK.d | 0);
@@ -1489,7 +1530,7 @@ function earnCoins(dt) {
   if (G.kills < G.coinK) G.coinK = G.kills;
   if (G.kills <= G.coinK) return;
   BANK.m += G.kills - G.coinK; G.coinK = G.kills; G.coinPop = 0.7;
-  while (BANK.m >= 200) { BANK.m -= 200; BANK.d++; banner('+1 drachme!', '200 munten zijn 1 drachme geworden'); }
+  while (BANK.m >= 100) { BANK.m -= 100; BANK.d++; banner('+1 drachme!', '100 munten zijn 1 drachme geworden'); }
   saveBank();
 }
 function banner(text, sub) { if (G) G.banner = { text, sub, t: 0, dur: 2.6 }; }
@@ -1503,8 +1544,23 @@ function makeEnemy(type, x, y, face) {
     t: rnd(0, 5), cd: rnd(0.5, 1.5), meleeCd: 0, flash: 0, frozen: 0, kb: 0, atk: 0, s, w: d.w, h: d.h, walk: 0 };
   e.max = e.hp; return e;
 }
+// Waves: about 20 enemies come from one side. When they are all beaten there is a short rest,
+// then the next wave comes from the other side. Never from both sides at once, except when you play Kronos.
+const WAVE = 20, WAVE_REST = 5;
+const bothSides = () => actors().some(a => a.c.id === 'kronos');
+const sideName = s => s < 0 ? 'links' : 'rechts';
+function waveBanner(st, side) {
+  if (st === 'on') banner('Daar komen ze!', bothSides() ? 'Van twee kanten, want Kronos is er!' : 'Nu van ' + sideName(side));
+}
+function updateWave(dt, live) {
+  if (G.wave === 'on' && G.waveK >= WAVE) G.wave = 'end';
+  if (G.wave === 'end' && !live.length) { G.wave = 'rest'; G.waveRest = WAVE_REST; waveBanner('rest', G.side); }
+  if (G.wave === 'rest' && G.timeStop <= 0 && (G.waveRest -= dt) <= 0) {
+    G.wave = 'on'; G.waveK = 0; G.side = -G.side; G.spawnT = 0.4; waveBanner('on', G.side);
+  }
+}
 function spawnEnemy(type, side) {
-  const d = ETYPES[type]; side = side || (coop() ? (Math.random() < 0.5 ? -1 : 1) : 1); // alone: monsters only come from the right
+  const d = ETYPES[type]; side = side || (bothSides() ? (Math.random() < 0.5 ? -1 : 1) : G.side);
   const e = makeEnemy(type, side < 0 ? -70 : W + 70, d.fly ? rnd(220, 320) : GY, -side);
   if (d.boss) { G.bossOut = true; banner(d.name, 'Een baas komt eraan!'); G.shake = 0.5; }
   G.enemies.push(e); return e;
@@ -1540,7 +1596,7 @@ function hurtEnemy(e, dmg, o = {}) {
   if (o.freeze) e.frozen = Math.max(e.frozen, o.freeze * (e.d.boss ? 0.4 : 1));
   float(e.x + rnd(-10, 10), e.y - e.h - 6, Math.round(dmg), o.col || '#ffe14d', 18);
   if (e.hp <= 0) {
-    e.dead = true; G.kills++; G.score += e.d.pts;
+    e.dead = true; G.kills++; G.waveK++; G.score += e.d.pts;
     burst(e.x, e.y - e.h / 2, e.d.kind === 'hydra' ? '#2e8b57' : e.d.kind === 'harpy' ? '#7b5233' : '#ffd27a', e.d.boss ? 60 : 16, e.d.boss ? 420 : 240);
     float(e.x, e.y - e.h - 24, '+' + e.d.pts, '#7dff9a', 22);
     if (e.d.boss) {
@@ -2010,9 +2066,11 @@ function arriveRealm(dest, who) {
   G.realm = dest;
   if (dest === 'zee') { G.fish = []; G.fishNext = 4; }
   G.fx.push({ t: 0, dur: 0.6, draw(c, k) { c.fillStyle = `rgba(255,255,255,${1 - k})`; c.fillRect(0, 0, W, H); } });
-  const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35; p.face = 1; p.y = GY - 200; p.vy = 0;
+  const p = G.p; p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35; p.face = 1; p.y = GY - 200; p.vy = 0; p.sit = false;
+  const atTable = dest === 'zee' && canSit(p);
+  if (atTable) { p.x = SEAT_X + 70; p.face = -1; }
   const whose = who && who !== G.p ? NET.mateNick + ' neemt je mee. ' : '';
-  banner(REALMS[dest], dest === G.home ? whose + 'Terug in Griekenland' : whose + 'Hier word je langzaam beter');
+  banner(atTable ? 'De eettafel van de Cyclopen' : REALMS[dest], dest === G.home ? whose + 'Terug in Griekenland' : atTable ? whose + 'Er is nog een stoel vrij. Druk op Ga zitten!' : whose + 'Hier word je langzaam beter');
 }
 // On a journey: after every 15 enemies you travel to the next world. The enemies come along.
 function nextWorld() {
@@ -2043,8 +2101,9 @@ function callHelp(a = G.p, rep = false, name = null) {
 
 /* ---------- input ---------- */
 const KEYMAP = { arrowleft:'left', a:'left', arrowright:'right', d:'right', arrowup:'jump', w:'jump', ' ':'jump', arrowdown:'down', s:'down' };
-const ACTS = { atk: () => doAttack(), spc: () => doSpecial(), mega: () => doMega(), size: () => cycleSize(), realm: () => goRealm(), help: () => callHelp(), ride: () => toggleRide() };
-const ACTKEY = { j: ACTS.atk, k: ACTS.spc, l: ACTS.mega, g: ACTS.size, r: ACTS.realm, h: ACTS.help, e: ACTS.ride };
+const up = f => () => { if (G && G.p.sit) standUp(G.p); f(); }; // fighting makes you stand up from the chair
+const ACTS = { atk: up(() => doAttack()), spc: up(() => doSpecial()), mega: up(() => doMega()), size: () => cycleSize(), realm: up(() => goRealm()), help: () => callHelp(), ride: () => toggleRide(), sit: () => toggleSit() };
+const ACTKEY = { j: ACTS.atk, k: ACTS.spc, l: ACTS.mega, g: ACTS.size, r: ACTS.realm, h: ACTS.help, e: ACTS.ride, z: ACTS.sit };
 addEventListener('keydown', e => {
   if (!G || $('#play').hidden || e.target.closest('input,select,textarea')) return;
   const k = e.key.toLowerCase();
@@ -2083,8 +2142,11 @@ function update(dt) {
   }
   if (!G.over) {
     if (p.dead) {
-      p.respawn -= dt;
+      p.respawn -= dt; p.sit = false;
       if (p.respawn <= 0) { p.dead = false; p.hp = Math.round(p.max * 0.6); p.inv = 2; p.y = GY - 150; float(p.x, p.y - aH(p), 'Terug!', '#9cff9c', 26); }
+    } else if (p.sit) {
+      if (G.realm !== 'zee' || keys.left || hold.left || keys.right || hold.right || keys.jump || hold.jump) standUp(p);
+      else { p.x = SEAT_X; p.y = GY; p.vy = 0; p.onG = true; p.face = -1; p.walk = 0; }
     } else if (p.ride) {
       const J = keys.jump || hold.jump;
       if (!m || m.dead || !m.c.mount || (J && !p.rideJ)) toggleRide();
@@ -2120,7 +2182,8 @@ function update(dt) {
       const diff = 1 + G.kills / 25, live = G.enemies.filter(e => !e.dead), alive = live.length;
       // Together: up to 10 monsters. Alone: 4 at the start, growing to at most 7.
       const cap = coop() ? Math.min(10, 5 + Math.floor(diff)) : Math.min(7, 4 + Math.floor(G.kills / 15));
-      if (G.spawnT <= 0 && G.timeStop <= 0) {
+      updateWave(dt, live);
+      if (G.wave === 'on' && G.spawnT <= 0 && G.timeStop <= 0) {
         G.spawnT = coop() ? Math.max(0.8, 2.2 / Math.sqrt(diff)) : Math.max(1.2, 2.6 / Math.sqrt(diff));
         if (!G.bossOut && G.kills >= G.nextBoss) spawnEnemy(vsGods() ? 'bosszeus' : 'typhon');
         else if (alive < cap) {
@@ -2327,6 +2390,7 @@ function drawHelper(c, h) {
   c.fillText(h.name, h.x, h.y - (h.kind ? 110 : 140) * (h.s || 1) * 0.9);
 }
 function drawActor(c, a, label, col, blink) {
+  if (a.sit && !a.dead && G.realm === 'zee') { c.fillStyle = col; c.font = '900 14px Nunito, sans-serif'; c.textAlign = 'center'; c.fillText(label, a.x, GY - 12 - 128 * 0.9); return; }
   c.save(); c.translate(a.x, a.y);
   if (a.dead) c.globalAlpha = 0.3;
   else if (blink && a.inv > 0 && a.dash <= 0 && Math.floor(a.inv * 20) % 2) c.globalAlpha = 0.45;
@@ -2367,6 +2431,9 @@ function drawHUD(c) {
   drawCoin(c, W - 112, 74, 8, true); c.fillStyle = '#e3ecf5'; c.fillText(BANK.d + ' drachmes', W - 99, 79);
   if (G.coinPop > 0) { c.globalAlpha = Math.min(1, G.coinPop / 0.35); c.fillStyle = '#ffe14d'; c.font = '900 16px Nunito, sans-serif'; c.fillText('+1', W - 228, 64 - (0.7 - G.coinPop) * 30); c.globalAlpha = 1; }
   c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.85)'; c.font = '700 13px Cinzel, Georgia, serif'; c.fillText(REALMS[G.realm], W / 2, 26);
+  c.font = '800 12px Nunito, sans-serif'; c.fillStyle = '#ffd27a';
+  c.lineWidth = 3; c.strokeStyle = 'rgba(20,10,40,.75)'; const wt = G.wave === 'rest' ? '' : bothSides() ? '◀ Ze komen van twee kanten ▶' : G.side < 0 ? '◀ Ze komen van links' : 'Ze komen van rechts ▶';
+  c.strokeText(wt, W / 2, 44); c.fillText(wt, W / 2, 44);
   if (p.dead && !G.over) {
     c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, H / 2 - 40, W, 70);
     c.fillStyle = '#fff'; c.font = '900 30px Cinzel, Georgia, serif'; c.fillText('Je komt terug in ' + Math.ceil(p.respawn), W / 2, H / 2 + 6);
@@ -2425,6 +2492,9 @@ function updateButtons() {
   $('.c-help').firstChild.textContent = vsGods() ? 'Monsters roepen' : 'Hulp roepen';
   const m = coop() ? G.mate : null, canRide = !!(m && m.c.mount && !p.c.mount);
   $('.c-ride').hidden = !canRide;
+  const sitBtn = canSit(p) && G.realm === 'zee' && !p.dead;
+  $('.c-sit').hidden = !sitBtn;
+  if (sitBtn) $('#sitName').textContent = p.sit ? 'Opstaan' : 'Ga zitten';
   if (canRide) $('#rideName').textContent = p.ride ? 'Afstappen' : 'Rijden op ' + m.c.name;
 }
 
@@ -2432,7 +2502,7 @@ function updateButtons() {
 const r0 = v => Math.round(v);
 function snapshot() {
   return {
-    r: G.realm, hm: G.home, vs: G.vs, sc: G.score, k: G.kills, bk: G.bossKills, g: NET.gen, ov: G.over ? 1 : 0, ts: Math.round(G.timeStop * 10) / 10,
+    r: G.realm, hm: G.home, vs: G.vs, wv: G.wave, sd: G.side, sc: G.score, k: G.kills, bk: G.bossKills, g: NET.gen, ov: G.over ? 1 : 0, ts: Math.round(G.timeStop * 10) / 10,
     en: G.enemies.filter(e => !e.dead).slice(0, 16).map(e => [e.id, ENAMES.indexOf(e.type), r0(e.x), r0(e.y), r0(e.hp), r0(e.max), e.frozen > 0 ? 1 : 0, e.atk > 0.6 ? 1 : 0, e.face]),
     pj: G.proj.filter(q => q.origin === 'enemy' || q.origin === 'help').slice(0, 20).map(q => [q.kind, r0(q.x), r0(q.y), r0(q.vx), r0(q.vy), r0(q.r), q.from === 'e' ? 1 : 0, q.dmg | 0]),
     hl: G.helpers.slice(0, 6).map(h => [h.name, r0(h.x), r0(h.y), h.face, Math.round(h.life * 10) / 10, h.atk > 0.5 ? 1 : 0]),
@@ -2443,7 +2513,7 @@ function publish(dt) {
   if (!NET.room || !G) return;
   NET.pubT -= dt; if (NET.pubT > 0) return; NET.pubT = 0.05;
   const p = G.p;
-  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, rd: p.ride ? 1 : 0, k: BANK.col, q: BANK.eq, acts: NET.acts } };
+  const out = { pl: { n: NET.my.n, c: char.id, x: r0(p.x), y: r0(p.y), f: p.face, sz: p.size, hp: Math.ceil(p.hp), mx: p.max, dd: p.dead ? 1 : 0, rd: p.ride ? 1 : 0, st: p.sit ? 1 : 0, k: BANK.col, q: BANK.eq, acts: NET.acts } };
   if (NET.role === 'host') {
     out.w = snapshot();
     while (JSON.stringify(out).length > 3800 && (out.w.pj.length || out.w.en.length)) { if (out.w.pj.length) out.w.pj.pop(); else out.w.en.pop(); }
@@ -2468,7 +2538,7 @@ function applyRemote(pr) {
   const m = G.mate;
   m.tx = clamp(num(pl.x, m.tx), 0, W); m.ty = clamp(num(pl.y, m.ty), -500, GY);
   m.face = num(pl.f, 1) < 0 ? -1 : 1; m.size = clamp(num(pl.sz, 1) | 0, 0, 2);
-  m.max = clamp(num(pl.mx, m.max), 1, 999); m.hp = clamp(num(pl.hp, m.hp), 0, m.max); m.dead = !!pl.dd; m.ride = !!pl.rd;
+  m.max = clamp(num(pl.mx, m.max), 1, 999); m.hp = clamp(num(pl.hp, m.hp), 0, m.max); m.dead = !!pl.dd; m.ride = !!pl.rd; m.sit = !!pl.st && canSit(m);
   m.col = okCol(pl.k); m.eq = Array.isArray(pl.q) ? pl.q.filter(id => typeof id === 'string' && ITEM[id]).slice(0, 6) : [];
   if (typeof pl.n === 'string' && pl.n.trim()) NET.mateNick = pl.n.trim().slice(0, 14);
   if (Array.isArray(pl.acts)) for (const a of pl.acts) {
@@ -2500,6 +2570,8 @@ function applyWorld(w) {
   }
   if (typeof w.r === 'string' && REALMS[w.r] && w.r !== G.realm) arriveRealm(w.r, G.mate);
   G.score = num(w.sc, G.score); G.kills = num(w.k, G.kills); G.timeStop = num(w.ts, 0);
+  if (w.sd === 1 || w.sd === -1) G.side = w.sd;
+  if (['on', 'end', 'rest'].includes(w.wv) && w.wv !== G.wave) { if (w.wv === 'rest' || (w.wv === 'on' && G.wave === 'rest')) waveBanner(w.wv, G.side); G.wave = w.wv; }
   const bk = num(w.bk, NET.bk);
   if (bk > NET.bk) { G.p.mega = Math.min(5, G.p.mega + (bk - NET.bk)); banner('Baas verslagen!', 'Je krijgt een extra mega-aanval'); G.flash = 0.4; }
   NET.bk = bk;
@@ -3007,45 +3079,45 @@ $('#collBtn').addEventListener('click', () => { openModal('#collPanel'); renderC
 // The oracle: she says she will tell the future, but she tells a joke instead. Costs 1 drachme.
 const JOKES = [
   ['Waarom gaat Medusa nooit naar de kapper?', 'Omdat haar haar terugbijt!'],
-  ['Waarom kan een cycloop niet knipogen?', 'Dan ziet hij helemaal niks meer!'],
-  ['Wat is het lievelingsspel van Poseidon?', 'Zeeslag!'],
-  ['Hoe roept Hades zijn hond Cerberus?', '"Hé, jullie drie, kom eens hier!"'],
-  ['Waarom heeft Pegasus vleugels?', 'Omdat een paard met een propeller er zo gek uitziet!'],
+  ['Waarom kan een cycloop niet knipogen?', 'Dan doet hij zijn enige oog dicht en ziet hij helemaal niks meer!'],
+  ['Hoe roept Hades zijn hond Cerberus?', '"Hé jongens, kom eens hier!"'],
   ['Waarom neemt Zeus nooit een paraplu mee?', 'Hij maakt het onweer zelf!'],
   ['Waarom is Atlas altijd zo moe?', 'Hij draagt de hele dag de hemel en mag nooit even zitten!'],
-  ['Hoeveel koppen heeft de Hydra?', 'Even tellen... Oh nee, er is er net weer één bij gekomen!'],
-  ['Waarom wint Hermes altijd met tikkertje?', 'Ze zien hem wel, maar ze kunnen hem nooit pakken!'],
-  ['Waarom kijkt Kronos steeds op zijn horloge?', 'Hij is de titaan van de tijd, maar hij weet nooit hoe laat het is!'],
-  ['Wat zegt een Centaur als hij gaat slapen?', '"Welterusten, ik ga even op stal!"'],
-  ['Wat is het lievelingseten van een Harpij?', 'Veer-micelli!'],
-  ['Wat zegt een nul tegen een acht?', 'Mooie riem heb je!'],
-  ['Wat zei het ene stoplicht tegen het andere?', 'Niet kijken, ik ga me omkleden!'],
-  ['Wat is het langste woord?', 'Elastiek, want dat kun je uitrekken!'],
-  ['Wat zit er tussen een kikker en een slak?', 'En!'],
+  ['Wat zegt Cerberus als hij een koekje krijgt?', '"En waar zijn de andere twee koekjes?"'],
+  ['Waarom krijgt de Hydra nooit hoofdpijn?', 'Hij heeft er nog genoeg over!'],
+  ['Waarom is Poseidon nooit op tijd op school?', 'Hij blijft altijd te lang in de golven hangen!'],
+  ['Wat zegt de Minotaurus als hij verdwaald is in het labyrint?', '"Boeee... waar ben ik?"'],
+  ['Waarom poetst Medusa nooit de spiegel?', 'Want als ze erin kijkt, wordt ze zelf van steen!'],
+  ['Wat eet een cycloop het liefst als ontbijt?', 'Een spiegelei! Eén ei, net als zijn ene oog.'],
   ['Wat is zwart-wit en gaat rond en rond?', 'Een zebra in een draaideur!'],
-  ['Wat zegt een grote kaars tegen een kleine kaars?', 'Ik ga vanavond uit!'],
-  ['Waarom zat de tomaat te blozen?', 'Hij zag de sla zonder dressing!'],
-  ['Hoe noem je een dinosaurus die slaapt?', 'Een dino-snurkus!'],
-  ['Hoe noem je een varken dat karate doet?', 'Een karbonade!'],
-  ['Waarom hebben olifanten rimpels?', 'Heb jij weleens geprobeerd een olifant te strijken?'],
   ['Hoe krijg je vier olifanten in een kleine auto?', 'Twee voorin en twee achterin!'],
-  ['Wat zegt een slak die op een schildpad zit?', 'Joehoeee!'],
-  ['Twee vissen zitten in een tank. Zegt de ene vis tegen de andere...', '"Weet jij hoe je dit ding moet besturen?"'],
-  ['Waarom zijn vissen zo slim?', 'Omdat ze altijd in scholen zwemmen!'],
-  ['Wat zegt de ene muur tegen de andere muur?', 'Zie ik je op de hoek?'],
+  ['Waarom hebben olifanten rimpels?', 'Heb jij weleens geprobeerd een olifant te strijken?'],
   ['Hoe noem je een boemerang die niet terugkomt?', 'Een stok!'],
-  ['Wat zegt de maan tegen de zon?', 'Jij bent zo groot en je mag nog steeds niet opblijven!'],
-  ['Wat is een vampier zijn lievelingsfruit?', 'Een bloedsinaasappel!'],
-  ['Waarom kunnen spoken zo slecht liegen?', 'Je kijkt er dwars doorheen!'],
   ['Wat eet een spook als ontbijt?', 'Boe-terhammen!'],
-  ['Wat zegt de ene sok tegen de andere sok?', 'Wij zijn een goed paar!'],
+  ['Hoe noem je een dinosaurus die slaapt?', 'Een dino-snurkus!'],
+  ['Wat zegt een slak die op een schildpad zit?', '"Joehoeee, wat gaan we hard!"'],
+  ['Twee vissen zitten in een tank. Zegt de ene vis tegen de andere...', '"Weet jij hoe je dit ding moet besturen?"'],
   ['Wat is de lievelingsletter van een piraat?', 'De RRRRR!'],
-  ['Dokter, dokter, iedereen negeert mij!', '"Volgende!"'],
-  ['Dokter, ik zie overal vlekken! Heeft u al een bril geprobeerd?', '"Ja, en nu zie ik de vlekken veel scherper!"'],
-  ['Jantje vraagt: "Juf, word je gestraft voor iets wat je niet gedaan hebt?" "Nee hoor."', '"Gelukkig, want ik heb mijn huiswerk niet gemaakt!"'],
+  ['Wat zegt een nul tegen een acht?', '"Mooie riem heb je!"'],
+  ['Pegasus komt te laat. Zegt Zeus: "Schiet eens op!"', '"Rustig maar, ik vlieg al!"'],
+  ['Wat is geel en kan niet zwemmen?', 'Een graafmachine!'],
+  ['Waarom zwemmen vissen in zout water?', 'Omdat ze van peper moeten niezen!'],
+  ['Wat is het lievelingsvak van een slang?', 'Sssssport!'],
+  ['Waarom speelt niemand verstoppertje met Medusa?', 'Wie haar vindt, staat meteen stokstijf stil!'],
+  ['Waarom at Kronos zijn kinderen op?', 'Omdat de patat op was!'],
+  ['Een man loopt met een pinguïn op straat. Zegt een agent: "Breng die pinguïn naar de dierentuin!"', 'De volgende dag loopt hij er wéér mee. "Ja meneer, gisteren waren we in de dierentuin. Vandaag gaan we naar het zwembad!"'],
+  ['Jantje vraagt: "Juf, word je gestraft voor iets wat je niet gedaan hebt?" "Nee hoor, Jantje."', '"Gelukkig, want ik heb mijn huiswerk niet gemaakt!"'],
+  ['Hoeveel koppen heeft de Hydra?', 'Even tellen... Oh nee, er is er net weer één bij gekomen!'],
   ['Jantje komt thuis: "Mam, ik heb een tien!" "Echt? Waarvoor?"', '"Een vier voor rekenen en een zes voor taal!"'],
+  ['Dokter, dokter, ik denk dat ik een hond ben!', '"Ga maar even op de bank liggen." "Dat mag ik niet van het baasje!"'],
+  ['Dokter, dokter, iedereen negeert mij!', '"Volgende!"'],
   ['Twee koeien staan in de wei. Zegt de ene: "Boe!"', 'Zegt de andere: "Dat wilde ik nou net zeggen!"'],
   ['Wat is groen en springt van blad naar blad?', 'Een kikker. En wat is rood en springt van blad naar blad? Een kikker met zonnebrand!'],
+  ['Wat zegt een tandenborstel tegen de tandpasta?', '"Knijp me even, ik droom!"'],
+  ['De juf vraagt: "Noem eens drie dieren uit Afrika."', 'Jantje: "Twee leeuwen en een olifant!"'],
+  ['Jantje komt te laat op school. "Waarom ben je zo laat?"', '"Er stond een bord: Langzaam rijden, school!"'],
+  ['Wat zegt de grote schoorsteen tegen de kleine schoorsteen?', '"Jij bent nog veel te klein om te roken!"'],
+  ['Hoe noem je een varken dat karate doet?', 'Een karbonade!'],
 ];
 function nextJoke() {
   if (!BANK.jk.length || BANK.jk.some(i => !(i >= 0 && i < JOKES.length))) { BANK.jk = JOKES.map((_, i) => i); for (let i = BANK.jk.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [BANK.jk[i], BANK.jk[j]] = [BANK.jk[j], BANK.jk[i]]; } }
@@ -3070,7 +3142,7 @@ function oracleAsk() {
 }
 function oracleYes() {
   if (BANK.d < 1) {
-    oracleSay('Oei! Je hebt geen drachme. Versla monsters: voor elk monster krijg je 1 munt, en 200 munten zijn 1 drachme.');
+    oracleSay('Oei! Je hebt geen drachme. Versla monsters: voor elk monster krijg je 1 munt, en 100 munten zijn 1 drachme.');
     oracleBtns([['Oké', 'alt', oracleHello]]); return;
   }
   BANK.d--; saveBank(); oracleBtns([]);

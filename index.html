@@ -3201,7 +3201,7 @@ function oracleAsk() {
 }
 function oracleYes() {
   if (BANK.d < 1) {
-    oracleSay('Oei! Je hebt geen drachme. Versla monsters: voor elk monster krijg je 1 munt, en 200 munten zijn 1 drachme.');
+    oracleSay('Oei! Je hebt geen drachme. Versla monsters: voor elk monster krijg je 1 munt, en 100 munten zijn 1 drachme.');
     oracleBtns([['Oké', 'alt', oracleHello]]); return;
   }
   BANK.d--; saveBank(); oracleBtns([]);

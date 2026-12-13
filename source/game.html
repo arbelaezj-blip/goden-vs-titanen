@@ -158,6 +158,14 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
 .coin{display:inline-block;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3b0,#f2c14e 45%,#b8860b);box-shadow:inset 0 0 0 2px #8a6508;vertical-align:-3px}
 .coin.dr{background:radial-gradient(circle at 35% 35%,#ffffff,#c9d6e3 45%,#7f8c9a);box-shadow:inset 0 0 0 2px #4d5a66;width:22px;height:22px}
 .shop-bar .big-btn{font-size:16px;padding:10px 14px}
+.big-btn.give{background:#c0392b;color:#fff}
+.amounts{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
+.amounts button{font:900 17px var(--body);border:2px solid #4a4390;border-radius:10px;padding:8px 0;cursor:pointer;color:var(--ink);background:var(--bg);min-width:0}
+.amounts button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#2a1f00}
+.amounts button:disabled{opacity:.3;cursor:default}
+.grow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#giveNote{font-size:17px}
+@media (max-width:520px){.amounts{grid-template-columns:repeat(5,minmax(0,1fr))}}
 .big-btn.oracle{background:#8e44ad;color:#fff} .big-btn.shop{background:var(--green);color:#fff} .big-btn.coll{background:var(--sea);color:#fff} .big-btn.me{background:#e67e22;color:#fff}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(8,6,20,.85);display:flex;align-items:flex-start;justify-content:center;overflow:auto;
   padding:max(16px, env(safe-area-inset-top,0px)) max(16px, env(safe-area-inset-right,0px)) 24px max(16px, env(safe-area-inset-left,0px))}
@@ -216,6 +224,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
       <button class="big-btn oracle" id="oracleBtn" type="button">Het Orakel</button>
       <button class="big-btn shop" id="shopBtn" type="button">Winkel</button>
       <button class="big-btn coll" id="collBtn" type="button">Collectie</button>
+      <button class="big-btn give" id="giveBtn" type="button">Geven</button>
     </div>
     <p class="intro">Voor elk monster dat je verslaat krijg je 1 munt. Elke 100 munten worden 1 drachme. Je munten blijven bewaard, ook als je opnieuw begint.</p>
   </section>
@@ -255,7 +264,7 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
         <button class="ctl c-ride" data-act="ride" hidden><span id="rideName">Rijden</span><small>toets E</small></button>
       </div>
     </div>
-    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Cerberus, Pegasus of de Centaur? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval. Ben je Brontes de cycloop? Dan kun je in je rijk aan de eettafel van de Cyclopen gaan zitten met <kbd>Z</kbd>. Na ongeveer 20 vijanden komen er even geen, en dan komen ze van de andere kant.</p>
+    <p class="keys">Lopen met <kbd>←</kbd> <kbd>→</kbd> of <kbd>A</kbd> <kbd>D</kbd>, springen met <kbd>↑</kbd> of <kbd>spatie</kbd>, snel naar beneden met <kbd>↓</kbd> of <kbd>S</kbd>. Pauze met <kbd>P</kbd>. Samen spelen en je vriend is Pegasus of de Centaur? Druk op <kbd>E</kbd> om op je vriend te rijden. In je eigen rijk word je langzaam beter. Versla je een baas, dan krijg je een extra mega-aanval. Ben je Brontes de cycloop? Dan kun je in je rijk aan de eettafel van de Cyclopen gaan zitten met <kbd>Z</kbd>. Na ongeveer 20 vijanden komen er even geen, en dan komen ze van de andere kant.</p>
   </section>
 </div>
 
@@ -312,9 +321,26 @@ h1 .gods{color:#ffe9a8} h1 .titans{color:#d6b4ff}
 <section id="collPanel" class="modal" hidden aria-label="Collectie">
   <div class="lpanel">
     <div class="lhead"><h2>Collectie</h2><button class="small-btn" data-close type="button">Sluiten</button></div>
-    <p class="lintro">Hier staat alles wat je hebt gekocht. Druk op Aandoen, dan draagt je held het als je gaat vechten. Cerberus, Pegasus, de Harpijen en de Hydra dragen geen spullen, die krijgen alleen jouw kleur.</p>
+    <p class="lintro">Hier staat alles wat je hebt gekocht. Druk op Aandoen, dan draagt je held het als je gaat vechten. Pegasus, het Boself en de Sater, de Harpijen en de Hydra dragen geen spullen, die krijgen alleen jouw kleur.</p>
     <div class="preview" data-preview></div>
     <div class="items" id="collItems"></div>
+  </div>
+</section>
+
+<section id="givePanel" class="modal" hidden aria-label="Drachmes geven">
+  <div class="lpanel">
+    <div class="lhead"><h2>Drachmes geven</h2><button class="small-btn" data-close type="button">Sluiten</button></div>
+    <div class="mwallet"><span><span class="coin dr" aria-hidden="true"></span> <b class="wdr">0</b> drachmes</span></div>
+    <p class="lintro">Zo werkt het: jij en je vriend drukken allebei op Geven en typen hetzelfde speelwachtwoord. Wie geeft, kiest hoeveel drachmes en typt de naam van de ander. Die krijgt ze meteen.</p>
+    <label class="mlabel" for="givePw">Speelwachtwoord</label>
+    <input id="givePw" class="namein" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Hetzelfde wachtwoord als je vriend">
+    <p class="lnote" id="giveMe"></p>
+    <p class="mlabel">Hoeveel drachmes wil je geven?</p>
+    <div class="amounts" id="giveAmts" role="group" aria-label="Hoeveel drachmes"></div>
+    <label class="mlabel" for="giveTo">Aan wie? Typ de naam</label>
+    <input id="giveTo" class="namein" maxlength="14" autocomplete="off" spellcheck="false" placeholder="De naam van je vriend">
+    <div class="grow"><button class="big-btn give" id="giveGo" type="button">Geven</button><button class="small-btn" id="giveBack" type="button" hidden>Terugnemen</button></div>
+    <p class="lnote" id="giveNote" aria-live="polite"></p>
   </div>
 </section>
 
@@ -369,8 +395,8 @@ const CHARS = [
     look:{ robe:'#117a65', trim:'#76d7c4', skin:'#c9a27e', hair:'#48c9b0', beard:'#48c9b0', head:'crab', prop:'oar', longBeard:true } },
   { id:'prometheus', name:'Prometheus', group:'titanen', desc:'Titaan die het vuur aan de mensen gaf', realm:'othrys', spc:'Vuurfakkel', mega:'Vuurzee', base:1.15, hp:125,
     look:{ robe:'#b9461b', trim:'#f5b041', skin:'#e0ac69', hair:'#e67e22', beard:'#c0571b', head:'none', prop:'torch' } },
-  { id:'cerberus', name:'Cerberus', group:'goed', desc:'Driekoppige hond, bewaakt de onderwereld', realm:'onderwereld', spc:'Drie beten', mega:'Hellevuur', base:1.1, hp:140, mount:true,
-    look:{ body:'dog', fur:'#3b3438', eye:'#ff2a2a', collar:'#f2c14e', card:0.62, top:1.2 } },
+  { id:'bosvolk', name:'Boself en Sater', group:'goed', desc:'Een boselfje en een sater (half mens, half geit). Ze vechten samen', realm:'bos', spc:'Notenboom en fluit', mega:'Kastanjeboom', hp:125,
+    look:{ body:'forest', coat:'#43a047', card:0.78, top:1.2 } },
   { id:'pegasus', name:'Pegasus', group:'goed', desc:'Vliegend paard. Spring en hij zweeft, springen = hoger, omlaag = landen', realm:'olympus', spc:'Vleugelwind', mega:'Sterrenregen', base:1.05, hp:115, fly:true, mount:true,
     look:{ body:'horse', coat:'#fbfcfc', mane:'#f4d03f', wing:'#eaf2f8', card:0.6, top:1.35 } },
   { id:'reus', name:'Reus', group:'slecht', desc:'Gigant, zoon van Gaia. Gooit met bergen', realm:'phlegra', spc:'Knotsklap', mega:'Bergworp', team:'monster', base:1.35, hp:170,
@@ -468,9 +494,9 @@ function drawProp(c, k, x, y, ang) {
 
 // Draw a figure with feet at (0,0), facing right, about 110 units tall.
 function drawFigure(c, L, o = {}) {
-  if (L.body === 'dog') return drawDogHero(c, L, o);
   if (L.body === 'horse') return drawHorseHero(c, L, o);
   if (L.body === 'centaur') return drawCentaurHero(c, L, o);
+  if (L.body === 'forest') return drawForestDuo(c, L, o);
   if (L.body === 'harpies') { // three harpies flying together
     const t = o.t || 0, atk = o.atk >= 0 ? Math.sin(o.atk * Math.PI) : 0;
     for (const [hx, hy, ph] of [[-30, -6, 0], [30, -12, 2.1], [0, -46, 4.2]]) {
@@ -500,6 +526,7 @@ function drawFigure(c, L, o = {}) {
     }
   }
   if (L.tail) drawSnakeTail(c, L, t, o.walk || 0);
+  else if (L.goat) drawGoatLegs(c, L.goat, sw);
   else if (!L.noLegs) {
     const legCol = L.legs || skin;
     let [lx, ly] = limb(c, -5, -46, -sw, 44, 10, shade(legCol, -0.18));
@@ -584,7 +611,9 @@ function drawFigure(c, L, o = {}) {
     if (L.hair && hd !== 'snakes') { c.fillStyle = L.hair; circle(c, -3, -100, 15); }
     if (L.longHair) { c.fillStyle = L.hair; c.beginPath(); c.moveTo(-16, -104); c.quadraticCurveTo(-24, -80, -19, -62); c.quadraticCurveTo(-9, -58, -2, -68); c.quadraticCurveTo(-7, -86, 2, -102); c.closePath(); c.fill(); }
     if (hd === 'snakecrown') { c.fillStyle = L.hair; c.beginPath(); c.moveTo(-16, -102); c.quadraticCurveTo(-24, -76, -14, -62); c.lineTo(-4, -66); c.quadraticCurveTo(-8, -84, -2, -100); c.fill(); }
+    if (L.ears) { c.fillStyle = shade(skin, -0.06); c.beginPath(); c.moveTo(-6, -100); c.lineTo(-22, -114); c.lineTo(-4, -92); c.closePath(); c.fill(); }
     c.fillStyle = skin; circle(c, 1, -97, 13.5);
+    if (hd === 'horns') { c.fillStyle = '#d7ccc8'; c.strokeStyle = '#8d6e63'; c.lineWidth = 1.5; for (const [hx, d] of [[-6, -1], [6, 1]]) { c.beginPath(); c.moveTo(hx - 4, -108); c.quadraticCurveTo(hx + d * 2, -128, hx + d * 12, -124); c.quadraticCurveTo(hx + d * 4, -118, hx + 4, -108); c.closePath(); c.fill(); c.stroke(); } }
     if (L.eyes === 1) {
       c.fillStyle = '#fff'; circle(c, 5, -100, 6); c.fillStyle = '#c0392b'; circle(c, 7, -100, 3); c.fillStyle = '#111'; circle(c, 7.5, -100, 1.5);
       c.strokeStyle = '#333'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-2, -108); c.lineTo(12, -107); c.stroke();
@@ -678,35 +707,58 @@ function drawSnakeTail(c, L, t, walk) {
   c.fillStyle = shade(L.tail, -0.3);
   for (let i = 2; i < pts.length - 2; i += 2) circle(c, pts[i][0], pts[i][1] - 4, 2);
 }
-// Cerberus as a playable hero: feet at (0,0), facing right
-function drawDogHero(c, L, o) {
-  const t = o.t || 0, sw = Math.sin(o.walk || 0) * 0.5, atk = o.atk == null ? -1 : o.atk, fur = L.fur, dark = shade(fur, -0.35);
-  const lunge = atk >= 0 ? Math.sin(atk * Math.PI) * 10 : 0;
-  c.save(); c.translate(lunge, 0); c.lineCap = 'round'; c.lineJoin = 'round';
-  const wag = Math.sin(t * 10) * 8;
-  c.strokeStyle = fur; c.lineWidth = 8; c.beginPath(); c.moveTo(-42, -60); c.quadraticCurveTo(-64, -70, -60 + wag, -94); c.stroke();
-  for (const [x, ph, col] of [[-30, 1, dark], [24, 0, dark], [-18, 0, fur], [36, 1, fur]]) {
-    const [ex, ey] = limb(c, x, -44, ph ? sw : -sw, 40, 11, col);
-    c.fillStyle = col; c.beginPath(); c.ellipse(ex + 4, ey - 1, 8, 4, 0, 0, Math.PI * 2); c.fill();
+// The satyr's goat legs: furry thighs, the knee bends backwards, little black hooves
+function drawGoatLegs(c, fur, sw) {
+  for (const [x, ph, col] of [[-5, -1, shade(fur, -0.2)], [5, 1, fur]]) {
+    const k = sw * ph * 10;
+    c.strokeStyle = col; c.lineCap = 'round';
+    c.lineWidth = 14; c.beginPath(); c.moveTo(x, -46); c.lineTo(x + 8 + k, -26); c.stroke();
+    c.lineWidth = 8; c.beginPath(); c.moveTo(x + 8 + k, -26); c.lineTo(x - 4 + k, -11); c.lineTo(x + 2 + k, -3); c.stroke();
+    c.fillStyle = shade(col, -0.25); for (let i = 0; i < 3; i++) circle(c, x + 2 + k * (0.3 + i * 0.25) + i * 2, -42 + i * 6, 3);
+    c.fillStyle = '#1b1b1b'; c.beginPath(); c.moveTo(x - 3 + k, -4); c.lineTo(x + 9 + k, -4); c.lineTo(x + 8 + k, 1); c.lineTo(x - 3 + k, 1); c.closePath(); c.fill();
   }
-  c.fillStyle = fur; c.beginPath(); c.ellipse(0, -56, 46, 22, 0, 0, Math.PI * 2); c.fill();
-  c.fillStyle = shade(fur, 0.12); c.beginPath(); c.ellipse(-4, -64, 30, 9, 0, 0, Math.PI * 2); c.fill();
-  const chomp = atk >= 0 ? Math.abs(Math.sin(atk * Math.PI * 3)) : Math.abs(Math.sin(t * 2.5)) * 0.25;
-  const heads = [[38, -112, -0.25], [58, -96, 0], [50, -74, 0.2]];
-  for (let i = 0; i < 3; i++) {
-    const [hx, hy, tilt] = heads[i], bob = Math.sin(t * 4 + i * 2) * 2;
-    c.strokeStyle = i === 1 ? fur : shade(fur, -0.15); c.lineWidth = 15; c.beginPath(); c.moveTo(28, -62); c.lineTo(hx - 6, hy + bob + 6); c.stroke();
-    c.save(); c.translate(hx, hy + bob); c.rotate(tilt);
-    c.fillStyle = L.collar; c.fillRect(-12, 8, 10, 6); c.beginPath(); c.moveTo(-10, 8); c.lineTo(-7, 2); c.lineTo(-4, 8); c.fill();
-    c.fillStyle = i === 1 ? fur : shade(fur, -0.1); circle(c, 0, 0, 13);
-    c.beginPath(); c.moveTo(-6, -8); c.lineTo(-4, -24); c.lineTo(4, -10); c.fill();
-    c.beginPath(); c.moveTo(4, -6); c.lineTo(24, -4 - chomp * 7); c.lineTo(24, 1); c.lineTo(4, 3); c.fill();
-    c.beginPath(); c.moveTo(4, 5); c.lineTo(22, 5 + chomp * 7); c.lineTo(22, 10 + chomp * 7); c.lineTo(4, 10); c.fill();
-    if (chomp > 0.15) { c.fillStyle = '#c0392b'; c.fillRect(6, 1, 15, 4 + chomp * 3); }
-    c.fillStyle = '#fff'; for (let k = 0; k < 3; k++) { c.fillRect(9 + k * 5, 1 - chomp * 3, 2, 3); c.fillRect(9 + k * 5, 4 + chomp * 4, 2, 3); }
-    c.fillStyle = '#111'; circle(c, 24, -2 - chomp * 6, 2.4);
-    c.fillStyle = L.eye; circle(c, 5, -4, 3);
-    c.restore();
+}
+// A tree with a happy face. big = the huge chestnut tree of the mega attack; else the little nut tree of the wood elf.
+function drawTree(c, t, big, col = '#43a047') {
+  const s = big ? 1.9 : 1, sway = Math.sin(t * 2.2) * 3 * s;
+  c.save(); c.scale(s, s); c.lineCap = 'round';
+  c.fillStyle = '#6d4c41'; c.beginPath(); c.moveTo(-14, 0); c.quadraticCurveTo(-8, -50, -10, -96); c.lineTo(10, -96); c.quadraticCurveTo(8, -50, 14, 0); c.closePath(); c.fill();
+  c.fillStyle = '#5d4037'; c.beginPath(); c.moveTo(-14, 0); c.lineTo(-24, 2); c.lineTo(-10, -10); c.fill(); c.beginPath(); c.moveTo(14, 0); c.lineTo(24, 2); c.lineTo(10, -10); c.fill();
+  c.strokeStyle = '#5d4037'; c.lineWidth = 6; c.beginPath(); c.moveTo(-6, -80); c.lineTo(-30 + sway, -110); c.moveTo(6, -84); c.lineTo(32 + sway, -112); c.stroke();
+  const dk = shade(col, -0.25);
+  for (const [x, y, r, cc] of [[-34, -118, 30, dk], [34, -120, 30, dk], [0, -150, 36, col], [-26, -136, 28, col], [28, -138, 28, col], [0, -116, 30, col]]) { c.fillStyle = cc; circle(c, x + sway, y, r); }
+  c.fillStyle = shade(col, 0.2); circle(c, -10 + sway, -160, 12); circle(c, 20 + sway, -146, 8);
+  if (big) { // spiky chestnuts in the leaves
+    for (const [x, y] of [[-30, -128], [24, -150], [-6, -112], [36, -118], [-14, -158]]) {
+      c.fillStyle = '#9ccc65'; circle(c, x + sway, y, 7); c.strokeStyle = '#7cb342'; c.lineWidth = 1.5; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; c.moveTo(x + sway + Math.cos(a) * 6, y + Math.sin(a) * 6); c.lineTo(x + sway + Math.cos(a) * 10, y + Math.sin(a) * 10); } c.stroke();
+    }
+  } else {
+    c.fillStyle = '#a1662f'; for (const [x, y] of [[-28, -124], [22, -144], [-4, -118], [32, -122], [-10, -156]]) { circle(c, x + sway, y, 4.5); }
+  }
+  // the face in the trunk: eyes and a smile
+  c.fillStyle = '#fff'; circle(c, -5, -66, 4); circle(c, 6, -66, 4); c.fillStyle = '#1b1b1b'; circle(c, -4, -66, 2); circle(c, 7, -66, 2);
+  c.strokeStyle = '#3e2723'; c.lineWidth = 2; c.beginPath(); c.arc(1, -56, 6, 0.2, Math.PI - 0.2); c.stroke();
+  c.restore();
+}
+const ELF_LOOK = { robe:'#43a047', trim:'#c5e1a5', skin:'#f3d3b5', hair:'#f4e04d', longHair:true, lips:true, ears:true, head:'laurel', prop:'none' };
+const SATYR_LOOK = { robe:'#7b5a45', trim:'#5d4037', skin:'#e0ac69', hair:'#4e342e', beard:'#4e342e', head:'horns', goat:'#7b5a45', prop:'none', muscles:true };
+// The wood elf and the satyr together, as one hero. tree = the elf is a nut tree, flute = the satyr plays, big = one huge chestnut tree.
+function drawForestDuo(c, L, o) {
+  const t = o.t || 0;
+  if (o.big) { drawTree(c, t, true, shade(L.coat, -0.05)); return; }
+  c.save(); c.translate(-24, 0);
+  if (o.tree) drawTree(c, t, false, L.coat);
+  else { c.scale(0.82, 0.82); drawFigure(c, Object.assign({}, ELF_LOOK, { robe: L.coat }), { t, walk: o.walk, atk: o.atk }); }
+  c.restore();
+  c.save(); c.translate(26, 0); c.scale(0.9, 0.9);
+  drawFigure(c, SATYR_LOOK, { t, walk: (o.walk || 0) + 1.5, atk: o.flute ? -1 : o.atk });
+  if (o.flute) { // a wooden flute at his mouth, and music notes flying out
+    c.strokeStyle = '#a1662f'; c.lineWidth = 4; c.beginPath(); c.moveTo(10, -90); c.lineTo(40, -82); c.stroke();
+    c.fillStyle = '#3e2723'; for (let i = 0; i < 3; i++) circle(c, 18 + i * 7, -86.5 + i * 1.8, 1.2);
+    c.fillStyle = '#e0ac69'; circle(c, 22, -84, 4); circle(c, 33, -81, 4);
+    c.fillStyle = '#fff59d'; c.font = '900 16px sans-serif'; c.textAlign = 'center';
+    for (let i = 0; i < 3; i++) { const k = (t * 0.9 + i / 3) % 1; c.globalAlpha = 1 - k; c.fillText(i % 2 ? '♫' : '♪', 44 + k * 30 + Math.sin(k * 9) * 5, -92 - k * 50); }
+    c.globalAlpha = 1;
   }
   c.restore();
 }
@@ -964,8 +1016,8 @@ const ITEM = {}; ITEMS.forEach(it => { it.price = SLOTS[it.slot].price; ITEM[it.
 function dressLook(L, col, eq) {
   if (!col && !(eq && eq.length)) return L;
   const o = Object.assign({}, L);
-  if (col) { if (o.body === 'dog') o.fur = col; else if (o.body === 'horse' || o.body === 'harpies' || o.body === 'hydra') o.coat = col; else o.robe = col; }
-  if (eq && eq.length && !['dog', 'horse', 'harpies', 'hydra'].includes(o.body)) {
+  if (col) { if (o.body === 'dog') o.fur = col; else if (o.body === 'horse' || o.body === 'harpies' || o.body === 'hydra' || o.body === 'forest') o.coat = col; else o.robe = col; }
+  if (eq && eq.length && !['dog', 'horse', 'harpies', 'hydra', 'forest'].includes(o.body)) {
     const e = {};
     for (const id of eq) { const it = ITEM[id]; if (it) e[it.slot] = it; }
     if (e.helm && !['many', 'bull', 'snakes'].includes(o.head)) o.head = 'none';
@@ -1376,9 +1428,9 @@ function drawCastle(c, t) {
   tables.forEach(([tx, s], k) => {
     c.save(); c.translate(tx, GY - 12); c.scale(s, s);
     drawChair(c, -70, 1); drawChair(c, 70, -1);
-    c.save(); c.translate(-80, 0); drawSitter(c, SITTER, t, k * 2); c.restore();
+    if (!G.seatsOut.includes(k)) { c.save(); c.translate(-80, 0); drawSitter(c, SITTER, t, k * 2); c.restore(); }
     // left table: this chair is free. A Cyclops player can sit on it (button 'Ga zitten').
-    const sitter = k ? Object.assign({}, SITTER, { robe:'#5d4037', skin:'#9fb08a' }) : actors().find(a => a.sit && !a.dead);
+    const sitter = k ? (G.seatsOut.includes(2) ? null : Object.assign({}, SITTER, { robe:'#5d4037', skin:'#9fb08a' })) : actors().find(a => a.sit && !a.dead);
     if (sitter) { c.save(); c.translate(80, 0); c.scale(-1, 1); drawSitter(c, sitter.c ? Object.assign({}, dressLook(sitter.c.look, sitter.col, sitter.eq), { noLegs: true, prop: 'none' }) : sitter, t, k * 2 + 1); c.restore(); }
     // the table, in front of their legs
     block3d(c, -62, -66, 124, 10, 12, '#a0522d');
@@ -1389,9 +1441,48 @@ function drawCastle(c, t) {
     c.restore();
   });
   // one Cyclops is asleep
-  const z = (t * 0.6) % 1; c.globalAlpha = 1 - z; c.fillStyle = '#ffffff'; c.font = `900 ${14 + z * 10}px Nunito, sans-serif`; c.textAlign = 'center';
+  const z = (t * 0.6) % 1; c.globalAlpha = G.seatsOut.includes(2) ? 0 : 1 - z; c.fillStyle = '#ffffff'; c.font = `900 ${14 + z * 10}px Nunito, sans-serif`; c.textAlign = 'center';
   c.fillText('Z', 785 + 80 * 0.9 - 10 + z * 20, GY - 12 - 125 * 0.9 - z * 40); c.globalAlpha = 1;
   for (const f of G.fish) drawFish(c, f);
+}
+// The Cyclopes at the tables: seat 0 = left table, seat 1 and 2 = right table. (The other chair at the left table is for a player.)
+const SEAT_POS = [175 - 80 * 0.9, 785 - 80 * 0.9, 785 + 80 * 0.9];
+const CYC_PROPS = ['hammer', 'club', 'axe'];
+// Mega attack of Brontes or Poseidon: Cyclopes come and fight along.
+// In their own realm (the castle) the Cyclopes at the tables stand up, run out to get their weapons, run back and fight
+// twice as long as a normal helper, and then sit down again. Anywhere else 2 Cyclopes come from each side, with weapons.
+function cyclopsHelp(a) {
+  const who = a === G.p ? '' : NET.mateNick + ': ', home = G.realm === a.c.realm && G.realm === 'zee';
+  banner(who + a.c.mega + '!', home ? 'De Cyclopen staan op en halen hun wapens!' : 'Daar komen de Cyclopen, van twee kanten!');
+  if (isGuest()) return; // the helpers live in the partner's game
+  const base = { name:'Cycloop', look:'cycloop', shot:'rock', s:1.2, cyc:true, t:0, cd:0.5, owner:a, atk:0 };
+  if (home) {
+    let n = 0;
+    SEAT_POS.forEach((sx, i) => {
+      if (G.seatsOut.includes(i)) return;
+      G.seatsOut.push(i); n++;
+      G.helpers.push(Object.assign({}, base, { x: sx, y: GY, face: 1, seat: i, phase: 'up', wait: 0.6, edge: i === 0 ? -90 : W + 90, armed: false, prop: CYC_PROPS[i], life: 50, off: 70 + i * 60 }));
+      burst(sx, GY - 120, '#ffd27a', 10, 160, 0); float(sx, GY - 170, 'Opstaan!', '#ffe9a8', 18);
+    });
+    if (!n) for (const h of G.helpers) if (h.seat != null && !h.phase) h.life = 50; // they are already fighting: they stay longer
+  } else {
+    let i = 0;
+    for (const d of [-1, 1]) for (let k = 0; k < 2; k++, i++) G.helpers.push(Object.assign({}, base, { x: d < 0 ? -60 - k * 70 : W + 60 + k * 70, y: GY, face: -d, phase: 'in', armed: true, prop: CYC_PROPS[i % 3], life: 25, off: 60 + i * 45 }));
+  }
+}
+// What a Cyclops does while it is running out, getting its weapon, running back in or going back to its chair.
+// Returns true while it is busy with that (then it doesn't fight).
+function cyclopsMove(h, own, dt) {
+  const go = (tx, spd) => { const d = tx - h.x; h.face = sign(d); h.x += clamp(d, -spd * dt, spd * dt); h.walking = true; return Math.abs(d) < 8; };
+  if (h.phase === 'up') { h.face = h.edge < 0 ? -1 : 1; h.wait -= dt; if (h.wait <= 0) h.phase = 'out'; return true; } // standing up from the table
+  if (h.phase === 'out') { if (go(h.edge, 260)) { h.phase = 'arm'; h.wait = 0.8; } return true; }
+  if (h.phase === 'arm') { h.wait -= dt; if (h.wait <= 0) { h.phase = 'in'; h.armed = true; } return true; }
+  if (h.phase === 'in') { if (go(clamp(own.x - own.face * h.off, 40, W - 40), 340)) h.phase = null; return true; }
+  if (h.phase === 'home') {
+    if (G.realm !== 'zee' || go(SEAT_POS[h.seat], 260)) { G.seatsOut = G.seatsOut.filter(i => i !== h.seat); h.gone = true; if (G.realm === 'zee') float(h.x, GY - 170, 'Lekker zitten!', '#9cff9c', 16); }
+    return true;
+  }
+  return false;
 }
 const FISH_KINDS = [{ col:'#ff7f27', stripe:'#ffffff' }, { col:'#2e86de', stripe:'#f1c40f' }, { col:'#f1c40f', stripe:'#2c3e50' }, { col:'#e056fd', stripe:'#ffffff' }, { col:'#2ecc71', stripe:'#145a32' }];
 function updateFish(dt) {
@@ -1443,7 +1534,7 @@ const MONSTER_LOOKS = {
   briareus: CHARS[7].look,
 };
 MONSTER_LOOKS.zeus = CHARS[0].look;
-for (const id of ['cerberus', 'pegasus', 'reus', 'echidna']) MONSTER_LOOKS[id] = CHARS.find(ch => ch.id === id).look;
+for (const id of ['pegasus', 'reus', 'echidna']) MONSTER_LOOKS[id] = CHARS.find(ch => ch.id === id).look;
 MONSTER_LOOKS.artemis = { robe:'#e3ecf2', trim:'#8e7cc3', skin:'#f1c9a0', hair:'#5d4037', longHair:true, lips:true, head:'moon', prop:'bow', quiver:true };
 const ETYPES = {
   harpij: { name:'Harpij', hp:22, spd:130, fly:true, dmg:7, w:40, h:62, kind:'harpy', pts:10 },
@@ -1464,7 +1555,7 @@ let G = null, char = null, paused = false;
 const keys = {}, hold = {};
 const SIZES = [0.6, 1, 1.7], SIZE_NAMES = ['Klein', 'Normaal', 'Groot'];
 const ENAMES = Object.keys(ETYPES);
-const HELPERS_GOOD = [{ name:'Apollo', look:'apollo', shot:'arrow' }, { name:'Artemis', look:'artemis', shot:'arrow' }, { name:'Hephaistos', look:'hephaistos', shot:'hammer' }, { name:'Hermes', look:'hermes', shot:'arrow' }, { name:'Cycloop', look:'cycloop', shot:'rock', s:1.2 }, { name:'Briareus', look:'briareus', shot:'rock', s:1.2 }, { name:'Cerberus', look:'cerberus', shot:'fire' }, { name:'Pegasus', look:'pegasus', shot:'wind', fly:true }];
+const HELPERS_GOOD = [{ name:'Apollo', look:'apollo', shot:'arrow' }, { name:'Artemis', look:'artemis', shot:'arrow' }, { name:'Hephaistos', look:'hephaistos', shot:'hammer' }, { name:'Hermes', look:'hermes', shot:'arrow' }, { name:'Cycloop', look:'cycloop', shot:'rock', s:1.2 }, { name:'Briareus', look:'briareus', shot:'rock', s:1.2 }, { name:'Pegasus', look:'pegasus', shot:'wind', fly:true }];
 const HELPERS_BAD = [{ name:'Harpijen', kind:'harpy', shot:'feather', fly:true, n:3 }, { name:'Hydra', kind:'hydra', shot:'poison' }, { name:'Reus', look:'reus', shot:'rock', s:1.2 }, { name:'Echidna', look:'echidna', shot:'poison' }];
 const HELPDEF = {}; [...HELPERS_GOOD, ...HELPERS_BAD].forEach(h => { HELPDEF[h.name] = h; });
 
@@ -1483,7 +1574,7 @@ function makeActor(ch) {
   return { c: ch, x: W / 2, y: GY, tx: W / 2, ty: GY, vy: 0, face: 1, hp: maxhp, max: maxhp, size: ch.id === 'reus' ? 2 : 1, s: (ch.base || 1) * (ch.id === 'reus' ? SIZES[2] : 1), onG: true, walk: 0,
     atk: -1, atkDur: 0.25, cdA: 0, cdS: 0, cdH: 0, cdR: 0, mega: 3, inv: 0, dash: 0, dashHit: null, dead: false, respawn: 0, ride: false };
 }
-// Playing together: a normal hero can ride on a friend who is a Cerberus or Pegasus.
+// Playing together: a normal hero can ride on a friend who is Pegasus or the Centaur.
 const saddle = m => 74 * m.s;
 const saddleX = m => (m.c.id === 'centaur' ? 36 : 6) * m.s; // on the Centaur you sit behind the human part
 function toggleRide() {
@@ -1500,7 +1591,7 @@ function newGame(ch) {
   G = { t: 0, score: 0, kills: 0, bossKills: 0, spawnT: 1.2, wave: 'on', waveK: 0, waveRest: 0, side: 1, bossOut: false, nextBoss: 30, nextGiant: 6, shake: 0, flash: 0, timeStop: 0, eid: 1, pid: 1,
     enemies: [], emap: new Map(), proj: [], netProj: [], fx: [], parts: [], floats: [], pickups: [], helpers: [], timers: [], banner: null, over: false,
     realm: 'wereld', home: 'wereld', journey: false, nextWorld: WORLD_EVERY, p: makeActor(ch), mate: oldMate, vs: foeOf(ch),
-    fish: [], fishNext: 4, coinK: 0, coinPop: 0 };
+    fish: [], fishNext: 4, coinK: 0, coinPop: 0, seatsOut: [] };
   if (!isGuest()) { G.journey = WORLD === 'reis'; G.home = G.realm = G.journey ? WORLDS[0] : WORLD; }
   if (oldMate) { oldMate.dead = false; oldMate.dash = 0; }
   G.p.x = coop() ? (isGuest() ? W / 2 + 70 : W / 2 - 70) : W * 0.35;
@@ -1666,7 +1757,7 @@ function doAttack(a = G.p, rep = false) {
       sfx('swish'); proj({ x: a.x + a.face * 30 * a.s, y: a.y - aH(a) * 0.55, vx: a.face * 760, r: 9 * a.s, dmg: 11 * aMul(a), kind: 'feather', life: 1.1 });
       return;
     }
-    if (a.c.id === 'cerberus') sfx('hap', Math.floor(Math.random() * 3)); else sfx('swish');
+    sfx('swish');
     if (a.c.id === 'reus') sfx('klap');
     const s = a.s, reach = (a.c.id === 'briareus' ? 110 : a.c.id === 'ares' ? 105 : 70) * s;
     areaHit(a.x - a.face * 10 * s, a.x + a.face * reach, a.y - aH(a), a.y, 13 * aMul(a), { knock: a.face * 260 });
@@ -1675,7 +1766,7 @@ function doAttack(a = G.p, rep = false) {
   });
 }
 const SPC_CD = { zeus: 0.9, poseidon: 1.1, hades: 1.0, athena: 0.9, kronos: 1.5, atlas: 1.3, brontes: 1.3, briareus: 1.2, medusa: 2.4, minotaurus: 1.4,
-  oceanus: 1.6, prometheus: 1.0, cerberus: 0.9, pegasus: 1.0, reus: 1.2, echidna: 1.1, hermes: 1.2, hyperion: 1.2, paard: 1.0, hydra: 1.0,
+  oceanus: 1.6, prometheus: 1.0, bosvolk: 3.0, pegasus: 1.0, reus: 1.2, echidna: 1.1, hermes: 1.2, hyperion: 1.2, paard: 1.0, hydra: 1.0,
   artemis: 1.0, persephone: 1.3, ares: 1.1, harpijen: 0.8, centaur: 1.0 };
 function doSpecial(a = G.p, rep = false) {
   if (!ready(a, rep, 'cdS')) return;
@@ -1724,13 +1815,23 @@ function doSpecial(a = G.p, rep = false) {
     case 'prometheus':
       for (const vy of [-150, 0, 150]) proj({ x: cx, y: cy - 10 * s, vx: f * 640, vy, r: 13 * s, dmg: 16 * m, kind: 'fire', life: 1.1 });
       break;
-    case 'cerberus':
-      for (let i = 0; i < 3; i++) later(0.06 + i * 0.26, () => {
-        const r = 105 * a.s; sfx('hap', i); areaHit(a.x, a.x + a.face * r, a.y - aH(a), a.y, 13 * aMul(a), { knock: a.face * 140, quiet: true });
-        burst(a.x + a.face * r * 0.8, a.y - aH(a) * (0.4 + i * 0.2), '#ff6b6b', 4, 120, 0);
-        float(a.x + a.face * r * 0.8, a.y - aH(a) * (0.8 - i * 0.15), 'HAP', '#ff9a9a', 16);
+    case 'bosvolk': { // the elf becomes a tree that throws nuts; the satyr plays his flute and branches come up out of the ground
+      a.tree = 2.6; a.flute = 2.6;
+      for (let i = 0; i < 8; i++) later(0.2 + i * 0.3, () => {
+        if (a.dead) return;
+        proj({ x: a.x - a.face * 24 * a.s, y: a.y - 130 * a.s, vx: a.face * 560, vy: -260, grav: 900, r: 8 * a.s, dmg: 9 * aMul(a), kind: 'nut', home: true, homeStr: 5, life: 1.8 });
+        if (i % 2 === 0) sfx('swish');
+      });
+      const done = new Set();
+      for (let i = 0; i < 3; i++) later(0.35 + i * 0.7, () => {
+        if (a.dead) return;
+        let tgt = null, bd = 700;
+        for (const e of G.enemies) if (!e.dead && !done.has(e)) { const d = Math.abs(e.x - a.x); if (d < bd) { bd = d; tgt = e; } }
+        if (tgt) done.add(tgt);
+        branch(tgt ? tgt.x : clamp(a.x + a.face * 200, 30, W - 30), tgt, 24 * aMul(a));
       });
       break;
+    }
     case 'pegasus': proj({ x: cx, y: cy, vx: f * 760, r: 34 * s, dmg: 15 * m, kind: 'wind', pierce: true, knock: f * 950, life: 0.7 }); break;
     case 'reus':
       later(0.13, () => {
@@ -1779,6 +1880,23 @@ function doSpecial(a = G.p, rep = false) {
       break;
     }
   }
+}
+// One branch shoots up out of the ground, hits one enemy one time, and goes back into the ground.
+function branch(x, e, dmg) {
+  let hit = false; sfx('grow');
+  G.fx.push({ t: 0, dur: 0.8, update() {
+    if (!hit && this.t > 0.15) { hit = true; if (e && !e.dead) { hurtEnemy(e, dmg, { knock: rnd(-120, 120), col: '#a5d6a7' }); if (!isGuest() && !e.d.boss && !e.d.fly) e.vy = -380; burst(e.x, e.y - e.h / 2, '#8d6e63', 10, 200); } }
+    return this.t < 0.8;
+  }, draw(c, k) {
+    const h = 150 * (k < 0.2 ? k / 0.2 : k > 0.65 ? Math.max(0, (1 - k) / 0.35) : 1);
+    if (h <= 0) return;
+    c.save(); c.lineCap = 'round';
+    c.strokeStyle = '#6d4c41'; c.lineWidth = 12; c.beginPath(); c.moveTo(x, GY); c.quadraticCurveTo(x - 18, GY - h * 0.5, x + 8, GY - h); c.stroke();
+    c.lineWidth = 6; c.beginPath(); c.moveTo(x - 6, GY - h * 0.45); c.lineTo(x - 30, GY - h * 0.62); c.moveTo(x + 2, GY - h * 0.75); c.lineTo(x + 28, GY - h * 0.88); c.stroke();
+    c.fillStyle = '#66bb6a'; for (const [lx, ly] of [[x - 30, GY - h * 0.62], [x + 28, GY - h * 0.88], [x + 8, GY - h]]) { c.beginPath(); c.ellipse(lx, ly, 9, 5, 0.5, 0, Math.PI * 2); c.fill(); }
+    c.fillStyle = '#5d4037'; c.beginPath(); c.ellipse(x, GY, 26, 7, 0, 0, Math.PI * 2); c.fill();
+    c.restore();
+  } });
 }
 function vines(x, dmg, freeze, wid) {
   for (const e of G.enemies) if (!e.dead && Math.abs(e.x - x) < wid + e.w / 2 && e.y > GY - 280) hurtEnemy(e, dmg, { freeze, col: '#7dff9a' });
@@ -1832,7 +1950,7 @@ function doMega(a = G.p, rep = false) {
         G.fx.push({ t: 0, dur: 0.3, draw(c, k) { c.strokeStyle = `rgba(255,250,180,${1 - k})`; c.lineWidth = 7; c.beginPath(); pts.forEach(([px, py], j) => j ? c.lineTo(px, py) : c.moveTo(px, py)); c.stroke(); c.strokeStyle = `rgba(255,255,255,${1 - k})`; c.lineWidth = 2.5; c.stroke(); } });
       });
       break;
-    case 'poseidon': moverFx({ x: a.x - f * 120, dir: f, spd: 620, dmg: 85 * m, knock: f * 900, width: 90, draw: drawWave }); break;
+    case 'poseidon': moverFx({ x: a.x - f * 120, dir: f, spd: 620, dmg: 85 * m, knock: f * 900, width: 90, draw: drawWave }); cyclopsHelp(a); break;
     case 'hades': moverFx({ x: f > 0 ? -150 : W + 150, dir: f, spd: 650, dmg: 95 * m, width: 80, draw: (c, me) => { c.save(); c.translate(me.x, GY); c.scale(me.dir * 1.5, 1.5); drawCerberus(c, me.t); c.restore(); }, quiet: true, onHit: e => { float(e.x, e.y - e.h - 30, 'HAP!', '#ff4d4d', 28); sfx('hap3'); } }); break;
     case 'athena': { // hundreds of arrows come flying in from behind Athena and smash into all the monsters
       const N = 260, spd = 1500, startX = f > 0 ? -60 : W + 60, arrows = [], hits = new Map();
@@ -1884,7 +2002,7 @@ function doMega(a = G.p, rep = false) {
       break;
     }
     case 'brontes':
-      G.shake = 1.2;
+      G.shake = 1.2; cyclopsHelp(a);
       for (let i = 0; i < 3; i++) later(i * 0.35, () => { for (const e of G.enemies) if (!e.dead) hurtEnemy(e, (e.d.fly ? 15 : 30) * m, { knock: rnd(-200, 200) }); });
       G.fx.push({ t: 0, dur: 1.4, draw(c, k) { c.strokeStyle = `rgba(255,140,20,${1 - k})`; c.lineWidth = 5; for (let i = 0; i < 8; i++) { const x = 60 + i * 120; c.beginPath(); c.moveTo(x, GY); c.lineTo(x + 20, GY + 25); c.lineTo(x - 10, GY + 45); c.lineTo(x + 15, GY + 70); c.stroke(); } } });
       break;
@@ -1924,17 +2042,14 @@ function doMega(a = G.p, rep = false) {
       });
       break;
     }
-    case 'cerberus': {
-      const dur = 1.6; let tick = 0;
-      G.fx.push({ t: 0, dur, update(dt) {
-        tick -= dt;
-        if (tick <= 0) {
-          tick = 0.1; const f2 = a.face;
-          for (const e of G.enemies) if (!e.dead && (e.x - a.x) * f2 > -10 && Math.abs(e.x - a.x) < 420 && Math.abs((e.y - e.h / 2) - (a.y - aH(a) * 0.7)) < 170) hurtEnemy(e, 9 * m, { col: '#ff9a3a' });
-          for (let i = 0; i < 3; i++) G.parts.push({ x: a.x + f2 * 60 * a.s, y: a.y - aH(a) * (0.6 + i * 0.15), vx: f2 * rnd(380, 620), vy: rnd(-120, 120), life: 0.6, t: 0, col: pick(['#ff7b00', '#ffe14d', '#ff3b1a']), r: rnd(5, 10), g: -100 });
-        }
-        return this.t < dur;
-      }, draw() {} });
+    case 'bosvolk': { // together they become one huge tree that throws giant, very strong chestnuts
+      a.tree = 0; a.flute = 0; a.bigTree = 5;
+      for (let i = 0; i < 14; i++) later(0.5 + i * 0.32, () => {
+        if (a.dead) return;
+        proj({ x: a.x + a.face * 20 * a.s, y: a.y - 290 * a.s, vx: a.face * rnd(380, 560), vy: rnd(-420, -260), grav: 900, r: 22, dmg: 55 * m, kind: 'chestnut', explode: 80, home: 'strong', homeStr: 3, life: 3.5 });
+        if (i % 3 === 0) sfx('whoosh');
+      });
+      banner((rep ? NET.mateNick + ': ' : '') + 'Kastanjeboom!', 'Samen worden ze een reuzenboom');
       break;
     }
     case 'pegasus':
@@ -2128,6 +2243,7 @@ function update(dt) {
   const p = G.p, guest = isGuest(), m = coop() ? G.mate : null;
   for (let i = G.timers.length - 1; i >= 0; i--) { const tm = G.timers[i]; tm.t -= dt; if (tm.t <= 0) { G.timers.splice(i, 1); if (!G.over) tm.fn(); } }
   ['cdA', 'cdS', 'cdH', 'cdR', 'inv'].forEach(k => { p[k] = Math.max(0, p[k] - dt); });
+  for (const a of m ? [p, m] : [p]) for (const k of ['tree', 'flute', 'bigTree']) if (a[k] > 0) a[k] = Math.max(0, a[k] - dt);
   G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt); G.timeStop = Math.max(0, G.timeStop - dt);
   p.s += ((p.c.base || 1) * SIZES[p.size] - p.s) * Math.min(1, dt * 8);
   if (m) {
@@ -2153,7 +2269,8 @@ function update(dt) {
       else { p.x = clamp(m.x - m.face * saddleX(m), 30, W - 30); p.y = m.y - saddle(m); p.vy = 0; p.onG = true; p.face = m.face; p.walk *= 0.8; }
       p.rideJ = J;
     } else {
-      const L = keys.left || hold.left, Rr = keys.right || hold.right, J = keys.jump || hold.jump;
+      const rooted = p.tree > 0 || p.bigTree > 0; // a tree has roots: it can't walk or jump
+      const L = !rooted && (keys.left || hold.left), Rr = !rooted && (keys.right || hold.right), J = !rooted && (keys.jump || hold.jump);
       const spd = 290 * [1.35, 1, 0.82][p.size] * (p.c.speed || 1);
       let vx = 0; if (L) vx -= spd; if (Rr) vx += spd;
       if (vx) { p.face = sign(vx); p.walk += dt * 11; } else p.walk *= 0.8;
@@ -2202,9 +2319,21 @@ function update(dt) {
   for (const h of G.helpers) {
     h.t += dt; h.atk = Math.max(0, (h.atk || 0) - dt * 3);
     if (guest) continue;
-    h.life -= dt; h.cd -= dt;
     const own = (h.owner && actors().includes(h.owner)) ? h.owner : p;
-    const tx = own.x - own.face * h.off; h.x += (tx - h.x) * Math.min(1, dt * 3);
+    h.walking = false;
+    if (h.cyc && cyclopsMove(h, own, dt)) continue;
+    h.life -= dt; h.cd -= dt;
+    if (h.seat != null && h.life <= 0) { h.phase = 'home'; h.armed = true; continue; } // time is up: back to the table
+    if (h.cyc) { // a Cyclops with a weapon walks up to the enemy and hits it
+      const e = nearestEnemy(h.x, GY - 60, 700);
+      if (e && !e.d.fly) {
+        const d = e.x - h.x; h.face = sign(d);
+        if (Math.abs(d) > 70) { const nx = clamp(h.x + sign(d) * Math.min(Math.abs(d) - 60, 260 * dt), 40, W - 40); h.walking = nx !== h.x; h.x = nx; }
+        if (Math.abs(d) < 120 && h.cd <= 0) { h.cd = 0.75; h.atk = 1; later(0.12, () => { areaHit(h.x - h.face * 10, h.x + h.face * 110, GY - 220, GY, 18, { knock: h.face * 260, quiet: true }); }); if (Math.random() < 0.5) sfx('klap'); }
+        continue;
+      }
+    }
+    const tx = own.x - own.face * h.off; h.x += (tx - h.x) * Math.min(1, dt * 3); if (Math.abs(tx - h.x) > 6) h.walking = true;
     if (h.fly) h.y += ((GY - 210 + Math.sin(h.t * 3) * 30) - h.y) * Math.min(1, dt * 3);
     const tgtE = nearestEnemy(h.x, h.y - 60, 700);
     h.face = tgtE ? sign(tgtE.x - h.x) : own.face;
@@ -2214,7 +2343,7 @@ function update(dt) {
       proj({ x: sx, y: sy, vx: Math.cos(ang) * 700, vy: Math.sin(ang) * 700, r: 9, dmg: 16, kind: h.shot, life: 1.5, origin: 'help' });
     }
   }
-  if (!guest) G.helpers = G.helpers.filter(h => { if (h.life <= 0) burst(h.x, h.y - 50, '#ffd27a', 10, 150, 0); return h.life > 0; });
+  if (!guest) G.helpers = G.helpers.filter(h => { if (h.gone) return false; if (h.phase === 'home') return true; if (h.life <= 0) burst(h.x, h.y - 50, '#ffd27a', 10, 150, 0); return h.life > 0; });
   // projectiles
   for (const q of G.proj) {
     q.t += dt;
@@ -2374,18 +2503,28 @@ function drawProj(c, q) {
     case 'wind': c.scale(sign(q.vx), 1); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(-i * 14, 0, Math.max(3, q.r * (1 - i * 0.22)), -1.1, 1.1); c.stroke(); } break;
     case 'star': { c.rotate((q.t || 0) * 8); c.fillStyle = '#fff3b0'; c.beginPath(); for (let i = 0; i < 10; i++) { const rr = i % 2 ? q.r * 0.45 : q.r, an = i / 10 * Math.PI * 2; c.lineTo(Math.cos(an) * rr, Math.sin(an) * rr); } c.fill(); c.fillStyle = 'rgba(255,255,255,.5)'; circle(c, 0, 0, q.r * 0.35); break; }
     case 'mountain': c.rotate(Math.sin((q.t || 0) * 3) * 0.4); c.fillStyle = '#7d6e5d'; c.beginPath(); c.moveTo(-q.r * 1.2, q.r * 0.7); c.lineTo(-q.r * 0.2, -q.r); c.lineTo(q.r * 0.3, -q.r * 0.5); c.lineTo(q.r * 0.6, -q.r * 0.8); c.lineTo(q.r * 1.2, q.r * 0.7); c.closePath(); c.fill(); c.fillStyle = '#fdfefe'; c.beginPath(); c.moveTo(-q.r * 0.45, -q.r * 0.65); c.lineTo(-q.r * 0.2, -q.r); c.lineTo(0, -q.r * 0.7); c.fill(); c.fillStyle = '#5e5245'; c.fillRect(-q.r * 1.2, q.r * 0.6, q.r * 2.4, q.r * 0.2); break;
+    case 'nut': c.rotate((q.t || 0) * 10); c.fillStyle = '#a1662f'; c.beginPath(); c.ellipse(0, 1, q.r, q.r * 0.85, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#6d4c41'; c.beginPath(); c.ellipse(0, -q.r * 0.45, q.r * 0.9, q.r * 0.45, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = 'rgba(255,255,255,.4)'; circle(c, -q.r * 0.35, q.r * 0.1, q.r * 0.25); break;
+    case 'chestnut': { // a giant spiky chestnut, open a little so you see the shiny brown nut
+      c.rotate((q.t || 0) * 5); c.strokeStyle = '#7cb342'; c.lineWidth = 3; c.beginPath();
+      for (let i = 0; i < 18; i++) { const an = i / 18 * Math.PI * 2; c.moveTo(Math.cos(an) * q.r * 0.8, Math.sin(an) * q.r * 0.8); c.lineTo(Math.cos(an) * q.r * 1.35, Math.sin(an) * q.r * 1.35); }
+      c.stroke(); c.fillStyle = '#9ccc65'; circle(c, 0, 0, q.r);
+      c.fillStyle = '#5d2f12'; c.beginPath(); c.ellipse(q.r * 0.15, 0, q.r * 0.6, q.r * 0.55, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.45)'; circle(c, -q.r * 0.05, -q.r * 0.2, q.r * 0.18); break;
+    }
     default: c.fillStyle = '#fff'; circle(c, 0, 0, q.r);
   }
   c.restore();
 }
 function drawHelper(c, h) {
   c.save(); c.translate(h.x, h.y);
-  if (h.life < 2 && Math.floor(h.life * 8) % 2) c.globalAlpha = 0.4;
+  if (!h.phase && h.life < 2 && Math.floor(h.life * 8) % 2) c.globalAlpha = 0.4;
   const s = (h.s || 1) * 0.9; c.scale(h.face * s, s);
   if (h.kind === 'harpy') drawHarpy(c, h.t, '#5b7a33');
   else if (h.kind === 'hydra') drawHydra(c, h.t, '#3aa66b', h.atk);
+  else if (h.cyc) drawFigure(c, Object.assign({}, MONSTER_LOOKS.cycloop, { prop: h.armed ? h.prop : 'none' }), { t: h.t, walk: h.walking ? h.t * 11 : 0, atk: h.atk > 0 ? 1 - h.atk : -1 });
   else drawFigure(c, MONSTER_LOOKS[h.look], { t: h.t, walk: h.t * 6, atk: h.atk > 0 ? 1 - h.atk : -1 });
   c.restore();
+  if (h.cyc) return; // a group of Cyclopes: no names, they would all be on top of each other
   c.fillStyle = 'rgba(255,230,150,.95)'; c.font = '800 12px Nunito, sans-serif'; c.textAlign = 'center';
   c.fillText(h.name, h.x, h.y - (h.kind ? 110 : 140) * (h.s || 1) * 0.9);
 }
@@ -2396,10 +2535,10 @@ function drawActor(c, a, label, col, blink) {
   else if (blink && a.inv > 0 && a.dash <= 0 && Math.floor(a.inv * 20) % 2) c.globalAlpha = 0.45;
   c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, GY - a.y + 2, 26 * a.s, 6 * a.s, 0, 0, Math.PI * 2); c.fill();
   c.scale(a.face * a.s, a.s);
-  drawFigure(c, dressLook(a.c.look, a.col, a.eq), { t: G.t, walk: a.walk, atk: a.atk });
+  drawFigure(c, dressLook(a.c.look, a.col, a.eq), { t: G.t, walk: a.walk, atk: a.atk, tree: a.tree > 0, flute: a.flute > 0, big: a.bigTree > 0 });
   c.restore();
   c.fillStyle = col; c.font = '900 14px Nunito, sans-serif'; c.textAlign = 'center';
-  const hd = a.c.look.head, top = a.c.look.top || (hd === 'many' || hd === 'crab' ? 1.3 : hd === 'bull' || hd === 'snakecrown' ? 1.25 : 1.15);
+  const hd = a.c.look.head, top = a.bigTree > 0 ? 3.4 : a.tree > 0 ? 1.65 : a.c.look.top || (hd === 'many' || hd === 'crab' ? 1.3 : hd === 'bull' || hd === 'snakecrown' ? 1.25 : 1.15);
   c.fillText(label + (a.dead ? ' (komt terug)' : ''), a.x, a.y - 112 * a.s * top - 6);
 }
 function drawHUD(c) {
@@ -2505,7 +2644,8 @@ function snapshot() {
     r: G.realm, hm: G.home, vs: G.vs, wv: G.wave, sd: G.side, sc: G.score, k: G.kills, bk: G.bossKills, g: NET.gen, ov: G.over ? 1 : 0, ts: Math.round(G.timeStop * 10) / 10,
     en: G.enemies.filter(e => !e.dead).slice(0, 16).map(e => [e.id, ENAMES.indexOf(e.type), r0(e.x), r0(e.y), r0(e.hp), r0(e.max), e.frozen > 0 ? 1 : 0, e.atk > 0.6 ? 1 : 0, e.face]),
     pj: G.proj.filter(q => q.origin === 'enemy' || q.origin === 'help').slice(0, 20).map(q => [q.kind, r0(q.x), r0(q.y), r0(q.vx), r0(q.vy), r0(q.r), q.from === 'e' ? 1 : 0, q.dmg | 0]),
-    hl: G.helpers.slice(0, 6).map(h => [h.name, r0(h.x), r0(h.y), h.face, Math.round(h.life * 10) / 10, h.atk > 0.5 ? 1 : 0]),
+    hl: G.helpers.slice(0, 8).map(h => [h.name, r0(h.x), r0(h.y), h.face, Math.round(h.life * 10) / 10, h.atk > 0.5 ? 1 : 0, h.cyc ? (h.armed ? h.prop : 1) : 0, h.walking ? 1 : 0]),
+    so: G.seatsOut.slice(),
     pk: G.pickups.slice(0, 8).map(k => [k.id, r0(k.x), r0(k.y)]),
   };
 }
@@ -2590,10 +2730,13 @@ function applyWorld(w) {
   for (const [id, e] of G.emap) if (!seen.has(id)) { G.emap.delete(id); burst(e.x, e.y - e.h / 2, e.d.kind === 'hydra' ? '#2e8b57' : '#ffd27a', e.d.boss ? 60 : 14, 240); }
   G.enemies = list;
   G.netProj = (Array.isArray(w.pj) ? w.pj : []).filter(Array.isArray).map(([k, x, y, vx, vy, r, e, dmg]) => ({ kind: String(k), x: num(x, 0), y: num(y, 0), vx: num(vx, 0), vy: num(vy, 0), r: clamp(num(r, 8), 2, 40), e: !!e, dmg: clamp(num(dmg, 8), 0, 30), t: G.t }));
-  G.helpers = (Array.isArray(w.hl) ? w.hl : []).filter(Array.isArray).map(([name, x, y, f, life, at], i) => {
+  G.helpers = (Array.isArray(w.hl) ? w.hl : []).filter(Array.isArray).map(([name, x, y, f, life, at, cy, wk], i) => {
     const def = HELPDEF[name]; if (!def) return null;
-    return Object.assign({}, def, { x: num(x, 0), y: num(y, GY), face: num(f, 1) < 0 ? -1 : 1, life: num(life, 5), atk: at ? 1 : 0, t: G.t + i });
+    const h = Object.assign({}, def, { x: num(x, 0), y: num(y, GY), face: num(f, 1) < 0 ? -1 : 1, life: cy ? Math.max(3, num(life, 5)) : num(life, 5), atk: at ? 1 : 0, t: G.t + i });
+    if (cy) Object.assign(h, { cyc: true, armed: CYC_PROPS.includes(cy), prop: CYC_PROPS.includes(cy) ? cy : 'none', walking: !!wk });
+    return h;
   }).filter(Boolean);
+  G.seatsOut = (Array.isArray(w.so) ? w.so : []).filter(i => i === 0 || i === 1 || i === 2);
   G.pickups = (Array.isArray(w.pk) ? w.pk : []).filter(Array.isArray).map(([id, x, y]) => ({ id, x: num(x, 0), y: num(y, GY), t: G.t, vy: 0 }));
 }
 function restartCoop() { NET.gen++; newGame(char); }
@@ -2893,6 +3036,8 @@ const Music = (() => {
     magic: () => { nz('bandpass', 800, 3000, 0, 0.1, 0.1, 0.3, 0.5, 4); for (let i = 0; i < 6; i++) osc('sine', 1200 + i * 330, 1300 + i * 330, i * 0.04, 0.35, 0.08); },
     stone: () => { for (let i = 0; i < 8; i++) nz('bandpass', R(1500, 4000), 800, i * 0.05, 0.002, 0.01, 0.06, 0.6, 3); nz('lowpass', 600, 150, 0, 0.05, 0.2, 0.4, 0.5); },
     whoosh: () => nz('bandpass', 500, 2800, 0, 0.12, 0.05, 0.2, 1, 1.2),
+    // the satyr's flute: a happy little tune with a bit of breath
+    fluit: () => { [76, 79, 81, 79, 84, 83, 81, 79].forEach((n, i) => { const f = hz(n); osc('sine', f, f * 1.005, i * 0.16, 0.2, 0.22); osc('sine', f * 2, f * 2.01, i * 0.16, 0.12, 0.03); nz('bandpass', f * 2, f * 2, i * 0.16, 0.02, 0.05, 0.1, 0.12, 6); }); },
     // things crashing down
     boom: () => { osc('sine', 110, 30, 0, 0.8, 1); nz('lowpass', 1500, 60, 0, 0.005, 0.1, 1.4, 1.3); for (let i = 0; i < 10; i++) nz('bandpass', R(1500, 4000), 900, R(0.1, 0.8), 0.002, 0.01, 0.05, 0.35, 3); },
     rock: () => { osc('sine', 150, 45, 0, 0.3, 0.8); nz('lowpass', 2000, 150, 0, 0.003, 0.03, 0.35, 1); for (let i = 0; i < 5; i++) nz('bandpass', R(1500, 3500), 900, R(0.05, 0.35), 0.002, 0.01, 0.04, 0.3, 3); },
@@ -2920,10 +3065,10 @@ const Music = (() => {
 const sfx = (k, arg) => Music.sfx(k, arg);
 // which sound each hero's special and mega makes
 const SPC_SFX = { zeus: 'zap', poseidon: 'splash', hades: 'magic', athena: 'whoosh', kronos: 'swish', atlas: 'whoosh', brontes: 'quake', briareus: null, medusa: 'stone',
-  minotaurus: 'hooves', oceanus: 'whirl', prometheus: 'fire', cerberus: null, pegasus: 'wind', reus: 'swish', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: null, hydra: 'spit',
+  minotaurus: 'hooves', oceanus: 'whirl', prometheus: 'fire', bosvolk: 'fluit', pegasus: 'wind', reus: 'swish', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: null, hydra: 'spit',
   artemis: null, persephone: 'grow', ares: 'swish', harpijen: 'whoosh', centaur: null };
 const MEGA_SFX = { zeus: 'zap', poseidon: 'tsunami', hades: 'hap3', athena: 'whoosh', kronos: 'tick', atlas: 'boom', brontes: 'quake', briareus: 'rock', medusa: 'stone',
-  minotaurus: 'hooves', oceanus: 'tsunami', prometheus: 'fire', cerberus: 'fire', pegasus: 'magic', reus: 'whoosh', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: 'hooves', hydra: 'spit',
+  minotaurus: 'hooves', oceanus: 'tsunami', prometheus: 'fire', bosvolk: 'grow', pegasus: 'magic', reus: 'whoosh', echidna: 'spit', hermes: 'whoosh', hyperion: 'laser', paard: 'hooves', hydra: 'spit',
   artemis: 'magic', persephone: 'bloom', ares: 'boom', harpijen: 'whoosh', centaur: 'hooves' };
 function showSound() { const b = $('#soundBtn'); b.textContent = 'Geluid: ' + (soundOn ? 'aan' : 'uit') + ' (M)'; b.setAttribute('aria-pressed', soundOn ? 'true' : 'false'); }
 function toggleSound() {
@@ -2997,7 +3142,7 @@ function refreshPreviews() {
     box.querySelector('b').textContent = (NET.my.n ? NET.my.n + ' als ' : '') + pvHero.name;
   });
 }
-const MODALS = ['#mePanel', '#oraclePanel', '#shopPanel', '#collPanel'];
+const MODALS = ['#mePanel', '#oraclePanel', '#shopPanel', '#collPanel', '#givePanel'];
 function openModal(sel) { MODALS.forEach(m => { $(m).hidden = m !== sel; }); showWallet(); refreshPreviews(); }
 function closeModals() { MODALS.forEach(m => { $(m).hidden = true; }); oracleStop(); }
 document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', closeModals));
@@ -3075,6 +3220,111 @@ function renderColl() {
   }
 }
 $('#collBtn').addEventListener('click', () => { openModal('#collPanel'); renderColl(); });
+
+// Giving drachmes to a friend. Drachmes live in each browser, so they travel peer-to-peer:
+// both players open Geven and type the same speelwachtwoord, which puts them in the same little room.
+// The giver's drachmes go off first and wait as a 'pending' gift until the receiver says "got it".
+// The receiver remembers every gift id it got, so a gift can never count twice.
+const GIFT = { room: null, key: '', amt: 0, iv: 0, lost: 0 };
+if (!Array.isArray(BANK.got)) BANK.got = [];
+BANK.got = BANK.got.filter(x => typeof x === 'string').slice(-50);
+if (!BANK.pend || typeof BANK.pend !== 'object' || typeof BANK.pend.id !== 'string' || typeof BANK.pend.k !== 'string' || !(BANK.pend.d >= 1 && BANK.pend.d <= 20)) BANK.pend = null;
+const nm = v => String(v || '').trim().toLowerCase();
+async function giftKey(pw) {
+  const t = 'gvt-geven:' + nm(pw);
+  try { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].slice(0, 12).map(b => b.toString(16).padStart(2, '0')).join(''); }
+  catch (_) { let a = 2166136261, b = 5381; for (const ch of t) { const c = ch.codePointAt(0); a = Math.imul(a ^ c, 16777619) >>> 0; b = (Math.imul(b, 33) + c) >>> 0; } return a.toString(16) + b.toString(16); }
+}
+function giftConnect(key) {
+  if (!WEB || !key) return;
+  if (GIFT.room && GIFT.key === key) return;
+  if (GIFT.room) GIFT.room.leave().catch(() => {});
+  GIFT.key = key; GIFT.room = window.GVTNet.lobby('geven-' + key); GIFT.room.onPeers(giftTick);
+  if (!GIFT.iv) GIFT.iv = setInterval(giftTick, 1000);
+  giftPresence();
+}
+function myGiftPeer() { const me = GIFT.room && GIFT.room.peers().find(q => q.isMe); return me ? me.peer : null; }
+function giftPresence() {
+  if (!GIFT.room) return;
+  const pd = BANK.pend && BANK.pend.k === GIFT.key ? BANK.pend : null;
+  GIFT.room.presence({ gv: { n: NET.my.n, got: BANK.got.slice(-20), tx: pd ? { id: pd.id, to: pd.to, d: pd.d, p: pd.p || null, from: NET.my.n } : null } }).catch(() => {});
+}
+function giveSay(t) { $('#giveNote').textContent = t; }
+function giftTick() {
+  if (!GIFT.room) return;
+  const me = myGiftPeer(), others = GIFT.room.peers().filter(q => !q.isMe && q.presence && q.presence.gv && typeof q.presence.gv === 'object');
+  // receiving: someone gives drachmes to my name, to this window
+  for (const q of others) {
+    const tx = q.presence.gv.tx;
+    if (!tx || typeof tx !== 'object' || typeof tx.id !== 'string' || tx.id.length > 24) continue;
+    const d = tx.d | 0;
+    if (!NET.my.n || nm(tx.to) !== nm(NET.my.n) || tx.p !== me || d < 1 || d > 20 || BANK.got.includes(tx.id)) continue;
+    BANK.d += d; BANK.got.push(tx.id); BANK.got = BANK.got.slice(-50); saveBank(); giftPresence();
+    const from = String(tx.from || 'Iemand').slice(0, 14);
+    giveSay('Joepie! Je hebt ' + d + (d === 1 ? ' drachme' : ' drachmes') + ' gekregen van ' + from + '!');
+    if (G) banner('+' + d + (d === 1 ? ' drachme' : ' drachmes') + '!', 'Gekregen van ' + from);
+    renderGive();
+  }
+  // giving: wait until the friend is there, then give it to that one window, until it says "got it"
+  const pd = BANK.pend;
+  if (!pd || pd.k !== GIFT.key) return;
+  const ok = others.find(q => Array.isArray(q.presence.gv.got) && q.presence.gv.got.includes(pd.id));
+  if (ok) {
+    BANK.pend = null; saveBank(); giftPresence(); renderGive();
+    giveSay('Gelukt! ' + (String(ok.presence.gv.n || '').slice(0, 14) || pd.to) + ' heeft jouw ' + pd.d + (pd.d === 1 ? ' drachme' : ' drachmes') + ' gekregen.');
+    return;
+  }
+  const bound = pd.p && others.find(q => q.peer === pd.p);
+  if (bound) { GIFT.lost = 0; giveSay('Ik geef ' + pd.d + ' aan ' + pd.to + '...'); return; }
+  if (pd.p && !GIFT.lost) GIFT.lost = performance.now();
+  const found = others.find(q => nm(q.presence.gv.n) === nm(pd.to));
+  // a friend who left and came back gets a new window number: then the gift goes to the new window
+  // (if the old window had it already, the friend's "got it" list still says so)
+  if (found && (!pd.p || performance.now() - GIFT.lost > 5000)) { pd.p = found.peer; GIFT.lost = 0; saveBank(); giftPresence(); giveSay(pd.to + ' gevonden! Even geduld...'); renderGive(); return; }
+  giveSay('Wachten op ' + pd.to + '... Die moet ook op Geven drukken en hetzelfde speelwachtwoord typen.');
+}
+function renderGive() {
+  const box = $('#giveAmts');
+  if (!box.firstChild) for (let i = 1; i <= 20; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = i; b.addEventListener('click', () => { GIFT.amt = i; renderGive(); }); box.appendChild(b); }
+  if (GIFT.amt > BANK.d) GIFT.amt = 0;
+  [...box.children].forEach((b, i) => { b.disabled = i + 1 > BANK.d || !!BANK.pend; b.setAttribute('aria-pressed', GIFT.amt === i + 1 ? 'true' : 'false'); });
+  $('#giveMe').textContent = NET.my.n ? 'Jouw naam is ' + NET.my.n + '. Wil iemand jou drachmes geven? Dan typt die ' + NET.my.n + '.' : 'Je hebt nog geen naam. Kies eerst een naam bij Naam en kleur, dan kun je ook drachmes krijgen.';
+  $('#giveGo').disabled = !!BANK.pend;
+  $('#giveBack').hidden = !(BANK.pend && !BANK.pend.p);
+  showWallet(); giftPresence();
+}
+const givePw = $('#givePw');
+try { givePw.value = localStorage.getItem('gvt-gpw') || ''; } catch (_) {}
+let pwT = 0;
+givePw.addEventListener('input', () => {
+  try { localStorage.setItem('gvt-gpw', givePw.value); } catch (_) {}
+  clearTimeout(pwT); pwT = setTimeout(async () => { if (nm(givePw.value)) { const k = await giftKey(givePw.value); if (!(BANK.pend && BANK.pend.k !== k)) giftConnect(k); } }, 500);
+});
+$('#giveBtn').addEventListener('click', async () => {
+  openModal('#givePanel'); renderGive(); giveSay(WEB ? '' : 'Geven werkt alleen op de website van de game.');
+  if (BANK.pend) { giftConnect(BANK.pend.k); giftTick(); }
+  else if (nm(givePw.value)) giftConnect(await giftKey(givePw.value));
+});
+$('#giveGo').addEventListener('click', async () => {
+  if (!WEB) { giveSay('Geven werkt alleen op de website van de game.'); return; }
+  if (BANK.pend) return;
+  const to = $('#giveTo').value.trim().slice(0, 14);
+  if (!nm(givePw.value)) { giveSay('Typ eerst een speelwachtwoord.'); givePw.focus(); return; }
+  if (!GIFT.amt) { giveSay(BANK.d ? 'Kies eerst hoeveel drachmes je wilt geven.' : 'Je hebt nog geen drachmes. Versla eerst monsters!'); return; }
+  if (!to) { giveSay('Typ de naam van je vriend.'); $('#giveTo').focus(); return; }
+  if (nm(to) === nm(NET.my.n)) { giveSay('Aan jezelf geven kan niet!'); return; }
+  if (GIFT.amt > BANK.d) { giveSay('Zoveel drachmes heb je niet.'); return; }
+  const k = await giftKey(givePw.value);
+  if (BANK.pend || GIFT.amt > BANK.d) return;
+  BANK.d -= GIFT.amt;
+  BANK.pend = { id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36), k, to, d: GIFT.amt, p: null };
+  GIFT.amt = 0; GIFT.lost = 0; saveBank(); giftConnect(k); giftPresence(); renderGive(); giftTick();
+});
+$('#giveBack').addEventListener('click', () => { // only while your friend was never found, so it can't be given twice
+  const pd = BANK.pend; if (!pd || pd.p) return;
+  BANK.d += pd.d; BANK.pend = null; saveBank(); giftPresence(); renderGive(); giveSay('Je hebt je ' + pd.d + (pd.d === 1 ? ' drachme' : ' drachmes') + ' teruggenomen.');
+});
+if (WEB && BANK.pend) setTimeout(() => giftConnect(BANK.pend.k), 1500); // a gift that was still on its way goes on by itself
 
 // The oracle: she says she will tell the future, but she tells a joke instead. Costs 1 drachme.
 const JOKES = [
